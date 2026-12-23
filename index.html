@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Applications · Saint Joseph – La Salle Lorient</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14213d">
+<link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Applications">
+<style>
+:root{--ink:#14213d;--sub:#5b6680;--line:#dde3ee;--bg:#f4f6fb}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:4px solid transparent;border-image:linear-gradient(90deg,#e6007e 0 25%,#fbba00 0 50%,#95c11f 0 75%,#0068b4 0) 1;padding:16px 22px;display:flex;align-items:center;gap:16px}
+header img{height:64px}header h1{margin:0;font-size:22px;color:#0068b4}header small{display:block;color:#e6007e;letter-spacing:.12em;text-transform:uppercase;font-size:11.5px;font-weight:700}
+main{max-width:980px;margin:0 auto;padding:26px 18px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+a.app{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:22px 16px 18px;background:#fff;border:1px solid var(--line);border-radius:18px;text-decoration:none;color:inherit;transition:transform .12s,box-shadow .12s}
+a.app:hover,a.app:focus-visible{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,60,120,.12);outline:none}
+a.app img{width:96px;height:96px;border-radius:22px;box-shadow:0 3px 10px rgba(0,0,0,.1)}
+a.app b{font-size:17px}a.app span{color:var(--sub);font-size:14px}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:#eef2f8;color:var(--sub)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 20px}.bar h2{margin:0;font-size:19px;flex:1}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;color:var(--ink)}button.pri{background:#14213d;color:#fff;border-color:#14213d}
+details{margin-top:30px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 18px}summary{cursor:pointer;font-weight:700}
+details li{margin:6px 0}
+</style></head><body>
+<header><img src="logo.png" alt="Saint Joseph – La Salle Lorient"><div><h1>Applications de l’établissement</h1><small>Saint Joseph – La Salle · Lorient</small></div></header>
+<main>
+<div class="bar"><h2>Choisissez une application</h2><button id="inst" class="pri" hidden>📲 Installer le portail</button></div>
+<div class="grid" id="grid"></div>
+<details><summary>Installer le portail sur chaque appareil</summary><ul>
+<li><b>PC (Edge ou Chrome)</b> : bouton « Installer le portail » ci-dessus, ou icône d’installation à droite de la barre d’adresse.</li>
+<li><b>iPhone / iPad</b> : ouvrir cette page dans Safari › bouton Partager › « Sur l’écran d’accueil ».</li>
+<li><b>Android</b> : Chrome › menu ⋮ › « Installer l’application » (ou « Ajouter à l’écran d’accueil »).</li>
+<li>Chaque application se connecte avec son propre compte : connectez-vous une fois sur chaque appareil. Les données sont en ligne : elles sont les mêmes partout.</li>
+</ul></details>
+</main>
+<script>
+/* Liste des applications : ajouter une ligne pour une nouvelle application. */
+const APPS=[
+ {nom:'Conventions de stage',desc:'PFMP : conventions, signatures, suivi et visites',url:'https://pfmp-st-jo-lorient.github.io/Conventions/',ic:'ic/conventions.png',tag:'En ligne'},
+ {nom:'Visites médicales',desc:'Organisation et suivi des visites médicales obligatoires',url:'https://pfmp-st-jo-lorient.github.io/Visites-medicales/',ic:'ic/visites.png',tag:'En ligne'},
+];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.getElementById('grid').innerHTML=APPS.map(a=>`<a class="app" href="${esc(a.url)}" rel="noopener"><img src="${esc(a.ic)}" alt=""><b>${esc(a.nom)}</b><span>${esc(a.desc)}</span>${a.tag?`<em class="tag">${esc(a.tag)}</em>`:''}</a>`).join('');
+let ev=null;const b=document.getElementById('inst');
+const apple=/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&!/Chrome|Edg|CriOS|EdgiOS/.test(navigator.userAgent);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(apple&&!standalone)b.hidden=false;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;b.hidden=false});
+addEventListener('appinstalled',()=>b.hidden=true);
+b.onclick=async()=>{if(ev){ev.prompt();await ev.userChoice.catch(()=>{});ev=null;b.hidden=true}else{document.querySelector('details').open=true;document.querySelector('details').scrollIntoView({behavior:'smooth'})}};
+if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
