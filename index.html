@@ -25,7 +25,7 @@ details li{margin:6px 0}
 </style></head><body>
 <header><img src="logo.png" alt="Saint Joseph – La Salle Lorient"><div><h1>Applications de l’établissement</h1><small>Saint Joseph – La Salle · Lorient</small></div></header>
 <main>
-<div class="prof" role="group" aria-label="Profil"><button data-p="admin">Administration</button><button data-p="sante">Médecins et infirmière</button></div>
+<div class="prof" role="group" aria-label="Profil"><button data-p="admin">Administration</button><button data-p="sante">Visite médicale (médecins, infirmière)</button></div>
 <div class="bar"><h2>Choisissez une application</h2><button id="inst" class="pri" hidden>📲 Installer le portail</button></div>
 <div class="grid" id="grid"></div>
 <details><summary>Installer le portail sur chaque appareil</summary><ul>
@@ -45,7 +45,7 @@ const APPS=[
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let PROF='admin';try{PROF=localStorage.getItem('portail-profil')||'admin'}catch(e){}
 function draw(){document.querySelectorAll('.prof button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===PROF));
-document.getElementById('grid').innerHTML=APPS.filter(a=>!a.prof||a.prof.includes(PROF)).map(a=>`<a class="app" href="${esc(a.url)}" rel="noopener"><img src="${esc(a.ic)}" alt=""><b>${esc(a.nom)}</b><span>${esc(a.desc)}</span>${a.tag?`<em class="tag">${esc(a.tag)}</em>`:''}</a>`).join('');}
+document.getElementById('grid').innerHTML=APPS.filter(a=>!a.prof||a.prof.includes(PROF)).map(a=>`<a class="app" href="${esc(a.url+(a.prof&&a.prof.length>1?(PROF==='sante'?'#sante':'#admin'):''))}" rel="noopener"><img src="${esc(a.ic)}" alt=""><b>${esc(a.nom)}</b><span>${esc(a.desc)}</span>${a.tag?`<em class="tag">${esc(a.tag)}</em>`:''}</a>`).join('');}
 document.querySelectorAll('.prof button').forEach(b=>b.onclick=()=>{PROF=b.dataset.p;try{localStorage.setItem('portail-profil',PROF)}catch(e){}draw()});draw();
 let ev=null;const b=document.getElementById('inst');
 const apple=/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&!/Chrome|Edg|CriOS|EdgiOS/.test(navigator.userAgent);
