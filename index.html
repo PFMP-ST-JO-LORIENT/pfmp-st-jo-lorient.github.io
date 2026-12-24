@@ -21,26 +21,32 @@ a.app b{font-size:17px}a.app span{color:var(--sub);font-size:14px}
 button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;color:var(--ink)}button.pri{background:#14213d;color:#fff;border-color:#14213d}
 details{margin-top:30px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 18px}summary{cursor:pointer;font-weight:700}
 details li{margin:6px 0}
+.prof{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px;margin:0 0 22px;gap:4px}.prof button{border:0;border-radius:999px;padding:9px 18px;font-weight:600;background:none}.prof button[aria-pressed=true]{background:#14213d;color:#fff}
 </style></head><body>
 <header><img src="logo.png" alt="Saint Joseph – La Salle Lorient"><div><h1>Applications de l’établissement</h1><small>Saint Joseph – La Salle · Lorient</small></div></header>
 <main>
+<div class="prof" role="group" aria-label="Profil"><button data-p="admin">Administration</button><button data-p="sante">Médecins et infirmière</button></div>
 <div class="bar"><h2>Choisissez une application</h2><button id="inst" class="pri" hidden>📲 Installer le portail</button></div>
 <div class="grid" id="grid"></div>
 <details><summary>Installer le portail sur chaque appareil</summary><ul>
 <li><b>PC (Edge ou Chrome)</b> : bouton « Installer le portail » ci-dessus, ou icône d’installation à droite de la barre d’adresse.</li>
 <li><b>iPhone / iPad</b> : ouvrir cette page dans Safari › bouton Partager › « Sur l’écran d’accueil ».</li>
 <li><b>Android</b> : Chrome › menu ⋮ › « Installer l’application » (ou « Ajouter à l’écran d’accueil »).</li>
+<li>Choisissez votre profil en haut : <b>Administration</b> (direction, DDFPT, assistante) ou <b>Médecins et infirmière</b>. Le choix est gardé sur l’appareil. Les droits réels dépendent du compte de chacun.</li>
 <li>Chaque application se connecte avec son propre compte : connectez-vous une fois sur chaque appareil. Les données sont en ligne : elles sont les mêmes partout.</li>
 </ul></details>
 </main>
 <script>
 /* Liste des applications : ajouter une ligne pour une nouvelle application. */
 const APPS=[
- {nom:'Conventions de stage',desc:'PFMP : conventions, signatures, suivi et visites',url:'https://pfmp-st-jo-lorient.github.io/Conventions/',ic:'ic/conventions.png',tag:'En ligne'},
- {nom:'Visites médicales',desc:'Organisation et suivi des visites médicales obligatoires',url:'https://pfmp-st-jo-lorient.github.io/Visites-medicales/',ic:'ic/visites.png',tag:'En ligne'},
+ {nom:'Conventions de stage',desc:'PFMP : conventions, signatures, suivi et visites',url:'https://pfmp-st-jo-lorient.github.io/Conventions/',ic:'ic/conventions.png',tag:'En ligne',prof:['admin']},
+ {nom:'Visites médicales',desc:'Organisation et suivi des visites médicales obligatoires',url:'https://pfmp-st-jo-lorient.github.io/Visites-medicales/',ic:'ic/visites.png',tag:'En ligne',prof:['admin','sante']},
 ];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-document.getElementById('grid').innerHTML=APPS.map(a=>`<a class="app" href="${esc(a.url)}" rel="noopener"><img src="${esc(a.ic)}" alt=""><b>${esc(a.nom)}</b><span>${esc(a.desc)}</span>${a.tag?`<em class="tag">${esc(a.tag)}</em>`:''}</a>`).join('');
+let PROF='admin';try{PROF=localStorage.getItem('portail-profil')||'admin'}catch(e){}
+function draw(){document.querySelectorAll('.prof button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===PROF));
+document.getElementById('grid').innerHTML=APPS.filter(a=>!a.prof||a.prof.includes(PROF)).map(a=>`<a class="app" href="${esc(a.url)}" rel="noopener"><img src="${esc(a.ic)}" alt=""><b>${esc(a.nom)}</b><span>${esc(a.desc)}</span>${a.tag?`<em class="tag">${esc(a.tag)}</em>`:''}</a>`).join('');}
+document.querySelectorAll('.prof button').forEach(b=>b.onclick=()=>{PROF=b.dataset.p;try{localStorage.setItem('portail-profil',PROF)}catch(e){}draw()});draw();
 let ev=null;const b=document.getElementById('inst');
 const apple=/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&!/Chrome|Edg|CriOS|EdgiOS/.test(navigator.userAgent);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
