@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Progressions bac pro TRPM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#15171a);--panel:light-dark(#ffffff,#1f2226);--ink:light-dark(#16181b,#eef0f2);--mute:light-dark(#5c6168,#a3a9b0);--line:light-dark(#dde0e4,#343840);--brick:#dc1373;--bleu:#0b6bab;--done:light-dark(#6e9a00,#9bc40c);--todo:light-dark(#c9cdd3,#4a4f57);--pfmp:#fbba1a;--pfmp-ink:light-dark(#7a5300,#fbba1a);--soft:light-dark(#f1f2f4,#272a2f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+#connexion{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:50;padding:20px}
+#connexion .box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;max-width:440px;width:100%;display:grid;gap:12px}
+#connexion input{padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;width:100%}
+#connexion label{font-weight:700;font-size:14px;display:block;margin-bottom:4px}
+#connexion form{display:grid;gap:10px}
+#importSeed{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel);border:2px solid var(--bleu);border-radius:14px;padding:14px 18px;z-index:40;max-width:min(560px,92vw);box-shadow:0 12px 30px rgb(0 0 0/.18)}
+#importSeed p{margin:0 0 10px}
+.retour{color:var(--mute);text-decoration:none;font-weight:600;font-size:14px}
+</style>
+<script src="js/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="data/seed-trpm.js"></script>
+<script src="js/store.js"></script>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#dc1373">
+</head>
+<body>
+<style>
+header{background:var(--panel);color:var(--ink);border-bottom:1px solid var(--line)}
+.logo{height:64px;width:auto;flex:none}
+.etoile{display:grid;grid-template-columns:3fr 2fr 3fr 2fr 2fr;height:6px}
+.etoile i:nth-child(1){background:#dc1373}.etoile i:nth-child(2){background:#f2639c}.etoile i:nth-child(3){background:#fbba1a}.etoile i:nth-child(4){background:#9bc40c}.etoile i:nth-child(5){background:#0b6bab}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding-top:16px;padding-bottom:0}
+header h1{font-size:22px;font-weight:700;flex:1 1 260px}
+header h1 span{color:var(--brick);font-weight:500;display:block;font-size:16px}
+nav{display:flex;gap:4px;flex-wrap:wrap;width:100%}
+nav a{color:var(--mute);text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600}
+nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -4px 0 var(--brick)}
+#etat{font-size:14px;color:var(--mute)}
+</style>
+<header><div class="wrap">
+<img class="logo" src="logo.png" alt="Saint Joseph La Salle Lorient"><h1>Progressions pédagogiques<span>Secteur productique · Bac pro TRPM</span></h1>
+<div id="etat">Chargement…</div>
+<nav id="nav"><a href="#accueil">Accueil</a><a href="#remplacement">Remplacement</a><a href="#saisie">Ma saisie</a><a href="#classes">Classes</a><a href="#pfmp">PFMP</a><a href="#couverture">Couverture</a><a href="#evaluations">Évaluations</a><a href="#equipe">Équipe</a><a href="#inspection">Inspection</a></nav>
+</div><div class="etoile" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></header>
+
+<style>
+main{padding:28px 0 60px}
+.view{display:none}.view.on{display:block}
+.big{font-size:clamp(30px,5vw,46px);font-weight:700;margin-bottom:8px}
+.lead{color:var(--mute);font-size:17px;margin:0 0 24px;max-width:62ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--panel);border-radius:16px;padding:20px;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;text-align:left;width:100%}
+button.card:hover{border-color:var(--ink)}
+.card .nom{font-size:24px;font-weight:700;display:flex;align-items:center;gap:10px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgb(0 0 0/.08)}
+.barre{height:10px;background:var(--soft);border-radius:6px;overflow:hidden;display:flex}
+.barre i{display:block;height:100%}
+.k{font-size:13px;color:var(--mute);font-weight:600}
+.now{font-size:19px;font-weight:600;line-height:1.25}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--soft)}
+.pill.pf{background:color-mix(in srgb,var(--pfmp) 28%,transparent);color:var(--pfmp-ink)}
+.suivi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.ln{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:14px;margin:4px 0}
+.ln .barre{height:12px}.ln b{font-weight:600}.ln span:last-child{text-align:right;font-weight:700}
+.maj{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.maj time{color:var(--mute);font-size:13px}
+.vide{background:var(--panel);border:2px dashed var(--line);border-radius:16px;padding:28px;color:var(--mute)}
+</style>
+<main class="wrap">
+<section class="view" id="v-accueil">
+<h2 class="big">Vous remplacez un collègue ?</h2>
+<p class="lead">Ouvrez la fiche de passation : où en est la classe, ce que vous avez à faire, les consignes à connaître.</p>
+<a class="btn" href="#remplacement" style="display:inline-flex;margin:-8px 0 24px;text-decoration:none;font-size:18px;background:var(--brick);border-color:var(--brick);color:#fff">Ouvrir la fiche de passation</a>
+<div id="accRetard"></div>
+<div class="cards" id="accCards"></div>
+<h2 style="font-size:30px;margin:40px 0 6px">Avancement de l'équipe</h2>
+<p class="lead" style="margin-bottom:16px">Se met à jour en direct à chaque fois qu'un collègue change un statut ou complète une fiche.</p>
+<div class="suivi"><div class="card" id="suiviEq"></div><div class="card" id="suiviMaj"></div></div>
+</section>
+
+<style>
+.tete{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.onglets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.onglets button{border:1px solid var(--line);background:var(--panel);padding:10px 16px;border-radius:99px;font-weight:600;min-height:44px}
+.onglets button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.frise{background:var(--panel);border-radius:16px;border:1px solid var(--line);padding:16px 16px 10px;margin-bottom:22px;overflow-x:auto}
+.mois,.ligne{display:grid;grid-template-columns:repeat(10,minmax(54px,1fr));min-width:560px}
+.mois div{font-size:13px;color:var(--mute);font-weight:600;padding:0 4px 8px;border-left:1px solid var(--line)}
+.ligne{margin-bottom:6px}
+.ligne button{border:0;border-radius:8px;padding:6px 8px;font-size:13px;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:34px;color:#fff}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:8px}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.etapes{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.etape{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
+.num{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff}
+.etape .card{padding:14px 18px;gap:4px}
+.etape .t{font-weight:700;font-size:18px;line-height:1.25}
+.etape .p{font-size:14px;color:var(--mute)}
+.ajout{margin-top:16px;border:2px dashed var(--line);background:transparent;border-radius:12px;padding:12px 18px;font-weight:600;min-height:44px}
+</style>
+<style>
+.etape-t{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;margin:22px 0 10px}
+.etape-t i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:16px;flex:none}
+details.plus{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+details.plus summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
+.moi{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.moi button{min-height:48px;padding:10px 18px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-weight:700;font-size:17px}
+.moi button[aria-pressed=true]{border-color:var(--brick);background:var(--brick);color:#fff}
+.mes{display:grid;gap:10px}
+.mes .card{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:14px 18px}
+.nouv{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0}
+.nouv select{min-height:48px;border-radius:12px;border:1px solid var(--line);padding:8px 12px;background:var(--panel);font-size:16px}
+</style>
+<style>
+.pas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
+.pas .card h3{font-size:20px}
+.alerte{border:2px solid var(--brick);background:color-mix(in srgb,var(--brick) 8%,var(--panel));border-radius:14px;padding:12px 16px;margin-bottom:16px;font-weight:600}
+.pas textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:16px}
+.mini{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;align-items:start}
+.mini .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--soft)}
+</style>
+<section class="view" id="v-remplacement">
+<h2 class="big">Fiche de passation</h2>
+<p class="lead">Pour un collègue qui reprend la classe au pied levé : tout ce qu'il doit savoir pour faire cours dès demain.</p>
+<div class="onglets" id="rpNiv"></div>
+<div id="rpFiche"></div>
+</section>
+
+<section class="view" id="v-saisie">
+<h2 class="big">Ma saisie</h2>
+<p class="lead">1. Choisissez votre nom. 2. Ouvrez une séquence ou créez-en une. 3. Renseignez la séquence, l'objectif, les compétences évaluées et les séances : c'est tout.</p>
+<div class="moi" id="moi"></div>
+<div id="mesSeq"></div>
+</section>
+
+<section class="view" id="v-classes">
+<div class="onglets" id="niveaux"></div>
+<div class="tete"><div><h2 class="big" id="cNom"></h2><div id="cProg" class="k"></div></div></div>
+<div class="frise"><div class="mois" id="mois"></div><div id="lignes"></div>
+<div class="leg"><span><i class="dot" style="background:var(--done)"></i>Faite</span><span><i class="dot" style="background:var(--bleu)"></i>En cours</span><span><i class="dot" style="background:var(--todo)"></i>À venir</span><span><i class="dot" style="background:var(--pfmp)"></i>PFMP</span></div></div>
+<ol class="etapes" id="etapes"></ol>
+<button class="ajout" id="ajout">+ Ajouter une séquence</button>
+</section>
+
+<style>
+.pf-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.pf-row{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,1fr) 58px;gap:8px;align-items:center;margin-top:8px}
+.pf-row input{padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--soft);font-size:16px;min-height:44px}
+.pf-row b{font-size:14px}.sem{font-weight:700;text-align:right}
+.total{margin-top:22px;font-size:18px;font-weight:600;padding:18px 20px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+</style>
+<section class="view" id="v-pfmp">
+<h2 class="big">Calendrier des PFMP</h2>
+<p class="lead">Saisissez les dates de l'année : les semaines, la frise de chaque classe et l'accueil se mettent à jour seuls. Laissez vide une PFMP qui n'a pas lieu.</p>
+<div class="pf-grille" id="pfGrille"></div>
+<div class="total" id="pfTotal"></div>
+</section>
+
+<style>
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-bottom:18px}
+.chiffres div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.chiffres b{display:block;font-size:34px;line-height:1.1}
+.manques{background:var(--panel);border:2px solid var(--brick);border-radius:14px;padding:14px 18px;margin-bottom:18px}
+.manques h3{color:var(--brick);font-size:19px;margin-bottom:6px}
+.manques li{margin:4px 0}
+.mat{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow-x:auto;margin-bottom:18px}
+.mat table{border-collapse:collapse;width:100%;min-width:620px;font-size:14px}
+.mat th,.mat td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.mat thead th{font-size:13px;color:var(--mute);position:sticky;top:0;background:var(--panel)}
+.mat .g td{background:var(--soft);font-weight:700;font-size:13px}
+.mat td.c{text-align:center;width:92px}
+.cel{display:inline-grid;place-items:center;min-width:64px;height:30px;border-radius:7px;font-size:12px;font-weight:700}
+.etat{font-size:13px;font-weight:700;white-space:nowrap}.etat.ko{color:var(--brick)}.etat.ok{color:var(--done)}
+.lg{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--mute);margin-bottom:12px;align-items:center}
+.eq{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.eq input{width:100%;font-size:20px;font-weight:700;border:1px solid transparent;border-radius:8px;padding:6px 8px;background:transparent}
+.eq input:hover,.eq input:focus{border-color:var(--line);background:var(--soft)}
+.eq .role{font-size:15px;font-weight:500}
+.eq ul{margin:4px 0 0;padding-left:18px;font-size:14px}
+</style>
+<section class="view" id="v-couverture">
+<h2 class="big">Balaye-t-on tout le référentiel ?</h2>
+<p class="lead">Chaque ligne est une compétence ou un savoir du référentiel, chaque colonne une classe. La couleur donne le niveau attendu le plus élevé dans l'année ; le chiffre, le nombre de séquences.</p>
+<div class="onglets" id="refDip"></div>
+<div class="chiffres" id="covChiffres"></div>
+<div class="manques" id="covManques"></div>
+<div class="lg" id="covLeg"></div>
+<div class="mat" id="covC"></div>
+<h3 style="font-size:24px;margin:6px 0 10px">Savoirs associés</h3>
+<div class="mat" id="covS"></div>
+</section>
+
+<style>
+.ep{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px}
+.ep-h{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.ep-h h3{font-size:22px}
+.cr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;align-items:start}
+.cr .crit{color:var(--mute)}
+.cr .crit button{margin-right:14px;border:0;background:none;color:var(--bleu);font-weight:700;padding:4px 0;min-height:32px}
+.cr textarea{width:100%;min-height:60px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--soft);font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;margin:2px 4px 2px 0}
+.tag.v{background:color-mix(in srgb,var(--done) 18%,transparent);color:var(--done)}
+.tag.p{background:color-mix(in srgb,var(--pfmp) 30%,transparent);color:var(--pfmp-ink)}
+.tag.c{background:color-mix(in srgb,var(--bleu) 14%,transparent);color:var(--bleu)}
+.tag.ko{background:color-mix(in srgb,var(--brick) 14%,transparent);color:var(--brick)}
+.cadre{margin:6px 0 14px;background:var(--soft);border-radius:12px;padding:4px 16px 12px}
+.cadre summary{cursor:pointer;font-weight:700;font-size:17px;min-height:44px;display:flex;align-items:center}
+.cadre dl{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:8px 16px;margin:4px 0 0}
+.cadre dt{font-weight:700;font-size:14px;color:var(--mute)}.cadre dd{margin:0;font-size:15px}
+.cadre ul{margin:0;padding-left:18px}.cadre li{margin:2px 0}
+.conf{display:grid;gap:6px;margin:10px 0 14px}
+.conf div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;font-size:15px}
+.conf i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:13px;font-weight:700}
+@media(max-width:700px){.cadre dl{grid-template-columns:1fr}}
+.grille{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.grille th,.grille td{border:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.grille th{background:var(--soft)}
+@media(max-width:700px){.cr{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-evaluations">
+<h2 class="big">Les CCF sont-ils conformes au référentiel ?</h2>
+<p class="lead">Pour chaque épreuve : des contrôles automatiques de conformité, le cadre fixé par le référentiel (objectif, support, organisation, dossier, résultats attendus), puis les compétences exigées avec leurs situations et leurs critères. Ce qui n'est pas conforme ressort en rouge.</p>
+<div class="onglets" id="evDip"></div>
+<div class="chiffres" id="evChiffres"></div>
+<div id="evAn"></div>
+<div id="evListe"></div>
+</section>
+
+<style>
+#evAn{margin:0 0 28px}#evAn h3{font-size:22px;margin:0 0 4px}
+.an{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:10px;display:grid;gap:8px}
+.an-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.an-h b{font-size:18px}.an-p{font-size:30px;font-weight:700;line-height:1}
+.an-bar{position:relative;height:14px;border-radius:7px;background:var(--soft);overflow:hidden}
+.an-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+.an details summary{cursor:pointer;color:var(--brick);font-weight:600}
+.an details p{margin:6px 0 0}
+.card .pct{display:flex;align-items:baseline;gap:8px}.card .pct b{font-size:22px}
+.ck{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.ck .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:20px}
+.ck b{display:block;font-size:17px}.ck a{font-weight:700;color:var(--bleu);white-space:nowrap}
+.cdt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:12px}
+.cdt .l{display:grid;grid-template-columns:96px 90px minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.dl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0 26px}
+</style>
+<section class="view" id="v-inspection">
+<h2 class="big">Prêts pour une inspection ?</h2>
+<p class="lead">Ce que l'inspecteur regarde lors d'une visite, vérifié automatiquement à partir de ce que l'équipe a saisi. Chaque ligne passe au vert quand c'est fait.</p>
+<div class="dl"><button class="btn" id="dossier">Télécharger le dossier pour l'inspecteur</button><span class="k" id="dlEtat">Progression, cahier de textes, calendrier et grilles de CCF, PFMP, couverture du référentiel : un seul document à ouvrir dans un navigateur ou dans Word.</span></div>
+<div id="ckListe"></div>
+<h3 style="font-size:24px;margin:28px 0 4px">Cahier de textes</h3>
+<p class="k">Les séances cochées « faites », avec leur date, de la plus récente à la plus ancienne.</p>
+<div class="onglets" id="cdtNiv" style="margin-top:12px"></div>
+<div class="cdt" id="cdt"></div>
+</section>
+
+<section class="view" id="v-equipe">
+<h2 class="big">L'équipe</h2>
+<p class="lead">Cliquez sur un nom pour le corriger. Chaque séquence est rattachée à un enseignant : un remplaçant sait qui contacter.</p>
+<div class="eq" id="eqListe"></div>
+<button class="ajout" id="eqAjout">+ Ajouter un membre</button>
+<h3 style="font-size:22px;margin:32px 0 6px">Sauvegarde des données</h3>
+<p class="k">Une copie de toutes les données dans un fichier, à garder en lieu sûr (une fois par trimestre, par exemple). La restauration remplace les données actuelles par celles du fichier.</p>
+<div class="dl"><button class="btn" id="sauvegarde">Télécharger une sauvegarde</button><label class="btn ghost" style="cursor:pointer">Restaurer une sauvegarde<input type="file" id="restaure" accept=".json" style="display:none"></label><span class="k" id="svEtat"></span></div>
+</section>
+</main>
+
+<style>
+#panneau{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;justify-content:flex-end;z-index:20}
+#panneau.on{display:flex}
+#feuille{background:var(--bg);width:min(720px,100%);height:100%;overflow-y:auto;padding:22px 22px 60px}
+.ferme{float:right;border:0;background:var(--panel);border-radius:50%;width:44px;height:44px;font-size:22px}
+.statuts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.statuts button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-weight:700}
+.bloc{background:var(--panel);border-radius:14px;padding:14px 16px;margin-bottom:10px;border:1px solid var(--line)}
+.bloc .k{display:block;margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:14px;padding:6px 10px;border-radius:10px;background:var(--soft);line-height:1.3}
+.chip b{color:var(--brick)}
+.chip.s b{color:var(--bleu)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.rouge{background:var(--brick);border-color:var(--brick);color:#fff}
+.champ{display:block;margin-bottom:12px}
+.champ span{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.champ input,.champ textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:16px}
+.champ textarea{min-height:70px;resize:vertical}
+.choix{max-height:340px;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.choix h4{margin:10px 0 4px;font-size:13px;color:var(--mute)}
+.choix label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:15px}
+.choix input{width:20px;height:20px;flex:none;margin-top:2px}
+.ms{position:relative}
+.ms>button{width:100%;min-height:48px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px 40px 8px 10px;display:flex;flex-wrap:wrap;gap:6px;position:relative}
+.ms>button::after{content:"▾";position:absolute;right:14px;top:12px;color:var(--mute)}
+.ms .liste{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;background:var(--panel);border:1px solid var(--ink);border-radius:12px;box-shadow:0 12px 30px rgb(0 0 0/.18);padding:8px}
+.ms.ouv .liste{display:block}
+.ms input[type=search]{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:var(--soft);margin-bottom:6px}
+.ms .choix{max-height:300px;border:0;padding:0 4px}
+.niv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.niv label{border:2px solid var(--line);border-radius:10px;padding:8px;font-size:13px;text-align:center;cursor:pointer;background:var(--panel)}
+.niv input{position:absolute;opacity:0}.niv label:has(input:checked){border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.niv b{display:block;font-size:15px}
+.seas{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.sea{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.sea>button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:var(--panel);font-weight:700;color:#fff}
+.sea.ok>button{background:var(--done);border-color:var(--done)}
+.sea.ok b{text-decoration:line-through;color:var(--mute)}
+.sea small{display:block;color:var(--mute);font-size:14px;line-height:1.4}
+.sea .h{font-size:13px;font-weight:700;color:var(--mute);white-space:nowrap}
+.next{background:color-mix(in srgb,var(--bleu) 10%,var(--panel));border:2px solid var(--bleu);border-radius:12px;padding:10px 14px;margin-top:8px}
+.next .k{color:var(--bleu)}
+.se-ed{display:grid;grid-template-columns:28px minmax(0,1fr) 70px 44px;gap:6px;align-items:start;margin-bottom:8px}
+.se-ed input,.se-ed textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:16px}
+.se-ed textarea{grid-column:2/4;min-height:48px}
+.se-ed b{padding-top:10px}.se-ed .x{width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.lien{display:inline-flex;font-weight:700;color:var(--brick)}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;display:none;z-index:30}
+</style>
+<div id="panneau" role="dialog" aria-modal="true" aria-labelledby="dTitre"><div id="feuille"></div></div>
+<div id="msg"></div>
+
+<script>
+{
+const DIP="TRPM";
+const NIV0=[{id:"2nde",nom:"2nde",long:"2nde famille de métiers",dip:"TRPM",c:"#dc1373"},{id:"1re",nom:"1re TRPM",long:"1re bac pro TRPM",dip:"TRPM",c:"#0b6bab"},{id:"Tle",nom:"Tle TRPM",long:"Terminale bac pro TRPM",dip:"TRPM",c:"#fbba1a"},{id:"CAP1",nom:"CAP CIP 1",long:"CAP CIP 1re année",dip:"CAP",c:"#9bc40c"},{id:"CAP2",nom:"CAP CIP 2",long:"CAP CIP 2e année",dip:"CAP",c:"#f2639c"}];
+const NIV=NIV0.filter(n=>n.dip===DIP);
+const MOIS=["Sept.","Oct.","Nov.","Déc.","Janv.","Févr.","Mars","Avril","Mai","Juin"];
+const ST={"A venir":{l:"À venir",c:"var(--todo)"},"En cours":{l:"En cours",c:"var(--bleu)"},"Faite":{l:"Faite",c:"var(--done)"}};
+const C_TRPM=[["E2 · C1 Rechercher une information",[["C1.1","Mettre en œuvre une démarche de recherche d'information"],["C1.2","Classer et hiérarchiser des informations"]]],
+["E32 · C2 Communiquer",[["C2.1","Identifier les informations utiles à transmettre"],["C2.2","Choisir et utiliser les outils de communication"],["C2.3","Structurer les informations à restituer"],["C2.4","Adapter la communication à son interlocuteur"],["C2.5","Rédiger un rapport, une note, un compte rendu"],["C2.6","Présenter oralement un rapport, une note, un compte rendu"]]],
+["E32 · C3 S'impliquer dans un environnement professionnel",[["C3.1","Identifier son rôle au sein d'une entreprise, d'un groupe"],["C3.2","Mettre en œuvre des consignes et des protocoles"],["C3.3","Consigner les évènements"],["C3.4","Travailler en équipe"],["C3.5","Accompagner l'activité d'une équipe de production"]]],
+["E2 · C4 Interpréter et vérifier les données de définition",[["C4.1","Identifier et localiser les sous-ensembles, les éléments, les composants"],["C4.2","Analyser les solutions constructives"],["C4.3","Exploiter le modèle numérique de définition"],["C4.4","Proposer une modification du modèle de définition d'une pièce"],["C4.5","Vérifier les caractéristiques d'un ensemble ou d'un outillage"],["C4.6","Justifier les caractéristiques d'un sous-ensemble, d'un élément"]]],
+["E2 · C5 Préparer la réalisation",[["C5.1","Établir une chronologie des opérations de réalisation"],["C5.2","Définir le montage d'usinage et les référentiels associés"],["C5.3","Définir les opérations de réalisation d'un élément"],["C5.4","Choisir des outils et les paramètres de réalisation"],["C5.5","Définir le cycle de chaque outil"],["C5.6","Élaborer un programme avec un logiciel de FAO"],["C5.7","Établir un mode opératoire de contrôle"],["C5.8","Générer les documents du dossier de réalisation"]]],
+["E31 · C6 Configurer et régler les postes de travail",[["C6.1","Organiser et installer les postes de travail"],["C6.2","Installer l'environnement de production et introduire les paramètres"],["C6.3","Régler les moyens de production"],["C6.4","Vérifier et valider les réglages"]]],
+["E31 · C7 Mettre en œuvre un moyen de réalisation",[["C7.1","Conduire la fabrication dans des environnements de production numérique"],["C7.2","Réaliser les opérations de fabrication"],["C7.3","Vérifier la conformité aux spécifications de fabrication"]]],
+["E31 · C8 Exploiter un planning",[["C8.1","Identifier sur un planning l'intervention et les opérations"],["C8.2","Situer sur le planning la chronologie et la durée des tâches"],["C8.3","Identifier les priorités de réalisation"],["C8.4","Identifier les ressources matérielles et humaines nécessaires"],["C8.5","Déterminer la disponibilité des approvisionnements"]]],
+["E31 · C9 Assembler",[["C9.1","Préparer les activités d'assemblage"],["C9.2","Assembler les éléments"],["C9.3","Choisir les moyens de manutention et effectuer la manutention"]]],
+["E32 · C10 Contrôler et suivre une production",[["C10.1","Choisir les moyens de contrôle"],["C10.2","Configurer les moyens de contrôle"],["C10.3","Appliquer une procédure de mesurage ou de contrôle"],["C10.4","Vérifier la conformité du produit réalisé"],["C10.5","Exploiter les résultats du contrôle et décider des actions"],["C10.6","Consigner les décisions relatives au suivi de la production"]]],
+["E32 · C11 Effectuer la maintenance",[["C11.1","Tenir à jour le dossier de maintenance"],["C11.2","Vérifier l'état de fonctionnement des matériels et équipements"],["C11.3","Localiser et identifier les défaillances et les anomalies"],["C11.4","Effectuer la maintenance des moyens de réalisation"],["C11.5","Signaler les dysfonctionnements constatés"]]],
+["E32 · C12 Qualité, sécurité, environnement",[["C12.1","Participer à l'amélioration continue du plan qualité"],["C12.2","Aménager son poste de travail selon une démarche ergonomique"],["C12.3","Appliquer les consignes de sécurité"],["C12.4","Gérer les déchets selon la politique environnementale"]]]];
+const S_TRPM=[["S1 Développement des entreprises",[["S11.1","Caractéristiques industrielles de l'entreprise"],["S11.2","Organisation et services de l'entreprise"],["S11.3","Réglementation du travail"],["S12.1","Communication technique : plans, cotation, 3D"],["S13.1","Documents et bases de données techniques"],["S13.2","Usine connectée et applications de production"],["S13.3","Logistique et transitique (robotique, cobotique)"],["S14.1","Analyse fonctionnelle"],["S14.2","Analyse structurelle"],["S14.3","Approche temporelle des moyens de production"]]],
+["S2 Préparation de la fabrication",[["S21.1","Fonctionnalités logicielles en CAO"],["S21.2","Fonctionnalités logicielles en FAO"],["S21.3","Langages de programmation"],["S22.1","Modélisation des actions mécaniques"],["S22.2","Modélisation des liaisons"],["S22.3","Comportement mécanique des pièces et systèmes"],["S22.4","Résistance des matériaux"],["S22.5","Conditions de résistance"],["S23.1","Matériaux et alliages métalliques"],["S23.2","Matériaux travaillés"],["S23.3","Essais et traitements des matériaux"],["S24.1","Usinage par enlèvement de matière et outils de coupe"],["S24.2","Usinage par étincelage et par abrasion"],["S24.3","Conditions de coupe"],["S25.1","Processus opératoires"],["S25.2","Antériorités d'usinage et chronologie des opérations"],["S25.3","Fiche d'instruction"]]],
+["S3 Procédés et moyens de production",[["S31.1","Machines, outillages et environnements de production"],["S32.1","Technologie de l'usinage"],["S32.2","Technologie du tournage et du décolletage"],["S32.7","Technologie de la fabrication additive"]]],
+["S4 Environnements de production",[["S41.1","Porte-pièces et montages d'usinage"],["S41.5","Montage et gestion des outillages"],["S42.1","Planification et ordonnancement"],["S42.2","Logiciels de gestion de production"],["S42.3","Outils d'amélioration continue (5S, lean)"]]],
+["S5 Qualité et contrôles",[["S51.1","Vérification des spécifications du dessin"],["S51.2","Assurance qualité et certification"],["S51.3","Contrôle en cours de production"],["S51.4","Mesurage et suivi de production"],["S52.1","Maintenance du poste de travail"],["S52.2","Maintenance des moyens de production"]]],
+["S6 Santé, sécurité, environnement",[["S61.1","Prévention des risques, santé et sécurité"],["S61.2","Principaux risques professionnels"],["S61.3","Prévention des risques professionnels"],["S61.4","Équipements de protection et de prévention"],["S62.1","Développement durable"],["S62.2","Protection de l'environnement"]]]];
+const C_CAP=[["EP1 · Conduite en mode normal",[["CP01","Communiquer et rendre compte en situation professionnelle"],["CP02","S'informer et informer au cours de l'activité professionnelle"],["CP03","Préparer le travail au poste"],["CP04","Conduire l'installation à partir du poste de travail"],["CP05","Recueillir des données liées au produit et à la production"]]],["EP2 · Intervention en mode dégradé",[["CP06","Identifier des risques au poste"],["CP07","Appliquer des modes opératoires conformes aux objectifs de qualité et de sécurité"]]]];
+const S_CAP=[["Savoirs associés",[["S1","Analyse fonctionnelle et structurelle des systèmes de production"],["S11","Description des systèmes de production automatisée"],["S2","Analyse des systèmes mécaniques, étude de leurs comportements"],["S12","Technologie des systèmes de production"],["S3","Informatique industrielle et automatique"],["S31","Informatique industrielle"],["S32","Automatique"],["S4","Organisation et gestion de production"],["S5","Qualité et contrôle dans le système de production"],["S6","Accompagnement des personnels de production"],["S7","Maintenance des équipements"],["S8","Gestion du risque"],["S9","Relation produit, matériau, procédé, processus"]]]];
+const T_TRPM=[["A1 · Analyse et préparation d'une réalisation",[["A1-T1","Extraire du dossier technique les données de définition"],["A1-T2","Repérer les contraintes de réalisation"],["A1-T3","Définir l'enchaînement des étapes et choisir les moyens"],["A1-T4","Déterminer les données opératoires"],["A1-T5","Définir le mode opératoire de contrôle et ses moyens"],["A1-T6","Simuler et tester les programmes"],["A1-T7","Vérifier les durées et l'ordonnancement"],["A1-T8","Rédiger les documents préparatoires du dossier de réalisation"]]],
+["A2 · Réalisation et qualification d'un produit",[["A2-T1","Organiser l'environnement de travail des postes"],["A2-T2","Gérer les approvisionnements"],["A2-T3","Assembler et régler porte-pièces, porte-outils et outils"],["A2-T4","Préparer et régler les postes selon le processus"],["A2-T5","Réaliser la fabrication en sécurité"],["A2-T6","Contrôler les spécifications obtenues"],["A2-T7","Ajuster réglages et paramètres (coût, délai, qualité)"],["A2-T8","Renseigner le dossier technique et les données de gestion"]]],
+["A3 · Suivi de production et maintenance",[["A3-T1","Prendre connaissance du dossier et de l'environnement de production"],["A3-T2","Conduire et surveiller une production stabilisée"],["A3-T3","Appliquer les procédures d'ajustement et de suivi"],["A3-T4","Appliquer les règles de sécurité et d'environnement"],["A3-T5","Assurer la maintenance de premier niveau"],["A3-T6","Rendre compte et transmettre les informations"],["A3-T7","Participer à l'amélioration continue"]]]];
+const T_CAP=[["A1 · Organiser sa production",[["A1T1","Approvisionner et préparer les installations, machines et accessoires"],["A1T2","Régler et mettre en production selon le document de réglage"]]],["A2 · Conduire l'équipement de production",[["A2T1","Conduire un équipement en mode normal"],["A2T2","Poursuivre une production à la prise de poste"],["A2T3","Renseigner les documents de suivi de la production"],["A2T4","Réaliser la maintenance préventive de premier niveau"]]],["A3 · Intervenir durant la production",[["A3T1","Corriger les dérives de production connues"],["A3T2","Alerter en cas de dysfonctionnement"],["A3T3","Conduire en mode dégradé"]]],["A4 · Hygiène, santé, sécurité, environnement",[["A4T1","Identifier les risques d'une intervention"],["A4T2","Appliquer les règles d'hygiène, de santé et d'environnement"]]],["A5 · Optimisation",[["A5T1","Proposer des pistes d'amélioration"]]]];
+const LAB={};for(const g of [C_TRPM,S_TRPM,C_CAP,S_CAP,T_TRPM,T_CAP])for(const[,l]of g)for(const[k,v]of l)LAB[k]=v;
+const refs=n=>(NIV.find(x=>x.id===n)?.dip||n)==="CAP"?{c:C_CAP,s:S_CAP,t:T_CAP}:{c:C_TRPM,s:S_TRPM,t:T_TRPM};
+const EPR={TRPM:[{id:"E2",nom:"E2 · Étude et préparation de la réalisation",coef:"coef. 5 · CCF, 2 à 3 situations",c:["C1","C4","C5"]},{id:"E31",nom:"E31 · Projet de réalisation d'un produit",coef:"coef. 7 · CCF, 2 à 3 situations",c:["C6","C7","C8","C9"]},{id:"E32",nom:"E32 · Suivi de production et maintenance",coef:"coef. 5 · CCF, 2 à 3 situations",c:["C2","C3","C10","C11","C12"]}],
+CAP:[{id:"EP1",nom:"EP1 · Conduite en mode normal",coef:"coef. 8 (+1 PSE) · CCF",c:["CP01","CP02","CP03","CP04","CP05"]},{id:"EP2",nom:"EP2 · Intervention durant la production (mode dégradé)",coef:"coef. 4 · CCF",c:["CP06","CP07"]}]};
+const SRC={TRPM:"https://referentiels-professionnels.eduscol.education.fr/Bac_Pro_TRPM/Annexes_Bac%20Pro%20TRPM201209.pdf",CAP:"https://referentiels-professionnels.eduscol.education.fr/b273/b273dc.pdf"};
+const CADRE={
+E2:{obj:"Vérifier l'aptitude à rechercher une information technique, à interpréter et vérifier les données de définition, et à préparer la réalisation.",comp:"C1, C4, C5 · activité A1, tâches A1-T1 à A1-T8",sup:["Dossiers d'étude issus d'entreprises : maquette numérique, plans, extraits de normes, moyens disponibles","Chaîne numérique obligatoire"],att:["Étude : analyser les solutions constructives, vérifier et justifier les caractéristiques, proposer si besoin une modification du modèle","Préparation : chronologie des opérations, support d'usinage, choix des outils et des paramètres, programme FAO, simulation, contrôle des trajectoires et des collisions, documents techniques"],ccf:["2 à 3 situations professionnelles représentatives de l'activité A1","Pendant l'année civile de l'examen, en centre de formation","Bilans intermédiaires réguliers avec entretien, puis synthèse au dernier trimestre : on retient le meilleur niveau démontré","Note proposée par la commission de certification à partir de la grille nationale"],dos:["Descriptif des situations","Inventaire des moyens","Fiches d'évaluation des compétences C1, C4, C5","Fiche de synthèse"]},
+E31:{obj:"Vérifier l'aptitude à configurer les postes, mettre en œuvre un moyen de réalisation, exploiter un planning et assembler des éléments.",comp:"C6, C7, C8, C9 · activité A2, tâches A2-T1 à A2-T8",sup:["Environnement de réalisation avec commandes numériques obligatoire","Les supports de l'E2 peuvent être réutilisés et complétés","Produit relevant du décolletage, de la fabrication mécanique ou de la fabrication additive"],att:["Organiser le poste et gérer les approvisionnements","Régler porte-pièces, porte-outils et outils, valider les réglages","Réaliser et contrôler, ajuster les paramètres selon coût, délai, qualité et quantité","Préparer et réaliser l'assemblage, renseigner le dossier"],ccf:["2 à 3 situations professionnelles représentatives de l'activité A2","Pendant l'année civile de l'examen","En situation réelle de production et en mode projet collaboratif","Bilans réguliers, synthèse, note proposée par la commission avec la grille nationale"],dos:["Descriptif des situations","Inventaire des moyens","Fiches d'évaluation des compétences C6 à C9","Fiche de synthèse"]},
+E32:{obj:"Vérifier la capacité à communiquer, à s'impliquer dans l'environnement professionnel, à contrôler et suivre une production, à maintenir les moyens et à appliquer les procédures qualité, sécurité et environnement.",comp:"C2, C3, C10, C11, C12 · activité A3, tâches A3-T1 à A3-T7",sup:["Décolletage, fabrication mécanique ou fabrication additive","Le candidat dispose d'une série de pièces, d'une quantité à produire et d'outils qualité à compléter"],att:["Suivre une production stabilisée et appliquer les ajustements","Appliquer les règles de sécurité et d'environnement","Assurer la maintenance de premier niveau","Rendre compte à l'écrit et à l'oral, participer à l'amélioration continue"],ccf:["2 à 3 situations professionnelles représentatives de l'activité A3","Pendant l'année civile de l'examen","Bilans réguliers, synthèse, note proposée par la commission avec la grille nationale"],dos:["Descriptif des situations","Inventaire des moyens","Fiches d'évaluation des compétences C2, C3, C10, C11, C12","Fiche de synthèse"]},
+EP1:{obj:"Piloter en mode normal une installation de production réelle, connue du candidat.",comp:"Phase 1 (organiser et préparer) : CP01 à CP03 · phase 2 (conduire en mode normal) : CP04 et CP05 · tout ou partie de ces compétences",sup:["Une installation de production réelle, connue du candidat"],att:["Organiser et préparer la production : approvisionner, préparer, régler et mettre en production","Conduire l'installation en mode normal, suivre la production, assurer la maintenance préventive de premier niveau"],ccf:["2 situations : organisation et préparation de la production, puis conduite en mode normal","En entreprise, pendant la PFMP de 2e année","Période choisie par l'équipe pédagogique avec le tuteur, elle peut varier selon le candidat","Évaluation par l'équipe enseignante et le ou les professionnels associés : proposition de note conjointe pour chaque situation"],dos:["Documents remis pour l'épreuve et description des moyens","Documents rédigés par le candidat","Fiche d'évaluation","Le tout mis à disposition du jury et archivé"]},
+EP2:{obj:"Réagir à un incident (aléa ou dysfonctionnement) dans une situation maîtrisée par les modes opératoires : identifier les risques et produire au mieux en mode dégradé.",comp:"CP06 et CP07 · activités A3 et A4",sup:["Une installation en centre de formation, ce type de situation étant difficilement prévisible en entreprise"],att:["Corriger les dérives, alerter et appliquer le mode opératoire","Conduire en mode dégradé","Identifier les risques, appliquer les règles d'hygiène, de santé et d'environnement"],ccf:["1 situation : intervenir à la suite d'un aléa ou d'un dysfonctionnement connu, selon des modes opératoires","En centre de formation, en 2e année, 2 heures au maximum","Période choisie par l'équipe pédagogique, elle peut varier selon le candidat"],dos:["Documents remis pour l'épreuve et description des moyens","Documents rédigés par le candidat","Fiche d'évaluation","Le tout mis à disposition du jury et archivé"]}};
+const EVOPT={TRPM:["Formative","CCF E2","CCF E31","CCF E32"],CAP:["Formative","CCF EP1","CCF EP2"]};
+const PROP={"C1.1":"La recherche est méthodique ; les sources pertinentes sont identifiées ; l'information utile est trouvée","C1.2":"Les informations sont triées et hiérarchisées selon leur utilité","C2.1":"Les informations transmises sont exactes, complètes et utiles","C2.2":"L'outil de communication est adapté et correctement utilisé","C2.3":"Les informations sont structurées de façon logique","C2.4":"Le vocabulaire et le registre sont adaptés à l'interlocuteur","C2.5":"Le document est complet, structuré, avec un vocabulaire technique juste","C2.6":"L'exposé est clair, structuré, tenu dans le temps ; les réponses sont pertinentes","C3.1":"Le rôle de chacun est identifié ; sa propre place est située","C3.2":"Les consignes et protocoles sont respectés","C3.3":"Les évènements sont consignés de façon exacte et exploitable","C3.4":"L'élève s'implique, partage l'information, respecte les autres","C3.5":"L'aide apportée à l'équipe est pertinente et adaptée","C4.1":"Les sous-ensembles, éléments et composants sont identifiés et localisés sans erreur","C4.2":"Les solutions constructives sont analysées ; les fonctions sont justifiées","C4.3":"Les données extraites de la maquette numérique sont exactes","C4.4":"La modification proposée est pertinente et justifiée","C4.5":"Les caractéristiques vérifiées sont conformes au cahier des charges","C4.6":"La justification s'appuie sur les fonctions, la cinématique, la résistance et les normes","C5.1":"La chronologie respecte les antériorités et les moyens disponibles","C5.2":"La mise en position est adaptée et compatible avec les spécifications","C5.3":"Les opérations de réalisation sont définies et complètes","C5.4":"Outils et paramètres sont adaptés au matériau et à l'opération","C5.5":"Le cycle de chaque outil est cohérent dans le référentiel machine","C5.6":"Le programme FAO est valide en simulation, sans collision","C5.7":"Le mode opératoire de contrôle est adapté aux spécifications","C5.8":"Les documents du dossier de réalisation sont complets et exploitables","C6.1":"Le poste est organisé et installé selon le dossier, en sécurité","C6.2":"L'environnement et les paramètres sont correctement saisis","C6.3":"Les réglages (origines, jauges, correcteurs) sont réalisés","C6.4":"Les réglages sont vérifiés ; la première pièce est conforme","C7.1":"La fabrication est conduite selon le programme et les consignes","C7.2":"Les opérations sont réalisées en sécurité, dans le temps alloué","C7.3":"Les spécifications obtenues sont vérifiées ; les écarts sont corrigés","C8.1":"L'intervention et les opérations sont repérées sur le planning","C8.2":"La chronologie et les durées des tâches sont respectées","C8.3":"Les priorités de réalisation sont identifiées et respectées","C8.4":"Les ressources matérielles et humaines nécessaires sont identifiées","C8.5":"La disponibilité des approvisionnements est vérifiée","C9.1":"L'assemblage est préparé : pièces, outillage, ordre de montage","C9.2":"L'ensemble est assemblé et fonctionne","C9.3":"Les moyens de manutention sont adaptés et utilisés en sécurité","C10.1":"Les moyens de contrôle choisis sont adaptés aux spécifications","C10.2":"Les moyens de contrôle sont configurés et étalonnés","C10.3":"La procédure de mesurage est appliquée sans erreur","C10.4":"La conformité est vérifiée ; la décision est juste","C10.5":"Les résultats sont exploités ; les actions décidées sont pertinentes","C10.6":"Les décisions sont consignées dans les documents de suivi","C11.1":"Le dossier de maintenance est tenu à jour","C11.2":"L'état de fonctionnement est vérifié selon la procédure","C11.3":"Les défaillances et anomalies sont localisées et identifiées","C11.4":"La maintenance est réalisée selon la procédure, en sécurité","C11.5":"Les dysfonctionnements sont signalés à la bonne personne","C12.1":"Les actions qualité sont appliquées ; des améliorations sont proposées","C12.2":"Le poste est aménagé selon une démarche ergonomique","C12.3":"Les consignes de sécurité sont appliquées ; les EPI sont portés","C12.4":"Les déchets sont triés selon la politique environnementale","CP01":"Le compte rendu, oral ou écrit, est exact et fait avec l'outil adapté","CP02":"Les informations utiles sont recueillies et transmises","CP03":"Le poste est préparé selon le document de réglage et le manuel de poste","CP04":"L'installation est conduite en mode normal selon les consignes ; la production est conforme","CP05":"Les données de production sont relevées et enregistrées sans erreur","CP06":"Les risques du poste sont identifiés ; les mesures de prévention sont appliquées","CP07":"Les modes opératoires qualité et sécurité sont appliqués, y compris en mode dégradé"};
+const NA=[null,{l:"Découverte",d:"on lui montre, il observe"},{l:"Guidé",d:"il fait en suivant une procédure"},{l:"Accompagné",d:"il choisit, avec de l'aide"},{l:"Autonome",d:"niveau attendu au CCF"}];
+const naC=n=>n?`color-mix(in srgb,var(--bleu) ${[0,22,45,72,100][n]}%,var(--panel))`:"var(--soft)";
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SEQ=new Map(),PF=new Map(),EQ=new Map(),CR=new Map(),CL=new Map();let rpNiv=null;let evDip=DIP,crEdit=null;let db=null,niv=NIV[0].id,dip=DIP,ouvert=null,edition=false;
+const prof=id=>EQ.get(id)?.nom||"";
+
+function msg(t){const m=$("msg");m.textContent=t;m.style.display="block";clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display="none",2600)}
+const pd=s=>{if(!s)return null;const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const fd=s=>{const d=pd(s);return d?d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"}):""};
+const semaines=p=>{const a=pd(p?.debut),b=pd(p?.fin);return a&&b&&b>=a?Math.round(((b-a)/864e5+1)/7):0};
+const pos=d=>{const m=(d.getMonth()+4)%12;return Math.max(0,Math.min(10,m+(d.getDate()-1)/31))};
+const seqs=n=>[...SEQ.values()].filter(s=>s.niveau===n).sort((a,b)=>a.ordre-b.ordre);
+const pfs=n=>[1,2,3].map(k=>PF.get(n+"-"+k)).filter(Boolean);
+const aujourdhui=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+function periode(s){if(s.pfmp){const p=PF.get(s.pfmp);if(p?.debut&&p?.fin)return `Du ${fd(p.debut)} au ${fd(p.fin)} · ${semaines(p)} sem.`;return "Dates à saisir dans l'onglet PFMP"}return s.periode||""}
+function bornes(s){if(s.pfmp){const p=PF.get(s.pfmp);if(p?.debut&&p?.fin){return[pos(pd(p.debut)),Math.max(pos(pd(p.debut))+.25,pos(pd(p.fin)))]}}return[s.m0??0,(s.m1??s.m0??0)+1]}
+function enCours(n){const l=seqs(n);return l.find(s=>s.statut==="En cours")||l.find(s=>s.statut!=="Faite")}
+function prochainePF(n){const t=aujourdhui();return pfs(n).filter(p=>pd(p.debut)&&pd(p.debut)>=t).sort((a,b)=>a.debut<b.debut?-1:1)[0]}
+function barre(l){const n=l.length||1,f=l.filter(s=>s.statut==="Faite").length,e=l.filter(s=>s.statut==="En cours").length;return `<div class="barre" aria-hidden="true"><i style="width:${f/n*100}%;background:var(--done)"></i><i style="width:${e/n*100}%;background:var(--bleu)"></i></div>`}
+
+const CRIT=[["enseignant","enseignant"],["niveauAttendu","niveau attendu"],["competences","compétences"],["savoirs","savoirs"],["taches","tâches"],["ressources","lien vers les ressources"]];
+const manque=s=>CRIT.filter(([k])=>Array.isArray(s[k])?!s[k].length:!s[k]).map(x=>x[1]);
+const complet=s=>s.pfmp?1:(CRIT.length-manque(s).length)/CRIT.length;
+const sea=s=>Array.isArray(s.seances)?s.seances:[];
+const seaNext=s=>sea(s).find(x=>!x.fait);
+const seaTxt=s=>{const l=sea(s);return l.length?`${l.filter(x=>x.fait).length}/${l.length} séances`:""};
+const evals=s=>Array.isArray(s.evals)?s.evals:[];
+// Part des compétences du référentiel évaluées sur l'année (séquences avec au moins une évaluation)
+const refComps=d=>(d==="CAP"?C_CAP:C_TRPM).flatMap(([,l])=>l);
+function pctAn(n){const ref=refComps(NIV.find(x=>x.id===n).dip),codes=ref.map(([k])=>k),pr=new Set(),fa=new Set();
+ seqs(n).filter(s=>evals(s).length).forEach(s=>(s.competences||[]).forEach(k=>{if(!codes.includes(k))return;pr.add(k);if(s.statut==="Faite")fa.add(k)}));
+ const t=codes.length||1;return{tot:codes.length,pr:pr.size,fa:fa.size,pPr:Math.round(pr.size/t*100),pFa:Math.round(fa.size/t*100),manq:ref.filter(([k])=>!pr.has(k))}}
+function rAn(){const el=$("evAn");if(!el)return;
+ el.innerHTML=`<h3>Compétences évaluées sur l'année</h3><p class="k" style="margin:0">Part des compétences du référentiel évaluées au moins une fois dans l'année (évaluation formative ou CCF). <b style="color:var(--done)">Vert</b> : séquences faites. <b style="color:var(--bleu)">Bleu</b> : évaluations prévues dans la progression.</p>`+
+ NIV.map(n=>{const a=pctAn(n.id);return `<div class="an"><div class="an-h"><b><i class="dot" style="background:${n.c}"></i> ${esc(n.long)}</b><span><span class="an-p" style="color:var(--done)">${a.pFa} %</span> <span class="k">évaluées (${a.fa} sur ${a.tot}) · ${a.pPr} % prévues (${a.pr})</span></span></div>
+ <div class="an-bar" role="img" aria-label="${a.pFa} % évaluées, ${a.pPr} % prévues"><i style="width:${a.pPr}%;background:var(--bleu);opacity:.35"></i><i style="width:${a.pFa}%;background:var(--done)"></i></div>
+ ${a.manq.length?`<details><summary>${a.manq.length} compétence${a.manq.length>1?"s":""} jamais évaluée${a.manq.length>1?"s":""} cette année</summary><p class="k">${a.manq.map(([k,v])=>`<b>${esc(k)}</b> ${esc(v)}`).join(" · ")}</p></details>`:`<span class="k">Toutes les compétences sont évaluées dans l'année.</span>`}</div>`}).join("")}
+const crit=k=>CR.get(k)?.texte??PROP[k]??"";const critOk=k=>!!CR.get(k)?.valide;
+const sousComp=(g,code)=>g.find(([t])=>t.includes("· "+code+" "))?.[1]||[];
+function eprComps(d,ep){const r=d==="CAP"?C_CAP:C_TRPM;return d==="CAP"?r.flatMap(([,l])=>l).filter(([k])=>ep.c.includes(k)):ep.c.flatMap(c=>sousComp(r,c))}
+function rEval(){
+ if(crEdit&&document.activeElement?.closest?.("#evListe"))return;
+ rAn();
+ $("evDip").innerHTML=[].map(d=>`<button aria-pressed="${d===evDip}" data-evd="${d}">${d==="TRPM"?"Bac pro TRPM":"CAP CIP"}</button>`).join("");
+ const ns=NIV.filter(n=>n.dip===evDip).map(n=>n.id),l=[...SEQ.values()].filter(s=>ns.includes(s.niveau));
+ let tot=0,okCcf=0,val=0;
+ $("evListe").innerHTML=EPR[evDip].map(ep=>{const rows=eprComps(evDip,ep);let ok=0;
+  const html=rows.map(([k,v])=>{tot++;const ccf=l.filter(s=>evals(s).includes("CCF "+ep.id)&&(s.competences||[]).includes(k)),fo=l.filter(s=>evals(s).includes("Formative")&&(s.competences||[]).includes(k));if(ccf.length){ok++;okCcf++}if(critOk(k))val++;
+   return `<div class="cr"><span><b>${k}</b> ${esc(v)}<br>${ccf.length?ccf.map(s=>`<span class="tag c">${esc(s.titre.replace(/^CCF /,"").slice(0,38))}</span>`).join(""):`<span class="tag ko">Jamais évaluée en CCF</span>`}<span class="tag" style="background:var(--soft)">${fo.length} formative${fo.length>1?"s":""}</span></span>
+   <span class="crit">${crEdit===k?`<textarea id="crT" aria-label="Critères ${k}">${esc(crit(k))}</textarea><span style="display:flex;gap:12px"><button data-crsave="${k}">Enregistrer et valider</button><button data-crx="1">Annuler</button></span>`:`${esc(crit(k))}<br>${critOk(k)?`<span class="tag v">Validé par l'équipe</span>`:`<span class="tag p">Proposition à vérifier dans le référentiel</span>`}<button data-cred="${k}">Modifier</button>${critOk(k)?"":` <button data-crval="${k}">Valider</button>`}`}</span>
+   <span>${ccf.length?`<span class="etat ok">Évaluée en CCF</span>`:`<span class="etat ko">À ajouter à une situation de CCF</span>`}</span></div>`}).join("");
+  return `<div class="ep"><div class="ep-h"><h3>${esc(ep.nom)}</h3><span class="k">${esc(ep.coef)} · ${ok}/${rows.length} évaluées en CCF</span></div>${barre(rows.map((_,i)=>({statut:i<ok?"Faite":"A venir"})))}${cadreHtml(ep,l)}<p class="k" style="margin:10px 0 0">Compétences exigées, situations qui les évaluent et critères</p>${html}</div>`}).join("");
+ const p=x=>tot?Math.round(x/tot*100):0;
+ $("evChiffres").innerHTML=`<div><b style="color:${okCcf===tot?"var(--done)":"var(--brick)"}">${p(okCcf)} %</b><span class="k">des compétences exigées sont évaluées en CCF (${okCcf} sur ${tot})</span></div><div><b>${tot-okCcf}</b><span class="k">compétence${tot-okCcf>1?"s":""} jamais évaluée${tot-okCcf>1?"s":""} en CCF</span></div><div><b>${val} / ${tot}</b><span class="k">critères validés par l'équipe</span></div>`;
+}
+function nbSit(l){return l.reduce((x,s)=>x+Math.max(1,sea(s).filter(y=>/^situation/i.test(y.titre)).length),0)}
+function conforme(ep,L){const sit=L.filter(s=>evals(s).includes("CCF "+ep.id)),n=nbSit(sit),req=eprComps(DIP,ep),ok=req.filter(([k])=>sit.some(s=>(s.competences||[]).includes(k))).length,cv=req.filter(([k])=>critOk(k)).length,c=[];
+ const has=(re)=>sit.some(s=>re.test([s.machines,s.support,s.cours,s.titre,s.evaluation,...(s.competences||[])].join(" ")));
+ if(DIP==="TRPM"){c.push([n>=2&&n<=3,`${n} situation${n>1?"s":""} planifiée${n>1?"s":""} : le référentiel en demande 2 à 3`]);
+  c.push([sit.length>0&&sit.every(s=>s.niveau==="Tle"&&(s.m0??0)>=4&&(s.m1??9)<=8),"Situations placées dans l'année civile de l'examen, de janvier à mi-mai de terminale"]);
+  if(ep.id==="E2")c.push([has(/C5\.6|FAO/),"Chaîne numérique mobilisée (FAO, simulation)"]);
+  if(ep.id==="E31")c.push([has(/CN|centre d'usinage|commande num/i),"Moyens à commande numérique utilisés"]),c.push([has(/projet/i),"Situation réelle de production en mode projet collaboratif"]);
+  if(ep.id==="E32")c.push([has(/C2\.6|oral|revue de projet/i),"Compte rendu oral prévu"]);}
+ else{if(ep.id==="EP1"){c.push([n===2,`${n} situation${n>1?"s":""} planifiée${n>1?"s":""} : le référentiel en prévoit 2`]);const pf=[1,2,3].map(k=>PF.get("CAP2-"+k)).filter(p=>p?.debut&&p?.fin).map(p=>[pos(pd(p.debut)),pos(pd(p.fin))]);
+   c.push([sit.length>0&&sit.every(s=>s.niveau==="CAP2"&&pf.some(([a,b])=>(s.m0??0)<=b&&(s.m1??0)+1>=a)),"Situations placées en entreprise, pendant une PFMP de 2e année"]);}
+  if(ep.id==="EP2"){c.push([n===1,`${n} situation${n>1?"s":""} planifiée${n>1?"s":""} : le référentiel en prévoit 1`]);const d=sit.flatMap(s=>sea(s).filter(y=>/^situation/i.test(y.titre))).reduce((x,y)=>x+(+y.duree||0),0);
+   c.push([sit.length>0&&sit.every(s=>s.niveau==="CAP2")&&d>0&&d<=2,`En centre de formation, en 2e année, 2 heures au maximum (${d} h prévue${d>1?"s":""})`]);}}
+ c.push([ok===req.length,`Compétences exigées évaluées en CCF : ${ok} sur ${req.length}`]);
+ c.push([cv===req.length,`Critères vérifiés dans le référentiel et validés par l'équipe : ${cv} sur ${req.length}`]);
+ return c}
+function cadreHtml(ep,L){const k=CADRE[ep.id];if(!k)return"";const ul=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`,cf=conforme(ep,L);
+ return `<div class="conf">${cf.map(([o,t])=>`<div><i style="background:${o?"var(--done)":"var(--brick)"}">${o?"✓":"!"}</i><span>${esc(t)}</span></div>`).join("")}</div>
+ <details class="cadre"><summary>Ce que dit le référentiel : cadre et résultats attendus</summary><dl><dt>Objectif</dt><dd>${esc(k.obj)}</dd><dt>Compétences et activité</dt><dd>${esc(k.comp)}</dd><dt>Support</dt><dd>${ul(k.sup)}</dd><dt>Ce que le candidat doit réaliser</dt><dd>${ul(k.att)}</dd><dt>Organisation du CCF</dt><dd>${ul(k.ccf)}</dd><dt>Dossier à constituer</dt><dd>${ul(k.dos)}</dd><dt>Résultats attendus</dt><dd>Le texte ne fixe pas de seuil chiffré : la note est proposée à partir des indicateurs de performance du référentiel de certification et de la grille nationale publiée dans la circulaire d'organisation de l'examen.</dd>${DIP==="TRPM"?`<dt>Condition</dt><dd>Sans les attestations de PFMP, le candidat ne peut pas valider E2, E31 et E32.</dd>`:""}<dt>Source</dt><dd><a class="lien" href="${SRC[DIP]}" target="_blank" rel="noopener">Référentiel officiel (eduscol)</a></dd></dl></details>`}
+function grille(s){const g=[];for(const e of evals(s).filter(x=>x.startsWith("CCF"))){const d=NIV.find(n=>n.id===s.niveau)?.dip,ep=EPR[d]?.find(x=>"CCF "+x.id===e);if(!ep)continue;const ks=eprComps(d,ep).map(([k])=>k).filter(k=>(s.competences||[]).includes(k));if(ks.length)g.push([ep,ks])}return g}
+const PROJ=DIP==="CAP"?"Chef-d'œuvre":"Projet (ex-chef-d'œuvre)";
+let cdtNiv=null;
+const pctf=(a,b)=>b?Math.round(a/b*100):100;
+function controles(){
+ const L=[...SEQ.values()].filter(s=>!s.pfmp),tot=L.length,P=[...PF.values()];
+ const comp=L.filter(s=>!manque(s).length).length,obj=L.filter(s=>s.objectif&&(s.competences||[]).length).length,ctx=L.filter(s=>s.contexte).length,sea_=L.filter(s=>sea(s).length).length;
+ const faites=L.flatMap(s=>sea(s).filter(x=>x.fait)),dat=faites.filter(x=>x.date).length;
+ const req=EPR[DIP].flatMap(ep=>eprComps(DIP,ep).map(([k])=>[ep.id,k])),ccfOk=req.filter(([e,k])=>L.some(s=>evals(s).includes("CCF "+e)&&(s.competences||[]).includes(k))).length;
+ const nSit=EPR[DIP].map(ep=>[ep.id,L.filter(s=>evals(s).includes("CCF "+ep.id)).length]);
+ const crV=req.filter(([,k])=>critOk(k)).length;
+ const pfSaisies=NIV.every(n=>[1,2,3].some(k=>PF.get(n.id+"-"+k)?.debut));const sem=NIV.reduce((x,n)=>x+[1,2,3].reduce((y,k)=>y+semaines(PF.get(n.id+"-"+k)),0),0);
+ const r=refs(NIV[0].id),allC=r.c.flatMap(([,l])=>l.map(([k])=>k)),couv=allC.filter(k=>L.some(s=>(s.competences||[]).includes(k))).length;
+ const proj=L.filter(s=>s.projet).length,coi=L.filter(s=>s.coint&&s.coint!=="Aucune").length,ens=L.filter(s=>prof(s.enseignant)).length;
+ return [
+  [comp===tot,"Progression annuelle complète",`${comp} fiches complètes sur ${tot} séquences (${pctf(comp,tot)} %)`,"#saisie"],
+  [obj===tot,"Objectif et compétences évaluées pour chaque séquence",`${obj} sur ${tot}`,"#saisie"],
+  [ctx>=tot*.8,"Situation professionnelle de référence",`${ctx} séquences contextualisées sur ${tot} : l'inspecteur attend des activités ancrées dans le métier`,"#saisie"],
+  [sea_===tot,"Séances détaillées dans chaque séquence",`${sea_} séquences avec séances sur ${tot}`,"#classes"],
+  [faites.length>0&&dat===faites.length,"Cahier de textes tenu",`${faites.length} séances faites, ${dat} datées`,"#inspection"],
+  [ens===tot,"Un enseignant responsable par séquence",`${ens} sur ${tot}`,"#equipe"],
+  [nSit.every(([,n])=>n>=1),"Calendrier des situations de CCF",nSit.map(([e,n])=>`${e} : ${n} situation${n>1?"s":""}`).join(" · "),"#evaluations"],
+  [ccfOk===req.length,"Toutes les compétences des épreuves évaluées en CCF",`${ccfOk} sur ${req.length}`,"#evaluations"],
+  [crV===req.length,"Critères d'évaluation vérifiés dans le référentiel",`${crV} validés sur ${req.length}`,"#evaluations"],
+  [pfSaisies&&(DIP!=="TRPM"||sem===22),"Calendrier des PFMP",DIP==="TRPM"?`${sem} semaines sur les 3 ans (le référentiel en prévoit 22)`:`${sem} semaines sur les 2 ans`,"#pfmp"],
+  [couv===allC.length,"Tout le référentiel est travaillé",`${couv} compétences travaillées sur ${allC.length}`,"#couverture"],
+  [proj>0,PROJ+" intégré à la progression",`${proj} séquence${proj>1?"s":""} y contribue${proj>1?"nt":""}`,"#saisie"],
+  [coi>0,"Co-intervention identifiée",`${coi} séquence${coi>1?"s":""} en co-intervention (français ou mathématiques)`,"#saisie"]]
+}
+function rInspection(){
+ const c=controles(),ok=c.filter(x=>x[0]).length;
+ $("ckListe").innerHTML=`<p style="font-size:20px;font-weight:700;margin:0 0 12px">${ok} point${ok>1?"s":""} prêt${ok>1?"s":""} sur ${c.length}</p>`+c.map(([o,t,d,l])=>`<div class="ck"><span class="ic" style="background:${o?"var(--done)":"var(--brick)"}">${o?"✓":"!"}</span><span><b>${esc(t)}</b><span class="k">${esc(d)}</span></span><a href="${l}">${o?"Voir":"Compléter"}</a></div>`).join("");
+ if(!cdtNiv||!NIV.some(n=>n.id===cdtNiv))cdtNiv=NIV[0].id;
+ $("cdtNiv").innerHTML=NIV.map(n=>`<button aria-pressed="${n.id===cdtNiv}" data-cdt="${n.id}">${esc(n.nom)}</button>`).join("");
+ const f=seqs(cdtNiv).flatMap(s=>sea(s).filter(x=>x.fait).map(x=>({...x,seq:s.titre}))).sort((a,b)=>(b.date||"")<(a.date||"")?-1:1);
+ $("cdt").innerHTML=f.length?f.map(x=>`<div class="l"><span>${x.date?esc(new Date(x.date).toLocaleDateString("fr-FR")):"<span class='k'>non datée</span>"}</span><span class="k">${esc(x.duree)} h</span><span><b>${esc(x.titre)}</b> · <span class="k">${esc(x.seq)}</span>${x.deroule?`<br><span class="k">${esc(x.deroule)}</span>`:""}</span></div>`).join(""):`<p class="k">Aucune séance cochée pour l'instant dans cette classe.</p>`;
+}
+function dossier(){
+ const e=x=>esc(x??""),tdy=new Date().toLocaleDateString("fr-FR"),L=[...SEQ.values()];
+ const titre=DIP==="CAP"?"CAP Conducteur d'installations de production":"Bac pro Technicien en réalisation de produits mécaniques";
+ let o=`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Dossier pédagogique · ${e(titre)}</title><style>body{font:11pt/1.45 Calibri,Arial,sans-serif;color:#16181b;max-width:1000px;margin:24px auto;padding:0 18px}h1{font-size:22pt;margin:0}h2{font-size:15pt;border-bottom:3px solid #dc1373;padding-bottom:4px;margin-top:28px}h3{font-size:12.5pt;margin:18px 0 6px}table{border-collapse:collapse;width:100%;margin:6px 0 12px}th,td{border:1px solid #c9cdd3;padding:5px 7px;vertical-align:top;text-align:left;font-size:10pt}th{background:#f1f2f4}.k{color:#5c6168}.ok{color:#5a7d00;font-weight:700}.ko{color:#dc1373;font-weight:700}.band{height:6px;background:linear-gradient(90deg,#dc1373 0 30%,#f2639c 30% 50%,#fbba1a 50% 70%,#9bc40c 70% 85%,#0b6bab 85%)}</style></head><body><div class="band"></div><p class="k">Lycée Saint Joseph La Salle, Lorient · Secteur productique · document édité le ${tdy}</p><h1>Dossier pédagogique</h1><p style="font-size:14pt;margin-top:4px">${e(titre)}</p>`;
+ o+=`<h2>1. Équipe pédagogique</h2><table><tr><th>Enseignant</th><th>Rôle</th><th>Séquences</th></tr>${[...EQ.entries()].map(([id,p])=>`<tr><td>${e(p.nom)}</td><td>${e(p.role)}</td><td>${L.filter(s=>s.enseignant===id).length}</td></tr>`).join("")}</table>`;
+ o+=`<h2>2. État de préparation</h2><table><tr><th>Point de contrôle</th><th>État</th><th>Détail</th></tr>${controles().map(([ok,t,d])=>`<tr><td>${e(t)}</td><td class="${ok?"ok":"ko"}">${ok?"Prêt":"À compléter"}</td><td>${e(d)}</td></tr>`).join("")}</table>`;
+ o+=`<h2>3. Progressions</h2>`+NIV.map(n=>`<h3>${e(n.long)}</h3><table><tr><th>Période</th><th>Séquence et objectif</th><th>Situation professionnelle</th><th>Compétences évaluées</th><th>Évaluation</th><th>Enseignant</th><th>Séances</th></tr>${seqs(n.id).map(s=>`<tr><td>${e(periode(s))}</td><td><b>${e(s.titre)}</b><br>${e(s.objectif)}${s.projet?`<br><i>Contribue au ${e(PROJ.toLowerCase())}</i>`:""}${s.coint&&s.coint!=="Aucune"?`<br><i>Co-intervention ${e(s.coint)}</i>`:""}</td><td>${e(s.contexte)}</td><td>${(s.competences||[]).map(k=>`${e(k)} ${e(LAB[k])}`).join("<br>")}</td><td>${e(evals(s).join(", "))}<br>${e(s.evaluation)}</td><td>${e(prof(s.enseignant))}</td><td>${sea(s).map((x,i)=>`${i+1}. ${e(x.titre)} (${e(x.duree)} h)${x.fait?` ✓ ${x.date?e(new Date(x.date).toLocaleDateString("fr-FR")):""}`:""}`).join("<br>")}</td></tr>`).join("")}</table>`).join("");
+ o+=`<h2>4. Calendrier et grilles des CCF</h2>`+EPR[DIP].map(ep=>{const sit=L.filter(s=>evals(s).includes("CCF "+ep.id));return `<h3>${e(ep.nom)} · ${e(ep.coef)}</h3>${sit.length?sit.map(s=>`<p><b>${e(s.titre)}</b> · ${e(periode(s))} · ${e(prof(s.enseignant))}</p><table><tr><th>Compétence</th><th>Critères</th><th>NM</th><th>I</th><th>M</th><th>BM</th></tr>${eprComps(DIP,ep).filter(([k])=>(s.competences||[]).includes(k)).map(([k,v])=>`<tr><td>${e(k)} ${e(v)}</td><td>${e(crit(k))}${critOk(k)?"":" <span class='k'>(à vérifier)</span>"}</td><td></td><td></td><td></td><td></td></tr>`).join("")}</table>`).join(""):`<p class="ko">Aucune situation de CCF planifiée.</p>`}`}).join("");
+ o+=`<h2>5. Périodes de formation en milieu professionnel</h2><table><tr><th>Classe</th><th>PFMP</th><th>Du</th><th>Au</th><th>Semaines</th></tr>${NIV.flatMap(n=>[1,2,3].map(k=>[n,k,PF.get(n.id+"-"+k)]).filter(([,,p])=>p?.debut)).map(([n,k,p])=>`<tr><td>${e(n.long)}</td><td>PFMP ${k}</td><td>${e(new Date(p.debut).toLocaleDateString("fr-FR"))}</td><td>${e(p.fin?new Date(p.fin).toLocaleDateString("fr-FR"):"")}</td><td>${semaines(p)}</td></tr>`).join("")}</table>`;
+ const r=refs(NIV[0].id);o+=`<h2>6. Couverture du référentiel</h2><table><tr><th>Compétence</th>${NIV.map(n=>`<th>${e(n.nom)}</th>`).join("")}</tr>${r.c.flatMap(([,l])=>l).map(([k,v])=>`<tr><td>${e(k)} ${e(v)}</td>${NIV.map(n=>{const x=seqs(n.id).filter(s=>(s.competences||[]).includes(k)),m=Math.max(0,...x.map(s=>s.niveauAttendu||0));return `<td>${x.length?`${x.length} séq. · ${m?e(NA[m].l):""}`:""}</td>`}).join("")}</tr>`).join("")}</table>`;
+ o+=`<h2>7. Cahier de textes</h2>`+NIV.map(n=>{const f=seqs(n.id).flatMap(s=>sea(s).filter(x=>x.fait).map(x=>({...x,seq:s.titre}))).sort((a,b)=>(a.date||"")<(b.date||"")?-1:1);return `<h3>${e(n.long)}</h3>${f.length?`<table><tr><th>Date</th><th>Durée</th><th>Séance</th><th>Séquence</th></tr>${f.map(x=>`<tr><td>${x.date?e(new Date(x.date).toLocaleDateString("fr-FR")):""}</td><td>${e(x.duree)} h</td><td>${e(x.titre)}</td><td>${e(x.seq)}</td></tr>`).join("")}</table>`:`<p class="k">Aucune séance renseignée.</p>`}`}).join("");
+ return o+`</body></html>`;
+}
+const jours=t=>t?Math.floor((Date.now()-new Date(t))/864e5):null;
+const SEUIL=10;
+function retards(){return NIV.map(n=>{const l=seqs(n.id),maj=l.map(x=>x.majLe).filter(Boolean).sort().at(-1),j=jours(maj),s=enCours(n.id);return{n,j,ens:s?.enseignant||"",s}}).filter(x=>x.j===null||x.j>SEUIL)}
+function rRetards(){const r=retards();$("accRetard").innerHTML=r.length?`<div class="alerte" style="margin-bottom:20px"><span style="display:block;margin-bottom:6px">À mettre à jour (rien de saisi depuis plus de ${SEUIL} jours) :</span>${r.map(x=>`<span class="pill" style="margin:3px 6px 3px 0;background:var(--panel)">${esc(x.n.long)} · ${x.j===null?"jamais mise à jour":"il y a "+x.j+" jours"}${prof(x.ens)?" · "+esc(prof(x.ens)):""}</span>`).join("")}</div>`:""}
+function passation(n){
+ const l=seqs(n),s=enCours(n),cl=CL.get(n)||{},maj=l.map(x=>x.majLe).filter(Boolean).sort().at(-1),j=jours(maj);
+ const faites=l.flatMap(x=>sea(x).filter(y=>y.fait).map(y=>({...y,seq:x.titre}))).sort((a,b)=>(b.date||"")<(a.date||"")?-1:1).slice(0,3);
+ const aFaire=[];for(const x of l.filter(x=>x.statut!=="Faite"&&!x.pfmp))for(const y of sea(x))if(!y.fait&&aFaire.length<4)aFaire.push({...y,seq:x.titre});
+ const ccf=l.find(x=>x.statut!=="Faite"&&evals(x).some(e=>e.startsWith("CCF"))),pf=prochainePF(n);
+ const ens=s?prof(s.enseignant):"";
+ return {s,cl,j,faites,aFaire,ccf,pf,ens}
+}
+function rRemplacement(){
+ if(document.activeElement?.id==="rpCons")return;
+ if(!rpNiv||!NIV.some(n=>n.id===rpNiv))rpNiv=NIV[0].id;
+ $("rpNiv").innerHTML=NIV.map(n=>`<button aria-pressed="${n.id===rpNiv}" data-rp="${n.id}">${esc(n.long)}</button>`).join("");
+ const n=NIV.find(x=>x.id===rpNiv),p=passation(rpNiv),s=p.s;
+ $("rpFiche").innerHTML=`${p.j===null||p.j>14?`<div class="alerte">Attention : ${p.j===null?"aucune mise à jour enregistrée pour cette classe":`dernière mise à jour il y a ${p.j} jours`}. Vérifiez où en est la classe auprès des élèves ou de la direction.</div>`:`<p class="k" style="color:var(--done)">Mise à jour il y a ${p.j} jour${p.j>1?"s":""} : les informations sont fiables.</p>`}
+ <div class="pas">
+ <div class="card" style="border-top:6px solid ${n.c}"><span class="k">1 · Où en est la classe</span><h3>${s?esc(s.titre):"Toutes les séquences sont faites"}</h3>${s?`<span>${esc(s.objectif)}</span><span class="k">${esc(periode(s))}${p.ens?" · enseignant habituel : "+esc(p.ens):""}</span>${barre(sea(s).map(x=>({statut:x.fait?"Faite":"A venir"})))}<span class="k">${esc(seaTxt(s)||"aucune séance détaillée")}</span>`:""}
+  <span class="k" style="margin-top:8px">Dernières séances faites</span>${p.faites.length?p.faites.map(x=>`<div class="mini"><span class="n" style="background:var(--done);color:#fff">✓</span><span><b>${esc(x.titre)}</b><br><span class="k">${esc(x.seq)}</span></span><span class="k">${x.date?esc(new Date(x.date).toLocaleDateString("fr-FR")):""}</span></div>`).join(""):`<span class="k">Aucune séance cochée pour l'instant.</span>`}</div>
+ <div class="card" style="border-top:6px solid var(--bleu)"><span class="k">2 · Ce que vous avez à faire</span>${p.aFaire.length?p.aFaire.map((x,i)=>`<div class="mini"><span class="n" style="${i===0?"background:var(--bleu);color:#fff":""}">${i+1}</span><span><b>${esc(x.titre)}</b>${i===0?` <span class="tag c">à faire en premier</span>`:""}<br><span class="k">${esc(x.deroule)}</span><br><span class="k">${esc(x.seq)}</span></span><span class="k">${esc(x.duree)} h</span></div>`).join(""):`<span class="k">Rien de planifié.</span>`}
+  ${s&&!s.pfmp?`<span class="k" style="margin-top:8px">Cours, support et machines</span><span>${esc(s.cours)}</span><span>${esc(s.support)}${s.machines?" · <b>"+esc(s.machines)+"</b>":""}</span><span>${lien(s.ressources)}</span>${s.remarques?`<span class="k">Remarques de l'enseignant</span><span>${esc(s.remarques)}</span>`:""}<button class="btn ghost" data-id="${esc(s.id)}" style="align-self:start;margin-top:6px">Ouvrir la séquence complète</button>`:""}</div>
+ <div class="card" style="border-top:6px solid var(--pfmp)"><span class="k">3 · Échéances à venir</span>
+  <div class="mini"><span class="n">E</span><span><b>Prochain CCF</b><br>${p.ccf?`${esc(p.ccf.titre)} · <span class="k">${esc(periode(p.ccf))}</span>`:`<span class="k">Aucun CCF à venir</span>`}</span><span></span></div>
+  <div class="mini"><span class="n">P</span><span><b>Prochaine PFMP</b><br>${p.pf?`du ${esc(fd(p.pf.debut))} au ${esc(fd(p.pf.fin))}`:`<span class="k">Aucune PFMP à venir</span>`}</span><span></span></div></div>
+ <div class="card" style="border-top:6px solid var(--done)"><span class="k">4 · Consignes de la classe</span><span class="k">Groupes, sécurité et machines autorisées, salle et horaires, clés, personnes à contacter. Ne notez pas d'informations médicales ou personnelles sur les élèves.</span>
+  <textarea id="rpCons" aria-label="Consignes de la classe" placeholder="Ex. : 2 groupes de 10 en atelier, quiz sécurité validé pour tous, machines CN autorisées en 1re uniquement, clés au bureau DDFPT…">${esc(p.cl.consignes)}</textarea><button class="btn" id="rpSave" style="align-self:start">Enregistrer les consignes</button></div>
+ </div>
+ <div class="dl" style="margin-top:18px"><button class="btn" id="rpDl">Télécharger la fiche de passation</button><span class="k" id="rpEtat"></span></div>`;
+}
+function fichePassation(n){
+ const e=x=>esc(x??""),c=NIV.find(x=>x.id===n),p=passation(n),s=p.s;
+ return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Fiche de passation ${e(c.long)}</title><style>body{font:11pt/1.5 Calibri,Arial,sans-serif;max-width:860px;margin:24px auto;padding:0 18px;color:#16181b}h1{font-size:20pt;margin:0}h2{font-size:13pt;border-bottom:3px solid #dc1373;padding-bottom:3px;margin-top:22px}.k{color:#5c6168}li{margin:4px 0}.band{height:6px;background:linear-gradient(90deg,#dc1373 0 30%,#f2639c 30% 50%,#fbba1a 50% 70%,#9bc40c 70% 85%,#0b6bab 85%)}</style></head><body><div class="band"></div><p class="k">Lycée Saint Joseph La Salle, Lorient · Secteur productique · fiche éditée le ${new Date().toLocaleDateString("fr-FR")}${p.j!==null?` · données mises à jour il y a ${p.j} jour(s)`:""}</p><h1>Fiche de passation · ${e(c.long)}</h1>
+ <h2>1. Où en est la classe</h2>${s?`<p><b>${e(s.titre)}</b> (${e(periode(s))})<br>Objectif : ${e(s.objectif)}<br>Enseignant habituel : ${e(p.ens)}<br>Avancement : ${e(seaTxt(s))}</p>`:"<p>Toutes les séquences sont faites.</p>"}<p><b>Dernières séances faites</b></p><ul>${p.faites.map(x=>`<li>${x.date?e(new Date(x.date).toLocaleDateString("fr-FR"))+" : ":""}${e(x.titre)} <span class="k">(${e(x.seq)})</span></li>`).join("")||"<li>Aucune</li>"}</ul>
+ <h2>2. Ce que vous avez à faire</h2><ol>${p.aFaire.map(x=>`<li><b>${e(x.titre)}</b> · ${e(x.duree)} h<br>${e(x.deroule)} <span class="k">(${e(x.seq)})</span></li>`).join("")}</ol>${s&&!s.pfmp?`<p><b>Cours à présenter :</b> ${e(s.cours)}<br><b>Support :</b> ${e(s.support)} · <b>Machines :</b> ${e(s.machines)}<br><b>Compétences :</b> ${(s.competences||[]).map(k=>e(k)).join(", ")}<br><b>Ressources :</b> ${e(s.ressources)||"non renseignées"}${s.remarques?`<br><b>Remarques :</b> ${e(s.remarques)}`:""}</p>`:""}
+ <h2>3. Échéances</h2><p>Prochain CCF : ${p.ccf?e(p.ccf.titre)+" ("+e(periode(p.ccf))+")":"aucun"}<br>Prochaine PFMP : ${p.pf?"du "+e(fd(p.pf.debut))+" au "+e(fd(p.pf.fin)):"aucune"}</p>
+ <h2>4. Consignes de la classe</h2><p style="white-space:pre-wrap">${e(p.cl.consignes)||"Aucune consigne saisie."}</p></body></html>`;
+}
+let brouillon=null,moi=(()=>{try{return localStorage.getItem("moi")||""}catch{return ""}})();
+function rSaisie(){
+ const m=[...EQ.entries()].sort((x,y)=>(x[1].ordre||0)-(y[1].ordre||0));
+ $("moi").innerHTML=m.map(([id,p])=>`<button data-moi="${esc(id)}" aria-pressed="${id===moi}">${esc(p.nom)}</button>`).join("")||`<p class="k">Ajoutez d'abord les membres dans l'onglet Équipe.</p>`;
+ if(!moi||!EQ.has(moi)){$("mesSeq").innerHTML=`<p class="vide">Choisissez votre nom ci-dessus pour voir vos séquences.</p>`;return}
+ const l=[...SEQ.values()].filter(s=>s.enseignant===moi&&!s.pfmp);
+ const mesR=retards().filter(x=>x.ens===moi||l.some(s=>s.niveau===x.n.id));
+ $("mesSeq").innerHTML=(mesR.length?`<div class="alerte">Pensez à mettre à jour ${mesR.map(x=>esc(x.n.long)+(x.j===null?" (jamais mise à jour)":` (il y a ${x.j} jours)`)).join(", ")} : cochez les séances faites et passez la séquence « En cours ». Un remplaçant s'appuie sur ces informations.</div>`:`<p class="k" style="color:var(--done);margin-bottom:8px">Vos classes sont à jour. Merci !</p>`)+`<div class="nouv"><select id="nvClasse" aria-label="Classe de la nouvelle séquence">${NIV.map(n=>`<option value="${n.id}">${esc(n.long)}</option>`).join("")}</select><button class="btn" id="nvSeq">+ Créer une séquence</button></div>`+NIV.map(n=>{const x=l.filter(s=>s.niveau===n.id).sort((a,b)=>a.ordre-b.ordre);return x.length?`<h3 style="font-size:20px;margin:18px 0 8px;display:flex;gap:8px;align-items:center"><i class="dot" style="background:${n.c}"></i>${esc(n.long)}</h3><div class="mes">${x.map(s=>{const mq=manque(s);return `<button class="card" data-id="${esc(s.id)}" data-ed="1"><span><span class="t" style="font-weight:700;font-size:17px">${esc(s.titre)}</span><br><span class="k">${esc(periode(s))}${seaTxt(s)?" · "+esc(seaTxt(s)):""}</span></span><span class="pill" style="${mq.length?"background:color-mix(in srgb,var(--brick) 14%,transparent);color:var(--brick)":"background:color-mix(in srgb,var(--done) 18%,transparent);color:var(--done)"}">${mq.length?"À compléter : "+esc(mq.join(", ")):"Fiche complète"}</span></button>`}).join("")}</div>`:""}).join("")+(l.length?"":`<p class="vide">Aucune séquence à votre nom pour l'instant : créez-en une ci-dessus.</p>`);
+}
+function seEd(){return `${brouillon.map((x,i)=>`<div class="se-ed"><b>${i+1}</b><input id="se-${i}-t" aria-label="Titre de la séance ${i+1}" value="${esc(x.titre)}" placeholder="Titre de la séance"><input id="se-${i}-d" aria-label="Durée en heures" type="number" min="0" step="0.5" value="${esc(x.duree)}" placeholder="h"><button type="button" class="x" data-serm="${i}" aria-label="Retirer la séance ${i+1}">×</button><span></span><textarea id="se-${i}-r" aria-label="Déroulé de la séance ${i+1}" placeholder="Déroulé : ce qui se fait pendant la séance">${esc(x.deroule)}</textarea></div>`).join("")}<button type="button" class="ajout" id="seAdd" style="margin-top:4px">+ Ajouter une séance</button>`}
+function seLire(){brouillon=brouillon.map((x,i)=>({...x,titre:$(`se-${i}-t`)?.value.trim()??x.titre,duree:+($(`se-${i}-d`)?.value||0),deroule:$(`se-${i}-r`)?.value.trim()??x.deroule}))}
+const ilya=t=>{const d=(Date.now()-new Date(t))/6e4;return d<1?"à l'instant":d<60?`il y a ${Math.round(d)} min`:d<1440?`il y a ${Math.round(d/60)} h`:new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})};
+function rSuivi(){
+ const all=[...SEQ.values()],ligne=(nom,l)=>{const f=l.filter(s=>s.statut==="Faite").length,c=l.reduce((x,s)=>x+complet(s),0);return [nom,l.length?f/l.length:0,l.length?c/l.length:0]};
+ const rows=[...EQ.entries()].sort((x,y)=>(x[1].ordre||0)-(y[1].ordre||0)).map(([id,p])=>ligne(p.nom,all.filter(s=>s.enseignant===id)));
+ const tot=ligne("Toute l'équipe",all);
+ const bar=(v,c)=>`<div class="barre"><i style="width:${Math.round(v*100)}%;background:${c}"></i></div>`;
+ const bloc=(titre,i,c)=>`<span class="k" style="margin-top:6px">${titre}</span>${[tot,...rows].map(r=>`<div class="ln"><b>${esc(r[0])}</b>${bar(r[i],c)}<span>${Math.round(r[i]*100)} %</span></div>`).join("")}`;
+ $("suiviEq").innerHTML=`<h3 style="font-size:20px">Par enseignant</h3>${bloc("Séquences faites",1,"var(--done)")}${bloc("Fiches complètes (enseignant, niveau, compétences, savoirs, tâches, lien)",2,"var(--bleu)")}`;
+ const r=all.filter(s=>s.majLe).sort((a,b)=>a.majLe<b.majLe?1:-1).slice(0,8);
+ $("suiviMaj").innerHTML=`<h3 style="font-size:20px">Dernières mises à jour</h3>${r.length?r.map(s=>`<div class="maj"><time>${esc(ilya(s.majLe))}</time><button class="card" data-id="${esc(s.id)}" style="padding:0;border:0;background:none;gap:0"><b>${esc(s.titre)}</b><span class="k">${esc(NIV.find(n=>n.id===s.niveau)?.nom)} · ${esc(ST[s.statut]?.l)}${prof(s.enseignant)?" · "+esc(prof(s.enseignant)):""}</span></button></div>`).join(""):`<p class="k">Aucune modification pour l'instant. Dès qu'un collègue enregistre une fiche ou change un statut, elle apparaît ici.</p>`}`;
+}
+function rAccueil(){rSuivi();rRetards();
+ $("accCards").innerHTML=NIV.map(n=>{const l=seqs(n.id),s=enCours(n.id),p=prochainePF(n.id),f=l.filter(x=>x.statut==="Faite").length;
+ return `<button class="card" data-n="${n.id}" style="border-top:6px solid ${n.c}"><span class="nom"><i class="dot" style="background:${n.c}"></i>${esc(n.long)}</span>${barre(l)}<span class="k">${f} séquence${f>1?"s":""} faite${f>1?"s":""} sur ${l.length}</span>
+ ${(a=>`<span class="pct"><b style="color:var(--done)">${a.pFa} %</b><span class="k">des compétences évaluées cette année · ${a.pPr} % prévues</span></span>`)(pctAn(n.id))}
+ <span class="k">${s?.statut==="En cours"?"En ce moment":"Prochaine séquence"}</span><span class="now">${s?esc(s.titre):"Toutes les séquences sont faites"}</span>
+ ${s&&!s.pfmp?(seaNext(s)?`<span class="k">Prochaine séance (${esc(seaTxt(s))})</span><span><b>${esc(seaNext(s).titre)}</b> · ${esc(seaNext(s).duree)} h<br>${esc(seaNext(s).deroule)}</span>`:`<span class="k">À présenter</span><span>${esc(s.cours)}</span>`):""}
+ <span style="display:flex;flex-wrap:wrap;gap:6px">${s&&prof(s.enseignant)?`<span class="pill">${esc(prof(s.enseignant))}</span>`:""}${s?.niveauAttendu?`<span class="pill">Niveau ${esc(NA[s.niveauAttendu].l)}</span>`:""}${p?`<span class="pill pf">PFMP le ${esc(fd(p.debut))}</span>`:""}</span></button>`}).join("");
+}
+function rClasses(){
+ $("niveaux").innerHTML=NIV.map(n=>`<button aria-pressed="${n.id===niv}" data-n="${n.id}">${esc(n.nom)}</button>`).join("");
+ const n=NIV.find(x=>x.id===niv),l=seqs(niv),f=l.filter(s=>s.statut==="Faite").length;
+ $("cNom").textContent=n.long;$("cProg").textContent=`${f} sur ${l.length} séquences faites`;
+ $("mois").innerHTML=MOIS.map(m=>`<div>${m}</div>`).join("");
+ $("lignes").innerHTML=l.map(s=>{const[a,b]=bornes(s),c=s.pfmp?"var(--pfmp)":ST[s.statut]?.c||"var(--todo)",st=s.pfmp&&s.statut==="Faite"?"opacity:.55;":"";
+  return `<div class="ligne"><button data-id="${esc(s.id)}" style="grid-column:${Math.floor(a)+1}/${Math.max(Math.floor(a)+2,Math.ceil(b)+1)};background:${c};${st}${s.statut==="A venir"||s.pfmp?"color:#16181b;":""}" title="${esc(s.titre)}">${esc(s.titre)}</button></div>`}).join("")||`<p class="k">Aucune séquence.</p>`;
+ $("etapes").innerHTML=l.map((s,i)=>{const c=s.pfmp?"var(--pfmp)":ST[s.statut]?.c;
+  return `<li class="etape"><span class="num" style="background:${c};${s.pfmp||s.statut==="A venir"?"color:#16181b":""}">${s.statut==="Faite"?"✓":i+1}</span><button class="card" data-id="${esc(s.id)}"><span class="p">${esc(periode(s))} · ${esc(s.pfmp?"PFMP":ST[s.statut]?.l)}${prof(s.enseignant)?" · "+esc(prof(s.enseignant)):""}${seaTxt(s)?" · "+esc(seaTxt(s)):""}</span><span class="t">${esc(s.titre)}</span><span class="p">${esc(s.objectif)}</span>${!s.pfmp&&manque(s).length?`<span class="p" style="color:var(--brick);font-weight:600">Fiche à compléter : ${esc(manque(s).join(", "))}</span>`:""}${s.niveauAttendu?`<span style="display:flex;gap:4px;align-items:center;font-size:13px;color:var(--mute)">${[1,2,3,4].map(k=>`<i style="width:22px;height:8px;border-radius:4px;background:${k<=s.niveauAttendu?naC(s.niveauAttendu):"var(--soft)"}"></i>`).join("")}&nbsp;${esc(NA[s.niveauAttendu].l)}</span>`:""}</button></li>`}).join("");
+}
+function rPfmp(){
+ const a=document.activeElement;if(a&&a.closest&&a.closest("#pfGrille"))return;
+ $("pfGrille").innerHTML=NIV.map(n=>{const t=[1,2,3].reduce((x,k)=>x+semaines(PF.get(n.id+"-"+k)),0);
+  return `<div class="card"><span class="nom"><i class="dot" style="background:${n.c}"></i>${esc(n.long)}</span>
+  ${[1,2,3].map(k=>{const p=PF.get(n.id+"-"+k)||{};return `<div class="pf-row"><b>PFMP ${k}</b><input type="date" aria-label="${esc(n.nom)} PFMP ${k} début" id="pf-${n.id}-${k}-d" value="${esc(p.debut)}"><input type="date" aria-label="${esc(n.nom)} PFMP ${k} fin" id="pf-${n.id}-${k}-f" value="${esc(p.fin)}"><span class="sem">${semaines(p)?semaines(p)+" sem.":"—"}</span></div>`}).join("")}
+  <span class="k">Total : ${t} semaine${t>1?"s":""}</span></div>`}).join("");
+ const b=["2nde","1re","Tle"].reduce((x,n)=>x+[1,2,3].reduce((y,k)=>y+semaines(PF.get(n+"-"+k)),0),0);
+ if(DIP!=="TRPM"){const c=NIV.reduce((x,n)=>x+[1,2,3].reduce((y,k)=>y+semaines(PF.get(n.id+"-"+k)),0),0);$("pfTotal").innerHTML=`CAP CIP sur 2 ans : <b>${c} semaines</b> de PFMP · à vérifier selon la réglementation en vigueur`;return}
+ $("pfTotal").innerHTML=`Bac pro TRPM sur 3 ans : <b style="color:${b===22?"var(--done)":"var(--brick)"}">${b} semaines</b> · ${b===22?"conforme aux 22 semaines du référentiel":"le référentiel prévoit 22 semaines"}`;
+}
+function rCouv(){
+ $("refDip").innerHTML=[].map(d=>`<button aria-pressed="${d===dip}" data-d="${d}">${d==="TRPM"?"Bac pro TRPM":"CAP CIP"}</button>`).join("");
+ const r=refs(dip),cols=NIV.filter(n=>n.dip===dip),last=cols.at(-1).id;
+ const info=(k,f,n)=>{const l=seqs(n).filter(s=>(s[f]||[]).includes(k));return{n:l.length,max:Math.max(0,...l.map(s=>s.niveauAttendu||0))}};
+ const lignes=[],man=[];let tot=0,ok=0,auto=0;
+ const tab=(groupes,f,lab,exigeAuto)=>`<table><thead><tr><th>${lab}</th>${cols.map(c=>`<th style="text-align:center">${esc(c.nom)}</th>`).join("")}<th>Bilan</th></tr></thead><tbody>${groupes.map(([t,items])=>`<tr class="g"><td colspan="${cols.length+2}">${esc(t)}</td></tr>`+items.map(([k,v])=>{
+  const cs=cols.map(c=>info(k,f,c.id)),n=cs.reduce((x,y)=>x+y.n,0),mx=Math.max(...cs.map(y=>y.max));tot++;if(n)ok++;if(mx===4)auto++;
+  let e;if(!n){e=`<span class="etat ko">Jamais travaillé</span>`;man.push([k,v,"jamais travaillé"])}else if(exigeAuto&&mx<4){e=`<span class="etat ko">Jamais en autonomie</span>`;man.push([k,v,"jamais attendu en autonomie"])}else e=`<span class="etat ok">Couvert</span>`;
+  return `<tr><td><b>${k}</b> ${esc(v)}</td>${cs.map(y=>`<td class="c"><span class="cel" style="background:${naC(y.max)};color:${y.max>=3?"var(--bg)":"var(--ink)"}" title="${y.n} séquence(s), niveau ${y.max?NA[y.max].l:"—"}">${y.n?y.n+" · "+NA[y.max].l.slice(0,4)+".":""}</span></td>`).join("")}<td>${e}</td></tr>`}).join("")).join("")}</tbody></table>`;
+ const hc=tab(r.c,"competences","Compétences",true);const pc=[tot,ok,auto];tot=ok=auto=0;const ht=tab(r.t,"taches","Tâches professionnelles",false);tot=ok=auto=0;const hs=tab(r.s,"savoirs","Savoirs",false);
+ $("covC").innerHTML=hc+`<div style="height:12px"></div>`+ht;$("covS").innerHTML=hs;
+ const pct=x=>pc[0]?Math.round(x/pc[0]*100):0;
+ $("covChiffres").innerHTML=`<div><b>${pct(pc[1])} %</b><span class="k">des compétences travaillées (${pc[1]} sur ${pc[0]})</span></div><div><b>${pct(pc[2])} %</b><span class="k">des compétences attendues en autonomie</span></div><div><b>${ok} / ${tot}</b><span class="k">savoirs abordés</span></div><div><b style="color:${man.length?"var(--brick)":"var(--done)"}">${man.length}</b><span class="k">manque${man.length>1?"s":""} à traiter</span></div>`;
+ $("covManques").style.display=man.length?"block":"none";
+ $("covManques").innerHTML=`<h3>Manques à traiter</h3><ul>${man.slice(0,40).map(([k,v,w])=>`<li><b>${k}</b> ${esc(v)} : ${w}</li>`).join("")}</ul>${man.length>40?`<p class="k">et ${man.length-40} autres, visibles dans les tableaux.</p>`:""}`;
+ $("covLeg").innerHTML=`Niveau attendu le plus haut :`+[1,2,3,4].map(k=>`<span style="display:inline-flex;gap:6px;align-items:center"><i class="cel" style="min-width:26px;height:18px;background:${naC(k)}"></i>${NA[k].l}</span>`).join("")+`<span style="color:var(--brick);font-weight:700">Rouge : manque</span>`;
+}
+function rEquipe(){
+ const a=document.activeElement;if(a&&a.closest&&a.closest("#eqListe"))return;
+ const m=[...EQ.entries()].sort((x,y)=>(x[1].ordre||0)-(y[1].ordre||0));
+ $("eqListe").innerHTML=m.map(([id,p])=>{const l=[...SEQ.values()].filter(s=>s.enseignant===id),par=NIV.map(n=>[n,l.filter(s=>s.niveau===n.id).length]).filter(x=>x[1]);
+  return `<div class="card"><input aria-label="Nom" id="eqn-${esc(id)}" value="${esc(p.nom)}"><input class="role" aria-label="Rôle" id="eqr-${esc(id)}" value="${esc(p.role)}" placeholder="Rôle (ex. référent E31)"><span class="k">${l.length} séquence${l.length>1?"s":""}</span><ul>${par.map(([n,c])=>`<li>${esc(n.nom)} : ${c}</li>`).join("")}</ul><button class="btn ghost" data-del="${esc(id)}" style="align-self:start">Retirer</button></div>`}).join("")||`<p class="vide">Aucun membre pour l'instant.</p>`;
+}
+function chips(l,cl){return l?.length?`<div class="chips">${l.map(k=>`<span class="chip ${cl}"><b>${esc(k)}</b> ${esc(LAB[k]||"")}</span>`).join("")}</div>`:`<span class="k">Aucun</span>`}
+function lien(u){return /^https:\/\//.test(u||"")?`<a class="lien" href="${esc(u)}" target="_blank" rel="noopener">Ouvrir le dossier de la séquence</a>`:(u?esc(u):`<span class="k">Aucun lien pour l'instant</span>`)}
+function ms(nm,g,sel,ph){const c=(sel||[]);return `<div class="ms" data-ms="${nm}"><button type="button" aria-haspopup="listbox">${c.length?c.map(k=>`<span class="chip"><b>${k}</b></span>`).join(""):`<span class="k">${ph}</span>`}</button><div class="liste"><input type="search" placeholder="Rechercher (code ou mot)" aria-label="Rechercher"><div class="choix">${g.map(([t,items])=>`<h4>${esc(t)}</h4>${items.map(([k,v])=>`<label><input type="checkbox" name="${nm}" value="${k}" ${c.includes(k)?"checked":""}><span><b>${k}</b> ${esc(v)}</span></label>`).join("")}`).join("")}</div></div></div>`}
+function rPanneau(){
+ const s=SEQ.get(ouvert);if(!s){fermer();return}
+ const a=document.activeElement;if(a&&$("feuille").contains(a)&&a.matches("input,textarea,select")&&(edition||a.id==="qsT"||a.id==="qsD"))return;
+ const n=NIV.find(x=>x.id===s.niveau),r=refs(s.niveau);
+ if(!edition){
+  $("feuille").innerHTML=`<button class="ferme" id="fx" aria-label="Fermer">×</button><span class="k">${esc(n.long)} · ${esc(periode(s))}${prof(s.enseignant)?" · "+esc(prof(s.enseignant)):""}</span><h2 id="dTitre" style="font-size:30px;margin-top:6px">${esc(s.titre)}</h2>
+  <div class="statuts">${Object.entries(ST).map(([k,v])=>`<button data-st="${k}" aria-pressed="${s.statut===k}" style="${s.statut===k?`background:${v.c};border-color:${v.c};color:${k==="A venir"?"var(--ink)":"#fff"}`:""}">${v.l}</button>`).join("")}</div>
+  ${(()=>{const l=sea(s),nx=seaNext(s),f=l.filter(x=>x.fait).length,hh=l.reduce((a,x)=>a+(+x.duree||0),0);return `<div class="bloc"><span class="k">Séances · ${f} sur ${l.length} faites${hh?" · "+hh+" h au total":""}</span>${l.length?barre(l.map(x=>({statut:x.fait?"Faite":"A venir"}))):""}${nx?`<div class="next"><span class="k">Prochaine séance</span><b>${esc(nx.titre)}</b> · ${esc(nx.duree)} h<br>${esc(nx.deroule)}</div>`:l.length?`<p class="k" style="color:var(--done)">Toutes les séances sont faites</p>`:""}<ol class="seas">${l.map((x,i)=>`<li class="sea${x.fait?" ok":""}"><button data-sea="${i}" aria-pressed="${!!x.fait}" aria-label="Séance ${i+1} ${x.fait?"faite":"à faire"}">${x.fait?"✓":`<span style="color:var(--mute)">${i+1}</span>`}</button><span><b>${esc(x.titre)}</b>${x.fait&&x.date?` <span class="tag v">faite le ${esc(new Date(x.date).toLocaleDateString("fr-FR"))}</span>`:""}<small>${esc(x.deroule)}</small></span><span class="h">${esc(x.duree)} h</span></li>`).join("")}</ol><div style="display:grid;grid-template-columns:minmax(0,1fr) 72px auto;gap:6px;margin-top:10px"><input id="qsT" placeholder="Nouvelle séance : titre" aria-label="Titre de la nouvelle séance" style="padding:10px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--panel)"><input id="qsD" type="number" min="0" step="0.5" value="2" aria-label="Durée en heures" style="padding:10px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--panel)"><button class="btn" id="qsAdd">Ajouter</button></div></div>`})()}
+  ${s.niveauAttendu?`<div class="bloc"><span class="k">Niveau attendu</span><div style="display:flex;gap:6px;align-items:center">${[1,2,3,4].map(k=>`<i style="flex:1;height:12px;border-radius:6px;background:${k<=s.niveauAttendu?naC(s.niveauAttendu):"var(--soft)"}"></i>`).join("")}</div><b>${esc(NA[s.niveauAttendu].l)}</b> : ${esc(NA[s.niveauAttendu].d)}</div>`:""}
+  <div class="bloc"><span class="k">Objectif : à la fin, l'élève sait…</span>${esc(s.objectif)}</div>
+  ${s.contexte?`<div class="bloc"><span class="k">Situation professionnelle de référence</span>${esc(s.contexte)}</div>`:""}
+  ${s.projet||(s.coint&&s.coint!=="Aucune")?`<div class="bloc">${s.projet?`<span class="tag c">${esc(PROJ)}</span>`:""}${s.coint&&s.coint!=="Aucune"?`<span class="tag c">Co-intervention ${esc(s.coint)}</span>`:""}</div>`:""}
+  <div class="bloc"><span class="k">Cours à présenter</span>${esc(s.cours)}</div>
+  <div class="bloc"><span class="k">Support et machines</span>${esc(s.support)}${s.machines?` · <b>${esc(s.machines)}</b>`:""}</div>
+  <div class="bloc"><span class="k">Compétences évaluées</span>${chips(s.competences,"")}</div>
+  <div class="bloc"><span class="k">Savoirs associés étudiés</span>${chips(s.savoirs,"s")}</div>
+  <div class="bloc"><span class="k">Tâches professionnelles</span>${chips(s.taches,"s")}</div>
+  <div class="bloc"><span class="k">Évaluation</span>${evals(s).map(e=>`<span class="tag ${e.startsWith("CCF")?"c":""}" style="${e.startsWith("CCF")?"":"background:var(--soft)"}">${esc(e)}</span>`).join("")} ${esc(s.evaluation)}
+  ${grille(s).map(([ep,ks])=>`<p style="margin:12px 0 4px;font-weight:700">Grille ${esc(ep.id)} de la situation</p><table class="grille"><thead><tr><th>Compétence</th><th>Critères</th><th>Non maîtrisé</th><th>Insuffisant</th><th>Maîtrisé</th><th>Bien maîtrisé</th></tr></thead><tbody>${ks.map(k=>`<tr><td><b>${k}</b> ${esc(LAB[k])}</td><td>${esc(crit(k))}${critOk(k)?"":` <span class="tag p">à vérifier</span>`}</td><td></td><td></td><td></td><td></td></tr>`).join("")}</tbody></table>`).join("")}
+  ${grille(s).length?`<button class="btn ghost" id="cpGrille" style="margin-top:10px">Copier la grille (à coller dans Word)</button>`:""}</div>
+  <div class="bloc"><span class="k">Ressources (cours, TP, plans, programmes)</span>${lien(s.ressources)}</div>
+  <div class="bloc"><span class="k">À savoir pour un remplaçant</span>${s.remarques?esc(s.remarques):`<span class="k">Rien de noté</span>`}</div>
+  ${!s.pfmp&&manque(s).length?`<div class="bloc" style="border-color:var(--brick)"><span class="k" style="color:var(--brick)">Fiche à compléter</span>Il manque : ${esc(manque(s).join(", "))}</div>`:""}
+  ${s.dateFin?`<p class="k">Terminée le ${esc(fd(s.dateFin))}</p>`:""}
+  <div class="actions"><button class="btn" id="edit">Modifier la séquence</button><button class="btn ghost" id="dup">Dupliquer</button></div>`;
+ }else{
+  const f=(id,lab,v,t)=>`<label class="champ"><span>${lab}</span>${t?`<textarea id="e-${id}">${esc(v)}</textarea>`:`<input id="e-${id}" value="${esc(v)}">`}</label>`;
+  const sel="min-height:44px;border-radius:10px;padding:8px;border:1px solid var(--line);background:var(--panel)";
+  $("feuille").innerHTML=`<button class="ferme" id="fx" aria-label="Fermer">×</button><h2 id="dTitre" style="font-size:26px;margin-bottom:16px">Modifier la séquence</h2>
+  ${(()=>{const st=(k,t)=>`<div class="etape-t"><i style="background:${["","#dc1373","#0b6bab","#9bc40c","#fbba1a"][k]};${k===4?"color:#16181b":""}">${k}</i>${t}</div>`;return `
+  ${st(1,"La séquence")}
+  ${f("titre","Titre de la séquence",s.titre)}
+  <label class="champ"><span>Enseignant</span><select id="e-enseignant" style="width:100%;${sel}"><option value="">—</option>${[...EQ.entries()].sort((x,y)=>(x[1].ordre||0)-(y[1].ordre||0)).map(([id,p])=>`<option value="${esc(id)}" ${s.enseignant===id?"selected":""}>${esc(p.nom)}</option>`).join("")}</select></label>
+  ${s.pfmp?"":f("periode","Période (ex. Oct.-nov.)",s.periode)}
+  ${s.pfmp?"":`<label class="champ"><span>Place sur la frise</span><span style="display:flex;gap:8px"><select id="e-m0" style="flex:1;${sel}">${MOIS.map((m,i)=>`<option value="${i}" ${i===s.m0?"selected":""}>de ${m}</option>`).join("")}</select><select id="e-m1" style="flex:1;${sel}">${MOIS.map((m,i)=>`<option value="${i}" ${i===s.m1?"selected":""}>à ${m}</option>`).join("")}</select></span></label>`}
+  ${st(2,"L'objectif")}
+  ${f("objectif","À la fin de la séquence, l'élève sait…",s.objectif,1)}
+  ${f("contexte","Situation professionnelle de référence (l'entreprise, la demande du client…)",s.contexte,1)}
+  <div class="champ"><span>Dispositifs</span><div class="niv" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><label><input type="checkbox" id="e-projet" ${s.projet?"checked":""}><b>${esc(PROJ)}</b>la séquence y contribue</label>${["Aucune","Français","Mathématiques"].map(c=>`<label><input type="radio" name="coi" value="${c}" ${(s.coint||"Aucune")===c?"checked":""}><b>${c==="Aucune"?"Pas de co-intervention":"Co-intervention"}</b>${c==="Aucune"?"":c}</label>`).join("")}</div></div>
+  ${st(3,"Les compétences évaluées")}
+  <div class="champ">${ms("cpt",r.c,s.competences,"Choisir dans la liste (plusieurs possibles)")}</div>
+  <div class="champ"><span>Type d'évaluation</span><div class="niv" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">${EVOPT[NIV.find(x=>x.id===s.niveau).dip].map(e=>`<label><input type="checkbox" name="ev" value="${e}" ${evals(s).includes(e)?"checked":""}><b>${e}</b></label>`).join("")}</div></div>
+  <div class="champ"><span>Niveau attendu</span><div class="niv">${[1,2,3,4].map(k=>`<label><input type="radio" name="na" value="${k}" ${s.niveauAttendu===k?"checked":""}><b>${NA[k].l}</b>${esc(NA[k].d)}</label>`).join("")}</div></div>
+  ${st(4,"Les séances")}
+  <div id="seEd">${seEd()}</div>
+  <details class="plus"><summary>Compléments (cours, savoirs, tâches, ressources…)</summary><div style="margin-top:12px">
+  ${f("cours","Cours à présenter",s.cours,1)}${f("support","Support (pièce, projet)",s.support)}${f("machines","Machines",s.machines)}
+  <div class="champ"><span>Savoirs associés étudiés</span>${ms("sav",r.s,s.savoirs,"Choisir les savoirs")}</div>
+  <div class="champ"><span>Tâches professionnelles</span>${ms("tac",r.t,s.taches,"Choisir les tâches")}</div>
+  ${f("evaluation","Modalité d'évaluation",s.evaluation)}${f("ressources","Lien vers le dossier de la séquence (https://…)",s.ressources)}${f("remarques","À savoir pour un remplaçant",s.remarques,1)}
+  <label class="champ"><span>Date de fin réelle</span><input type="date" id="e-dateFin" value="${esc(s.dateFin)}"></label></div></details>`})()}
+  <div class="actions"><button class="btn" id="save">Enregistrer</button><button class="btn ghost" id="annul">Annuler</button><button class="btn rouge" id="suppr">Supprimer</button></div>`;
+ }
+}
+function ouvrir(id){ouvert=id;edition=false;rPanneau();$("panneau").classList.add("on");$("fx")?.focus()}
+function fermer(){$("panneau").classList.remove("on");ouvert=null;edition=false}
+async function ecrire(path,data,ok){if(!db){msg("Connexion aux données impossible pour le moment");return}
+ try{if(path.startsWith("sequences/"))data={...data,majLe:new Date().toISOString()};await db.doc(path).update(data);if(ok)msg(ok)}catch(e){msg(e?.code==="invalid_argument"?"Vous avez un accès en lecture seule":"Enregistrement impossible, réessayez")}}
+function tout(){rRemplacement();rInspection();rEval();rSaisie();rAccueil();rClasses();rPfmp();rCouv();rEquipe();if(ouvert&&!edition)rPanneau()}
+const VUES=["accueil","remplacement","saisie","classes","pfmp","couverture","evaluations","equipe","inspection"];
+function route(){let h=location.hash.slice(1)||"accueil";if(h.startsWith("classe-")){niv=h.slice(7);h="classes"}
+ if(!VUES.includes(h))h="accueil";if(!NIV.some(n=>n.id===niv))niv=NIV[0].id;
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+h));
+ document.querySelectorAll("#nav a").forEach(a=>a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+h));rClasses()}
+
+document.addEventListener("click",async e=>{
+ const om=e.target.closest(".ms");document.querySelectorAll(".ms.ouv").forEach(x=>{if(x!==om)x.classList.remove("ouv")});
+ const t=e.target.closest("button");if(!t)return;
+ if(t.parentElement?.classList.contains("ms")){const m=t.parentElement;m.classList.toggle("ouv");if(m.classList.contains("ouv"))m.querySelector("input[type=search]").focus();return}
+ if(t.closest("#accCards")&&t.dataset.n){location.hash="classe-"+t.dataset.n;return}
+ if(t.closest("#niveaux")){location.hash="classe-"+t.dataset.n;return}
+ if(t.closest("#refDip")){dip=t.dataset.d;rCouv();return}
+ if(t.dataset.evd){evDip=t.dataset.evd;rEval();return}
+ if(t.dataset.cred){crEdit=t.dataset.cred;rEval();$("crT")?.focus();return}
+ if(t.dataset.crx){crEdit=null;rEval();return}
+ if(t.dataset.crsave&&db){const k=t.dataset.crsave,v=$("crT").value.trim();try{await db.doc("criteres/"+k).set({texte:v,valide:true,majLe:new Date().toISOString()});crEdit=null;msg("Critères enregistrés et validés")}catch{msg("Enregistrement impossible")}return}
+ if(t.dataset.crval&&db){const k=t.dataset.crval;try{await db.doc("criteres/"+k).set({texte:crit(k),valide:true,majLe:new Date().toISOString()});msg("Critère validé")}catch{msg("Enregistrement impossible")}return}
+ if(t.id==="cpGrille"&&ouvert){const s=SEQ.get(ouvert),txt=grille(s).map(([ep,ks])=>`Grille ${ep.id} – ${s.titre}\nCompétence\tCritères\tNon maîtrisé\tInsuffisant\tMaîtrisé\tBien maîtrisé\n`+ks.map(k=>`${k} ${LAB[k]}\t${crit(k)}\t\t\t\t`).join("\n")).join("\n\n");try{await navigator.clipboard.writeText(txt);msg("Grille copiée")}catch{msg("Copie impossible dans ce navigateur")}return}
+ if(t.id==="deco"&&db?.deconnecter){db.deconnecter();return}
+ if(t.id==="sauvegarde"&&db){await window.Store.downloads.save({filename:`Sauvegarde progressions ${DIP} ${new Date().toISOString().slice(0,10)}.json`,data:db.exporter()});$("svEtat").textContent="Sauvegarde téléchargée.";return}
+ if(t.dataset.rp){rpNiv=t.dataset.rp;rRemplacement();return}
+ if(t.id==="rpSave"&&db){try{await db.doc("classes/"+rpNiv).set({consignes:$("rpCons").value.trim(),majLe:new Date().toISOString()});msg("Consignes enregistrées");$("rpCons").blur();rRemplacement()}catch{msg("Enregistrement impossible")}return}
+ if(t.id==="rpDl"){const dl=window.Store.downloads;if(!dl){$("rpEtat").textContent="Téléchargement indisponible ici : ouvrez l'outil dans un navigateur.";return}const n=NIV.find(x=>x.id===rpNiv);
+  try{await dl.save({filename:`Fiche de passation ${n.nom}.html`,data:fichePassation(rpNiv)});$("rpEtat").textContent="Fiche téléchargée : à imprimer ou à envoyer au remplaçant."}catch(err){$("rpEtat").textContent=err?.code==="declined"?"Téléchargement annulé.":"Téléchargement impossible ici : "+(err?.code||"erreur")}return}
+ if(t.dataset.cdt){cdtNiv=t.dataset.cdt;rInspection();return}
+ if(t.id==="qsAdd"&&ouvert){const ti=$("qsT").value.trim();if(!ti){$("qsT").focus();return}const l=sea(SEQ.get(ouvert)).map(x=>({...x}));l.push({id:"s"+Date.now().toString(36),titre:ti,duree:+$("qsD").value||0,deroule:"",fait:false});await ecrire("sequences/"+ouvert,{seances:l},"Séance ajoutée");return}
+ if(t.id==="dup"&&ouvert&&db){const s=SEQ.get(ouvert),l=seqs(s.niveau),o=(l.at(-1)?.ordre||0)+1,id=`${s.niveau}-${String(o).padStart(2,"0")}-${Date.now().toString(36)}`,c={...s};delete c.id;c.titre=s.titre+" (copie)";c.ordre=o;c.statut="A venir";c.dateFin="";c.pfmp=null;c.seances=sea(s).map(x=>({...x,fait:false,date:undefined}));c.seances.forEach(x=>delete x.date);c.majLe=new Date().toISOString();
+  try{await db.doc("sequences/"+id).set(c);ouvert=id;brouillon=c.seances.map(x=>({...x}));edition=true;setTimeout(()=>{rPanneau();$("e-titre")?.select()},300);msg("Séquence dupliquée")}catch{msg("Duplication impossible")}return}
+ if(t.id==="dossier"){const dl=window.Store.downloads;if(!dl){$("dlEtat").textContent="Le téléchargement n'est pas disponible ici : ouvrez l'outil dans un navigateur.";return}
+  try{await dl.save({filename:`Dossier pedagogique ${DIP==="CAP"?"CAP CIP":"bac pro TRPM"}.html`,data:dossier()});$("dlEtat").textContent="Dossier téléchargé : ouvrez-le dans un navigateur ou dans Word, puis imprimez-le ou enregistrez-le en PDF."}catch(err){$("dlEtat").textContent=err?.code==="declined"?"Téléchargement annulé.":"Téléchargement impossible ici : "+(err?.code||"erreur")}return}
+ if(t.dataset.moi){moi=t.dataset.moi;try{localStorage.setItem("moi",moi)}catch{}rSaisie();return}
+ if(t.dataset.id&&t.dataset.ed){ouvert=t.dataset.id;brouillon=sea(SEQ.get(ouvert)).map(x=>({...x}));edition=true;rPanneau();$("panneau").classList.add("on");$("e-titre")?.focus();return}
+ if(t.dataset.id){ouvrir(t.dataset.id);return}
+ if(t.id==="nvSeq"&&db){const nv=$("nvClasse").value,l=seqs(nv),o=(l.at(-1)?.ordre||0)+1,id=`${nv}-${String(o).padStart(2,"0")}-${Date.now().toString(36)}`;
+  try{await db.doc("sequences/"+id).set({niveau:nv,ordre:o,periode:"",m0:0,m1:0,titre:"Nouvelle séquence",objectif:"",cours:"",support:"",machines:"",competences:[],savoirs:[],taches:[],seances:[],niveauAttendu:null,enseignant:moi,evaluation:"",ressources:"",dateFin:"",remarques:"",statut:"A venir",pfmp:null,majLe:new Date().toISOString()});ouvert=id;brouillon=[];edition=true;$("panneau").classList.add("on");setTimeout(()=>{rPanneau();$("e-titre")?.select()},300)}catch{msg("Création impossible : accès en lecture seule ?")}return}
+ if(t.dataset.del){if(t.dataset.ok!=="1"){t.dataset.ok="1";t.textContent="Confirmer le retrait";return}try{await db.doc("equipe/"+t.dataset.del).delete();msg("Membre retiré")}catch{msg("Impossible")}return}
+ if(t.id==="eqAjout"&&db){const o=Math.max(0,...[...EQ.values()].map(p=>p.ordre||0))+1;try{await db.doc("equipe/m"+Date.now().toString(36)).set({nom:"Nouveau membre",role:"",ordre:o})}catch{msg("Ajout impossible : accès en lecture seule ?")}return}
+ if(t.id==="fx"||t.id==="annul"&&!edition){fermer();return}
+ if(t.id==="annul"){edition=false;rPanneau();return}
+ if(t.id==="edit"){brouillon=sea(SEQ.get(ouvert)).map(x=>({...x}));edition=true;rPanneau();$("e-titre")?.focus();return}
+ if(t.dataset.sea!==undefined&&ouvert&&!edition){const s=SEQ.get(ouvert),l=sea(s).map(x=>({...x})),i=+t.dataset.sea;l[i].fait=!l[i].fait;if(l[i].fait){const x=new Date();l[i].date=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`}else delete l[i].date;const d={seances:l};if(l[i].fait&&s.statut==="A venir")d.statut="En cours";await ecrire("sequences/"+ouvert,d,l[i].fait?"Séance cochée":"Séance décochée");return}
+ if(t.id==="seAdd"){seLire();brouillon.push({id:"s"+Date.now().toString(36),titre:"",duree:2,deroule:"",fait:false});$("seEd").innerHTML=seEd();$(`se-${brouillon.length-1}-t`)?.focus();return}
+ if(t.dataset.serm!==undefined){seLire();brouillon.splice(+t.dataset.serm,1);$("seEd").innerHTML=seEd();return}
+ if(t.dataset.st&&ouvert){const s=SEQ.get(ouvert);if(s.statut===t.dataset.st)return;const d={statut:t.dataset.st};
+  if(t.dataset.st==="Faite"&&!s.dateFin){const x=new Date();d.dateFin=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`}
+  await ecrire("sequences/"+ouvert,d,"Statut enregistré");return}
+ if(t.id==="save"&&ouvert){const s=SEQ.get(ouvert),v=k=>$("e-"+k)?.value?.trim()??"";const ck=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(i=>i.value);
+  const na=document.querySelector("input[name=na]:checked");
+  const d={titre:v("titre")||s.titre,enseignant:v("enseignant"),niveauAttendu:na?+na.value:null,objectif:v("objectif"),cours:v("cours"),support:v("support"),machines:v("machines"),evaluation:v("evaluation"),ressources:v("ressources"),remarques:v("remarques"),dateFin:v("dateFin"),competences:ck("cpt"),savoirs:ck("sav"),taches:ck("tac"),evals:ck("ev"),contexte:v("contexte"),projet:!!$("e-projet")?.checked,coint:document.querySelector("input[name=coi]:checked")?.value||"Aucune"};if(brouillon){seLire();d.seances=brouillon.filter(x=>x.titre)}
+  if(!s.pfmp){d.periode=v("periode");const a=+v("m0"),b=+v("m1");d.m0=Math.min(a,b);d.m1=Math.max(a,b)}
+  edition=false;await ecrire("sequences/"+ouvert,d,"Séquence enregistrée");rPanneau();return}
+ if(t.id==="suppr"&&ouvert){if(t.dataset.ok!=="1"){t.dataset.ok="1";t.textContent="Confirmer la suppression";return}
+  try{await db.doc("sequences/"+ouvert).delete();fermer();msg("Séquence supprimée")}catch{msg("Suppression impossible")}return}
+ if(t.id==="ajout"&&db){const l=seqs(niv),o=(l.at(-1)?.ordre||0)+1,id=`${niv}-${String(o).padStart(2,"0")}-${Date.now().toString(36)}`;
+  try{await db.doc("sequences/"+id).set({niveau:niv,ordre:o,periode:"",m0:l.at(-1)?.m1??0,m1:l.at(-1)?.m1??0,titre:"Nouvelle séquence",objectif:"",cours:"",support:"",machines:"",competences:[],savoirs:[],taches:[],seances:[],niveauAttendu:null,enseignant:moi||l.at(-1)?.enseignant||"",evaluation:"",ressources:"",dateFin:"",remarques:"",statut:"A venir",pfmp:null});ouvert=id;brouillon=[];edition=true;$("panneau").classList.add("on");setTimeout(()=>{rPanneau();$("e-titre")?.select()},300)}catch{msg("Ajout impossible : accès en lecture seule ?")}}
+});
+document.addEventListener("input",e=>{if(e.target.type==="search"&&e.target.closest(".ms")){const q=e.target.value.toLowerCase();e.target.closest(".ms").querySelectorAll(".choix label").forEach(l=>l.style.display=l.textContent.toLowerCase().includes(q)?"":"none")}});
+document.addEventListener("change",async e=>{
+ const m=e.target.closest(".ms");if(m&&e.target.type==="checkbox"){const c=[...m.querySelectorAll("input[type=checkbox]:checked")].map(i=>i.value);m.querySelector(":scope>button").innerHTML=c.length?c.map(k=>`<span class="chip"><b>${esc(k)}</b></span>`).join(""):`<span class="k">Aucun choix</span>`;return}
+ const q=e.target.id.match(/^eq([nr])-(.+)$/);if(q&&db){await ecrire("equipe/"+q[2],{[q[1]==="n"?"nom":"role"]:e.target.value.trim()},"Enregistré");e.target.blur();tout()}
+});
+$("panneau").addEventListener("click",e=>{if(e.target.id==="panneau")fermer()});
+addEventListener("keydown",e=>{if(e.key!=="Escape")return;const m=document.querySelector(".ms.ouv");if(m){m.classList.remove("ouv");return}if(ouvert)fermer()});
+$("pfGrille").addEventListener("change",async e=>{const m=e.target.id.match(/^pf-(.+)-(\d)-([df])$/);if(!m||!db)return;
+ const path=`pfmp/${m[1]}-${m[2]}`,d={[m[3]==="d"?"debut":"fin"]:e.target.value};
+ try{const ref=db.doc(path),g=await ref.get();if(g.exists)await ref.update(d);else await ref.set({niveau:m[1],n:+m[2],debut:"",fin:"",...d});msg("Date enregistrée")}catch{msg("Enregistrement impossible")}
+ e.target.blur();rPfmp()});
+addEventListener("hashchange",route);
+$("restaure").addEventListener("change",async e=>{const f=e.target.files[0];if(!f||!db)return;if(!$("svEtat").dataset.ok){$("svEtat").dataset.ok="1";$("svEtat").textContent="Les données actuelles vont être remplacées : choisissez à nouveau le fichier pour confirmer.";e.target.value="";return}
+ try{await db.importer(await f.text());$("svEtat").textContent="Sauvegarde restaurée."}catch(err){$("svEtat").textContent="Restauration impossible : fichier non valide."}delete $("svEtat").dataset.ok;e.target.value=""});setInterval(()=>{if(SEQ.size)rSuivi()},60000);
+addEventListener("claude:export",e=>e.detail.setRows("#etapes",[...SEQ.values()].sort((a,b)=>a.niveau<b.niveau?-1:a.niveau>b.niveau?1:a.ordre-b.ordre).map(s=>({Niveau:s.niveau,Période:periode(s),Séquence:s.titre,Enseignant:prof(s.enseignant),"Niveau attendu":s.niveauAttendu?NA[s.niveauAttendu].l:"",Statut:ST[s.statut]?.l,Objectif:s.objectif,Cours:s.cours,Compétences:(s.competences||[]).join(" "),Savoirs:(s.savoirs||[]).join(" "),Tâches:(s.taches||[]).join(" "),Séances:sea(s).map((x,i)=>`${i+1}. ${x.titre} (${x.duree} h)${x.fait?" ✓":""}`).join(" | ")}))));
+
+route();tout();
+(async()=>{
+ const tm=setTimeout(()=>{$("etat").textContent="Les données mettent du temps à arriver…"},10000);
+ try{db=await window.Store.open(DIP)}catch(e){db=null;$("etat").textContent="Données indisponibles : "+(e?.message||"vérifiez la connexion");clearTimeout(tm);return}
+ if(!db){clearTimeout(tm);$("etat").textContent="Données indisponibles";return}
+ let a=false,b=false;const fin=()=>{if(a&&b){clearTimeout(tm);$("etat").innerHTML=db.mode==="local"?"<b style='color:var(--brick)'>Mode local</b> : données sur cet ordinateur uniquement":db.mode==="claude"?"À jour · partagé avec l'équipe":`À jour · partagé avec l'équipe · ${esc(db.email)}${db.role==="lecteur"?" (lecture seule)":""} <button id="deco" style="border:0;background:none;color:var(--bleu);font-weight:700;cursor:pointer">Se déconnecter</button>`}};
+ db.collection("sequences").onSnapshot(sn=>{SEQ.clear();sn.docs.forEach(d=>{const x=d.data();if(NIV.some(n=>n.id===x.niveau))SEQ.set(d.id,{id:d.id,...x})});if(!sn.metadata.fromCache)a=true;fin();tout()},()=>{clearTimeout(tm);$("etat").textContent="Données indisponibles pour le moment"});
+ db.collection("pfmp").onSnapshot(sn=>{PF.clear();sn.docs.forEach(d=>{const x=d.data();if(NIV.some(n=>n.id===x.niveau))PF.set(d.id,x)});if(!sn.metadata.fromCache)b=true;fin();tout()},()=>{});
+ db.collection("classes").onSnapshot(sn=>{CL.clear();sn.docs.forEach(d=>CL.set(d.id,d.data()));rRemplacement()},()=>{});
+ db.collection("criteres").onSnapshot(sn=>{CR.clear();sn.docs.forEach(d=>CR.set(d.id,d.data()));if(!document.activeElement?.closest?.("#evListe"))rEval();if(ouvert&&!edition)rPanneau()},()=>{});
+ db.collection("equipe").onSnapshot(sn=>{EQ.clear();sn.docs.forEach(d=>EQ.set(d.id,d.data()));tout()},()=>{});
+})();
+}
+</script>
+<script>if("serviceWorker"in navigator&&isSecureContext)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>

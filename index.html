@@ -41,6 +41,8 @@ details li{margin:6px 0}
 const APPS=[
  {nom:'Conventions de stage',desc:'PFMP : conventions, signatures, suivi et visites',url:'https://pfmp-st-jo-lorient.github.io/Conventions/',ic:'ic/conventions.png',tag:'En ligne',prof:['admin']},
  {nom:'Visites médicales',desc:'Organisation et suivi des visites médicales obligatoires',url:'https://pfmp-st-jo-lorient.github.io/Visites-medicales/',ic:'ic/visites.png',tag:'En ligne',prof:['admin','sante']},
+ {nom:'Progressions bac pro TRPM',desc:'Progressions, séances, CCF, PFMP et fiches de passation',url:'https://pfmp-st-jo-lorient.github.io/progression-trpm/',ic:'ic/progression-trpm.png',tag:'En ligne',prof:['admin']},
+ {nom:'Progressions CAP CIP',desc:'Progressions, séances, CCF, PFMP et fiches de passation',url:'https://pfmp-st-jo-lorient.github.io/progression-cip/',ic:'ic/progression-cip.png',tag:'En ligne',prof:['admin']},
 ];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let PROF='admin';try{PROF=localStorage.getItem('portail-profil')||'admin'}catch(e){}
