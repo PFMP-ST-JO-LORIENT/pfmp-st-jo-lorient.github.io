@@ -31,8 +31,8 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--brick);outline-offs
 <script src="data/seed-cap.js"></script>
 <script src="js/store.js"></script>
 <script src="js/maj.js"></script>
-<meta name="prog-version" content="2026-12-29T15:52:23Z">
-<meta name="prog-note" content="Nouvel onglet Progression : la progression complète sur la formation">
+<meta name="prog-version" content="2026-12-29T16:48:50Z">
+<meta name="prog-note" content="CCF : fiche d&#x27;évaluation question par question, notée de 0 à 3, avec poids et note sur 20">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#dc1373">
 </head>
 <body>
@@ -74,7 +74,7 @@ main{padding:28px 0 60px}
 #ccfSujet h3{margin:0 0 4px}#ccfSujet .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;margin:12px 0}
 #ccfSujet label{display:grid;gap:4px;font-weight:700;font-size:14px}
 #ccfSujet input,#ccfSujet select,#ccfSujet textarea{padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:400;background:transparent;color:inherit;width:100%}
-#ccfSujet textarea{min-height:90px}#ccfSujet .cks{display:grid;gap:6px;margin:8px 0}#ccfSujet .cks label{display:flex;gap:8px;font-weight:400;align-items:flex-start}#ccfSujet .cks input{width:auto;margin-top:4px}
+#ccfSujet textarea{min-height:90px}#ccfSujet .sjq{display:grid;grid-template-columns:28px minmax(0,2fr) minmax(0,1fr) 64px;gap:8px;align-items:start;margin:6px 0}#ccfSujet .sjq textarea{min-height:52px}#ccfSujet .sjq b{padding-top:10px}@media(max-width:700px){#ccfSujet .sjq{grid-template-columns:28px 1fr}#ccfSujet .sjq select{grid-column:2}}#ccfSujet .cks{display:grid;gap:6px;margin:8px 0}#ccfSujet .cks label{display:flex;gap:8px;font-weight:400;align-items:flex-start}#ccfSujet .cks input{width:auto;margin-top:4px}
 #ccfFiche .avert{border-left:5px solid #fbba1a;background:var(--panel);padding:10px 14px;border-radius:8px;margin:10px 0}
 @media print{body.imprime-ccf *{visibility:hidden}body.imprime-ccf #ccfFiche,body.imprime-ccf #ccfFiche *{visibility:visible}body.imprime-ccf #ccfFiche{position:absolute;left:0;top:0;width:100%}body.imprime-ccf .noprint{display:none!important}#ccfFiche .bloc,#ccfFiche .ess div{break-inside:avoid}}
 .vue-btn{border:2px solid var(--brick);background:transparent;color:var(--brick);font:inherit;font-weight:700;font-size:14px;border-radius:999px;padding:6px 14px;cursor:pointer;margin-left:10px}
@@ -525,6 +525,7 @@ EP1:{u:"UP1",coef:"8, plus 1 pour la PSE",nb:"2 situations : phase 1 puis phase 
 EP2:{u:"UP2",coef:"4",nb:"1 situation",lieu:"Centre de formation (un aléa est difficile à prévoir en entreprise)",periode:"2e année. Période choisie par l'équipe pédagogique : elle peut varier d'un élève à l'autre.",duree:"2 heures au maximum. Repère : l'épreuve ponctuelle dure 2 h.",qui:"L'équipe pédagogique. Association d'un professionnel à vérifier dans la définition de l'épreuve.",note:"Note proposée par l'équipe. La note n'est pas définitive : le jury la délivre."}};
 const ETAPES=["Choisir le support et rédiger le sujet de la situation à partir du cadre ci-dessus : contexte professionnel réel, moyens disponibles, travail demandé.","Préparer la grille d'évaluation avec les seules compétences de l'épreuve et leurs critères (onglet Évaluations), puis la faire relire par un collègue.","Planifier la situation dans la progression (période, séance « Situation… », durée) et réserver les moyens : machines, logiciels, matière.","Le jour de la situation, présenter le travail demandé à l'élève, puis l'observer et l'évaluer compétence par compétence.","Faire un bilan avec l'élève, sans lui communiquer de note.","Compléter le dossier de l'élève (sujet, inventaire des moyens, fiches d'évaluation) et le ranger.","En fin de parcours, la commission fait la synthèse sur la grille nationale et propose la note."];
 let ccfEp=null;
+function qRow(i,req){return `<div class="sjq"><b>${i+1}</b><textarea data-sjq rows="2" aria-label="Question ${i+1}" placeholder="Question ou consigne posée à l'élève"></textarea><select data-sjqc aria-label="Compétence évaluée par la question ${i+1}">${req.map(([c,v])=>`<option value="${esc(c)}">${esc(c)} · ${esc(v.length>55?v.slice(0,55)+"…":v)}</option>`).join("")}</select><input data-sjqp type="number" min="1" max="5" value="1" aria-label="Poids de la question ${i+1}" title="Poids (importance de la question)"></div>`}
 function sujetForm(ep,k,x,req){const n=ep.id==="EP2"?1:ep.id==="EP1"?2:3,eq=[...EQ.entries()];
  return `<div id="ccfSujet" class="noprint"><h3>Préparer mon sujet de CCF</h3><p class="k" style="margin:0">Complétez les champs : l'outil produit un sujet et une grille d'évaluation conformes au cadre de l'épreuve, prêts à imprimer. Les textes sont préremplis à partir du référentiel : adaptez-les à votre support.</p>
  <div class="g"><label>Situation<select id="sjN">${Array.from({length:n},(_,i)=>`<option>${i+1}</option>`).join("")}</select></label>
@@ -535,10 +536,14 @@ function sujetForm(ep,k,x,req){const n=ep.id==="EP2"?1:ep.id==="EP1"?2:3,eq=[...
  <label>Contexte professionnel (la situation de l'entreprise, la demande du client)<textarea id="sjCtx" placeholder="Ex. : l'entreprise doit livrer une série de… Le bureau des méthodes vous confie…"></textarea></label>
  <label style="margin-top:10px">Travail demandé au candidat<textarea id="sjTr">${esc((k.att||[]).map(t=>"- "+t).join("\n"))}</textarea></label>
  <label style="margin-top:10px">Moyens mis à disposition<textarea id="sjMo">${esc((k.sup||[]).map(t=>"- "+t).join("\n"))}</textarea></label>
+ <p style="font-weight:700;font-size:14px;margin:14px 0 4px">Questions du sujet et compétence évaluée par chacune</p><p class="k" style="margin:0 0 6px">Chaque question devient une ligne de la fiche d'évaluation, notée de 0 à 3, avec un poids de 1 à 5 selon son importance (dernière case).</p>
+ <div id="sjQ">${[0,1,2].map(i=>qRow(i,req)).join("")}</div><button type="button" class="ajout" id="sjQAdd" style="margin:4px 0 8px">+ Ajouter une question</button>
  <p style="font-weight:700;font-size:14px;margin:12px 0 0">Compétences évaluées dans cette situation</p><div class="cks">${req.map(([c,v])=>`<label><input type="checkbox" data-sjc="${esc(c)}" checked><span><b>${esc(c)}</b> ${esc(v)}</span></label>`).join("")}</div>
  <p class="k" style="margin:0 0 10px">Sur l'ensemble des situations, toutes les compétences de l'épreuve doivent être évaluées.</p>
  <div class="dl"><button class="btn" data-sjdl="${esc(ep.id)}">Télécharger le sujet et la grille</button><span class="k" id="sjEtat" role="status"></span></div></div>`}
-function sujetDoc(ep){const k=CADRE[ep.id]||{},x=CCFX[ep.id]||{},v=id=>($(id)?.value||"").trim(),cs=[...document.querySelectorAll("[data-sjc]")].filter(i=>i.checked).map(i=>i.dataset.sjc);
+function sujetDoc(ep){const k=CADRE[ep.id]||{},x=CCFX[ep.id]||{},v=id=>($(id)?.value||"").trim();
+ const Q=[...document.querySelectorAll("#sjQ .sjq")].map(r=>({q:r.querySelector("[data-sjq]").value.trim(),c:r.querySelector("[data-sjqc]").value,p:Math.min(5,Math.max(1,+r.querySelector("[data-sjqp]")?.value||1))})).filter(o=>o.q);
+ const cs=[...new Set([...[...document.querySelectorAll("[data-sjc]")].filter(i=>i.checked).map(i=>i.dataset.sjc),...Q.map(o=>o.c)])];
  const req=eprComps(DIP,ep).filter(([c])=>cs.includes(c)),lignes=t=>esc(t).split("\n").filter(Boolean).map(l=>`<li>${l.replace(/^-\s*/,"")}</li>`).join(""),n=v("sjN"),d=v("sjDate");
  const dt=d?new Date(d+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):"…………………";
  const pro=ep.id==="EP1";
@@ -546,16 +551,21 @@ function sujetDoc(ep){const k=CADRE[ep.id]||{},x=CCFX[ep.id]||{},v=id=>($(id)?.v
  body{font:11pt/1.45 Arial,sans-serif;color:#16181b;max-width:190mm;margin:10mm auto}h1{font-size:17pt;margin:0}h2{font-size:13pt;margin:16px 0 6px;color:#dc1373;border-bottom:2px solid #dc1373;padding-bottom:3px}
  .hd{display:flex;justify-content:space-between;gap:12px;border-bottom:4px solid #0b6bab;padding-bottom:8px;margin-bottom:10px}.k{color:#555;font-size:9.5pt}
  table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border:1px solid #999;padding:5px 6px;vertical-align:top;text-align:left}th{background:#eef2f6;font-size:9.5pt}td.c{text-align:center;width:9%}
- .id td{height:22px}ul{margin:4px 0;padding-left:18px}.sig td{height:60px;width:50%}.pb{break-before:page}@page{size:A4;margin:12mm}</style></head><body>
+ .id td{height:22px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.ev td.n,.ev th.n{text-align:center;width:5%;font-weight:700}.n0{background:#fde2e2}.n1{background:#ffedd1}.n2{background:#e3f3d2}.n3{background:#bfe3a5}th.n0{background:#e5484d;color:#fff}th.n1{background:#f5a524;color:#fff}th.n2{background:#7cc242;color:#fff}th.n3{background:#2e8b32;color:#fff}.leg td{border:0;font-size:9.5pt;padding:4px 8px}ul{margin:4px 0;padding-left:18px}.sig td{height:60px;width:50%}.pb{break-before:page}@page{size:A4;margin:12mm}</style></head><body>
  <div class="hd"><div><h1>${esc(ep.nom)}</h1><div>${DIP==="CAP"?"CAP Conducteur d'installations de production":"Baccalauréat professionnel TRPM"} · contrôle en cours de formation · situation n° ${esc(n)}</div></div><div class="k" style="text-align:right">Lycée Saint Joseph La Salle<br>Lorient</div></div>
  <table class="id"><tr><th style="width:30%">Candidat</th><td></td><th style="width:18%">Date</th><td>${esc(dt)}</td></tr><tr><th>Enseignant</th><td>${esc(prof(v("sjEns"))||"")}</td><th>Durée</th><td>${v("sjDuree")?esc(v("sjDuree"))+" h":""}</td></tr><tr><th>Support</th><td colspan="3">${esc(v("sjSup"))}</td></tr><tr><th>Lieu</th><td colspan="3">${esc(x.lieu||"")}</td></tr></table>
  <h2>1. Contexte professionnel</h2><p>${esc(v("sjCtx")||"…").replace(/\n/g,"<br>")}</p>
  <h2>2. Travail demandé</h2><ul>${lignes(v("sjTr"))}</ul>
  <h2>3. Moyens mis à disposition</h2><ul>${lignes(v("sjMo"))}</ul>
- <h2>4. Compétences évaluées</h2><ul>${req.map(([c,t])=>`<li><b>${esc(c)}</b> ${esc(t)}</li>`).join("")}</ul>
+ ${Q.length?`<h2>4. Questions</h2><ol>${Q.map(o=>`<li>${esc(o.q).replace(/\n/g,"<br>")} <span class="k">(${esc(o.c)})</span></li>`).join("")}</ol>`:""}
+ <h2>${Q.length?5:4}. Compétences évaluées</h2><ul>${req.map(([c,t])=>`<li><b>${esc(c)}</b> ${esc(t)}</li>`).join("")}</ul>
  <div class="pb"></div><div class="hd"><div><h1>Grille d'évaluation · situation n° ${esc(n)}</h1><div>${esc(ep.nom)}</div></div><div class="k" style="text-align:right">Candidat :<br>………………………………</div></div>
- <table><tr><th style="width:34%">Compétence</th><th>Critères observés</th><th class="c">Non maîtrisé</th><th class="c">En partie</th><th class="c">Maîtrisé</th><th class="c">Bien maîtrisé</th></tr>
- ${req.map(([c,t])=>`<tr><td><b>${esc(c)}</b> ${esc(t)}</td><td>${esc(crit(c))}</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td></tr>`).join("")}</table>
+ <table class="ev"><tr><th style="width:4%">N°</th><th style="width:25%">Question ou consigne</th><th style="width:19%">Compétence évaluée</th><th>Indicateurs de performance</th><th class="n">Poids</th><th class="n">NE</th><th class="n n0">0</th><th class="n n1">1</th><th class="n n2">2</th><th class="n n3">3</th></tr>
+ ${(Q.length?Q:req.map(([c])=>({q:"",c,p:1}))).map((o,i)=>`<tr><td class="c">${i+1}</td><td>${esc(o.q)||"……………………"}</td><td><b>${esc(o.c)}</b> ${esc(LAB[o.c]||req.find(([z])=>z===o.c)?.[1]||"")}</td><td>${esc(crit(o.c))}</td><td class="n">${o.p}</td><td class="n">☐</td><td class="n n0">☐</td><td class="n n1">☐</td><td class="n n2">☐</td><td class="n n3">☐</td></tr>`).join("")}
+ <tr><td colspan="5" style="text-align:right;font-weight:700">Total des points (somme des poids × niveaux)</td><td colspan="5" class="c" style="font-weight:700">…… / ${3*(Q.length?Q:req.map(()=>({p:1}))).reduce((a,o)=>a+o.p,0)}</td></tr>
+ <tr><td colspan="4" style="text-align:right;font-weight:700">Note proposée</td><td colspan="6" class="c" style="font-weight:700">…… / 20</td></tr></table>
+ <p class="k">Calcul : somme (poids × niveau) ÷ (3 × somme des poids des lignes évaluées) × 20. NE = non évalué : la ligne ne compte pas. Un indicateur binaire (respecté ou non) se note 0 ou 3. Pour être représentative, l'évaluation doit porter sur une part suffisante des compétences de l'épreuve.</p>
+ <table class="leg"><tr><td><b>NE</b> Non évalué</td><td class="n0"><b>0</b> Non réalisé ou non maîtrisé</td><td class="n1"><b>1</b> Insuffisant</td><td class="n2"><b>2</b> Satisfaisant</td><td class="n3"><b>3</b> Très satisfaisant</td></tr></table>
  <p class="k">Grille de travail de l'équipe. La note est proposée par la commission à partir de la grille nationale et des indicateurs de performance du référentiel ; elle n'est pas communiquée au candidat. Critères marqués « à vérifier » dans l'outil : à contrôler dans le référentiel avant usage.</p>
  <h2>Observations et bilan avec le candidat</h2><table><tr><td style="height:90px"></td></tr></table>
  <table class="sig"><tr><th>Enseignant${pro?"":" (nom, signature)"}</th><th>${pro?"Professionnel associé (nom, signature)":"Autre membre de la commission (nom, signature)"}</th></tr><tr><td></td><td></td></tr></table>
@@ -906,8 +916,9 @@ document.addEventListener("click",async e=>{
  if(t.id==="pgCsv"){const dl=window.Store.downloads;if(!dl)return;try{await dl.save({filename:`Progression ${DIP==="CAP"?"CAP CIP":"bac pro TRPM"}.csv`,data:pgCsv()});msg("Fichier téléchargé : ouvrez-le avec Excel")}catch{msg("Téléchargement impossible")}return}
  if(t.id==="espBtn"){window.changerEspace?.();return}
  if(t.id==="vueBtn"){vueEns=!vueEns;try{localStorage.setItem("vue",vueEns?"ens":"adm")}catch{}profil();route();return}
- if(t.dataset.sjdl){const ep=EPR[DIP].find(e=>e.id===t.dataset.sjdl);if(!document.querySelector("[data-sjc]:checked")){$("sjEtat").textContent="Cochez au moins une compétence.";return}const dl=window.Store.downloads;if(!dl){$("sjEtat").textContent="Téléchargement indisponible ici.";return}
+ if(t.dataset.sjdl){const ep=EPR[DIP].find(e=>e.id===t.dataset.sjdl);if(!document.querySelector("[data-sjc]:checked")&&![...document.querySelectorAll("[data-sjq]")].some(x=>x.value.trim())){$("sjEtat").textContent="Cochez au moins une compétence.";return}const dl=window.Store.downloads;if(!dl){$("sjEtat").textContent="Téléchargement indisponible ici.";return}
   try{await dl.save({filename:`Sujet CCF ${ep.id} situation ${$("sjN").value}.html`,data:sujetDoc(ep)});$("sjEtat").textContent="Sujet téléchargé : ouvrez-le, puis Imprimer (ou Enregistrer en PDF)."}catch(err){$("sjEtat").textContent="Téléchargement impossible : "+(err?.code||"erreur")}return}
+ if(t.id==="sjQAdd"){const box=$("sjQ"),ep=EPR[DIP].find(e=>e.id===ccfEp);box.insertAdjacentHTML("beforeend",qRow(box.children.length,eprComps(DIP,ep)));box.lastElementChild.querySelector("textarea").focus();return}
  if(t.dataset.ccfep){ccfEp=t.dataset.ccfep;rCcf();return}
  if(t.dataset.ccfprint){document.body.classList.add("imprime-ccf");const fin=()=>{document.body.classList.remove("imprime-ccf");removeEventListener("afterprint",fin)};addEventListener("afterprint",fin);print();return}
  if(t.closest?.("[data-qui]")){moi=t.closest("[data-qui]").dataset.qui;try{localStorage.setItem("moi",moi)}catch{}rAccueil();rSaisie();$("monTravail")?.scrollIntoView({behavior:"smooth",block:"start"});return}
