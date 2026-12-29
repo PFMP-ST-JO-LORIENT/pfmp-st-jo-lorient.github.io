@@ -8,9 +8,9 @@
   const DOMAINE = String(cfg.DOMAINE_COMPTES || "eleves.invalid").replace(/^@/, "");
   const TABLE = "prog_docs";
   // Entrée choisie sur le portail : #admin (administration) ou #prof (enseignants)
-  let ENTREE = (location.hash.match(/^#(admin|prof)$/) || [])[1];
-  if (ENTREE) { try { sessionStorage.setItem("prog-entree", ENTREE); } catch (e) {} }
-  else { try { ENTREE = sessionStorage.getItem("prog-entree") || ""; } catch (e) { ENTREE = ""; } }
+  // L'espace se choisit à l'ouverture de l'outil ; #admin ou #prof (tuiles du portail) le met seulement en avant.
+  const SUGG = (location.hash.match(/^#(admin|prof)$/) || [])[1] || "";
+  let ENTREE = ""; try { ENTREE = sessionStorage.getItem("prog-espace") || ""; } catch (e) {}
   if (ENTREE) { try { localStorage.setItem("prog-onglet", ENTREE); localStorage.setItem("vue", ENTREE === "admin" ? "adm" : "ens"); } catch (e) {} }
   // Écran d'accueil : choix de l'espace, à chaque ouverture (sauf lien direct #admin ou #prof)
   function choisirEspace(app) {
@@ -27,17 +27,17 @@
       document.head.appendChild(st);
       const d = document.createElement("div"); d.id = "espace";
       d.innerHTML = `<div class="w"><img src="logo.png" alt="Saint Joseph La Salle Lorient" style="height:70px"><h1>Progressions ${esc(dip)}</h1><p style="margin:0;color:var(--mute,#5c6168)">Choisissez votre espace.</p>
-      <div class="ch"><button type="button" data-e="prof"><img class="ic" src="entree-prof.png" alt=""><b>Espace enseignants</b><span>Mes séquences et séances, préparation des CCF, fiche de remplacement.</span></button>
-      <button type="button" data-e="admin"><img class="ic" src="entree-admin.png" alt=""><b>Espace administration</b><span>DDFPT : pilotage, conformité des CCF, équipe et accès, inspection.</span></button></div></div>`;
+      <div class="ch"><button type="button" data-e="prof"${SUGG === "prof" ? ' style="border-color:#0b6bab"' : ""}><img class="ic" src="entree-prof.png" alt=""><b>Espace enseignants</b><span>Mes séquences et séances, préparation des CCF, fiche de remplacement.</span></button>
+      <button type="button" data-e="admin"${SUGG === "admin" ? ' style="border-color:#dc1373"' : ""}><img class="ic" src="entree-admin.png" alt=""><b>Espace administration</b><span>DDFPT : pilotage, conformité des CCF, équipe et accès, inspection.</span></button></div></div>`;
       document.body.appendChild(d);
       d.querySelectorAll("[data-e]").forEach(b => b.onclick = () => {
         ENTREE = b.dataset.e;
-        try { sessionStorage.setItem("prog-entree", ENTREE); localStorage.setItem("prog-onglet", ENTREE); localStorage.setItem("vue", ENTREE === "admin" ? "adm" : "ens"); } catch (e) {}
-        location.replace(location.pathname + "#" + ENTREE); location.reload();
+        try { sessionStorage.setItem("prog-espace", ENTREE); localStorage.setItem("prog-onglet", ENTREE); localStorage.setItem("vue", ENTREE === "admin" ? "adm" : "ens"); } catch (e) {}
+        location.replace(location.pathname + "#accueil"); location.reload();
       });
     });
   }
-  window.changerEspace = () => { try { sessionStorage.removeItem("prog-entree"); } catch (e) {} location.replace(location.pathname); };
+  window.changerEspace = () => { try { sessionStorage.removeItem("prog-espace"); } catch (e) {} location.replace(location.pathname); };
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const slug = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, "").replace(/[^a-z0-9._-]/g, "-");
   const clone = o => JSON.parse(JSON.stringify(o));
