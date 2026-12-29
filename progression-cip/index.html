@@ -31,8 +31,8 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--brick);outline-offs
 <script src="data/seed-cap.js"></script>
 <script src="js/store.js"></script>
 <script src="js/maj.js"></script>
-<meta name="prog-version" content="2026-12-29T17:03:47Z">
-<meta name="prog-note" content="CCF : sujets enregistrés, évaluation numérique par élève et fiches PDF">
+<meta name="prog-version" content="2026-12-29T17:11:48Z">
+<meta name="prog-note" content="Nouvel onglet Notes CCF : la notation des élèves">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#dc1373">
 </head>
 <body>
@@ -52,7 +52,7 @@ nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -4px 0 var(--brick)}
 <header><div class="wrap">
 <img class="logo" src="logo.png" alt="Saint Joseph La Salle Lorient"><h1>Progressions pédagogiques<span>Secteur productique · CAP Conducteur d'installations de production</span></h1>
 <div id="etat">Chargement…</div><button id="espBtn" class="vue-btn" title="Revenir au choix de l'espace"></button><button id="vueBtn" class="vue-btn" hidden style="display:none"></button>
-<nav id="nav"><a href="#accueil">Accueil</a><a href="#remplacement">Remplacement</a><a href="#saisie">Ma saisie</a><a href="#progression">Progression</a><a href="#classes">Classes</a><a href="#pfmp">PFMP</a><a href="#couverture">Couverture</a><a href="#ccf">CCF</a><a href="#evaluations">Évaluations</a><a href="#equipe">Équipe</a><a href="#inspection">Inspection</a><a href="#remarques" id="navRq">Remarques</a></nav>
+<nav id="nav"><a href="#accueil">Accueil</a><a href="#remplacement">Remplacement</a><a href="#saisie">Ma saisie</a><a href="#progression">Progression</a><a href="#classes">Classes</a><a href="#pfmp">PFMP</a><a href="#couverture">Couverture</a><a href="#ccf">CCF</a><a href="#notes">Notes CCF</a><a href="#evaluations">Évaluations</a><a href="#equipe">Équipe</a><a href="#inspection">Inspection</a><a href="#remarques" id="navRq">Remarques</a></nav>
 </div><div class="etoile" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></header>
 
 <style>
@@ -293,6 +293,11 @@ details.plus summary{cursor:pointer;font-weight:700;min-height:32px;display:flex
 .grille th{background:var(--soft)}
 @media(max-width:700px){.cr{grid-template-columns:1fr}}
 </style>
+<section class="view" id="v-notes">
+<h2 class="big">Noter mes élèves en CCF</h2>
+<p class="lead">1. Préparez et enregistrez le sujet dans l'onglet CCF. 2. Ici, cliquez sur « Noter » devant le sujet. 3. Collez la liste des élèves, puis choisissez le niveau de chaque élève pour chaque question : la note sur 20 se calcule toute seule.</p>
+<div id="ccfEval"></div>
+</section>
 <section class="view" id="v-remarques">
 <h2 class="big">Vos remarques sur l'outil</h2>
 <p class="lead">Un bouton qui ne marche pas, une information qui manque, une idée pour gagner du temps ? Écrivez-le ici : la remarque arrive directement à l'administration, qui vous répond sur cette page.</p>
@@ -563,7 +568,7 @@ function sujetForm(ep,k,x,req){const n=ep.id==="EP2"?1:ep.id==="EP1"?2:3,eq=[...
  <div id="sjQ">${[0,1,2].map(i=>qRow(i,req)).join("")}</div><button type="button" class="ajout" id="sjQAdd" style="margin:4px 0 8px">+ Ajouter une question</button>
  <p style="font-weight:700;font-size:14px;margin:12px 0 0">Compétences évaluées dans cette situation</p><div class="cks">${req.map(([c,v])=>`<label><input type="checkbox" data-sjc="${esc(c)}" checked><span><b>${esc(c)}</b> ${esc(v)}</span></label>`).join("")}</div>
  <p class="k" style="margin:0 0 10px">Sur l'ensemble des situations, toutes les compétences de l'épreuve doivent être évaluées.</p>
- <div class="dl"><button class="btn" data-sjsave="${esc(ep.id)}">Enregistrer le sujet</button><button class="btn ghost" data-sjpdf="${esc(ep.id)}">Sujet et grille vierge (PDF)</button><button class="btn ghost" data-sjdl="${esc(ep.id)}">Télécharger (fichier)</button><button class="btn ghost" data-sjnew="1">Nouveau sujet</button><span class="k" id="sjEtat" role="status"></span></div></div><div id="ccfEval"></div>`}
+ <div class="dl"><button class="btn" data-sjsave="${esc(ep.id)}">Enregistrer le sujet</button><button class="btn ghost" data-sjpdf="${esc(ep.id)}">Sujet et grille vierge (PDF)</button><button class="btn ghost" data-sjdl="${esc(ep.id)}">Télécharger (fichier)</button><button class="btn ghost" data-sjnew="1">Nouveau sujet</button><span class="k" id="sjEtat" role="status"></span></div></div>`}
 function lireSujet(ep){const v=id=>($(id)?.value||"").trim();
  const Q=[...document.querySelectorAll("#sjQ .sjq")].map(r=>({q:r.querySelector("[data-sjq]").value.trim(),c:r.querySelector("[data-sjqc]").value,p:Math.min(5,Math.max(1,+r.querySelector("[data-sjqp]")?.value||1))})).filter(o=>o.q);
  const cs=[...new Set([...[...document.querySelectorAll("[data-sjc]")].filter(i=>i.checked).map(i=>i.dataset.sjc),...Q.map(o=>o.c)])];
@@ -604,14 +609,14 @@ function remplirSujet(S){const set=(id,v)=>{const e=$(id);if(e)e.value=v??""};se
  [...box.children].forEach((r,i)=>{const o=S.Q[i];if(!o)return;r.querySelector("[data-sjq]").value=o.q;r.querySelector("[data-sjqc]").value=o.c;r.querySelector("[data-sjqp]").value=o.p});
  document.querySelectorAll("[data-sjc]").forEach(c=>c.checked=(S.cs||[]).includes(c.dataset.sjc))}
 const LVC={"NE":"lvne","0":"lv0","1":"lv1","2":"lv2","3":"lv3"};
-function rEvalCcf(){const el=$("ccfEval");if(!el)return;const fs=[...FI.entries()].filter(([,f])=>f.ep===ccfEp).sort((a,b)=>(a[1].n>b[1].n?1:-1));
- const liste=`<h3 style="margin:0 0 6px">Sujets enregistrés pour ${esc(ccfEp)}</h3>${fs.length?fs.map(([id,f])=>{const ev=(f.eleves||[]).length,ok=(f.eleves||[]).filter(e=>calcNote(f,e).complet).length;return `<div class="fsuj${id===ccfCur?" on":""}"><span><b>Situation ${esc(f.n)}${f.sup?" · "+esc(f.sup):""}</b><br><span class="k">${esc(prof(f.ens)||"")} ${f.date?"· "+esc(dateFr(f.date)):""} · ${ev} élève${ev>1?"s":""}, ${ok} évalué${ok>1?"s":""}</span></span><span class="dl"><button class="btn ghost" data-fload="${esc(id)}">Ouvrir</button><button class="btn" data-feval="${esc(id)}">Évaluer les élèves</button><button class="btn ghost" data-fdel="${esc(id)}">Supprimer</button></span></div>`}).join(""):`<p class="k">Aucun sujet enregistré : complétez le formulaire puis « Enregistrer le sujet ».</p>`}`;
- const f=ccfCur&&FI.get(ccfCur);if(!f||f.ep!==ccfEp){el.innerHTML=liste;return}
+function rEvalCcf(){const el=$("ccfEval");if(!el)return;if(document.activeElement?.closest?.("#ccfEval"))return;const fs=[...FI.entries()].filter(([,f])=>!f.dip||f.dip===DIP).sort((a,b)=>(a[1].ep+a[1].n>b[1].ep+b[1].n?1:-1));
+ const liste=`<h3 style="margin:0 0 6px">Sujets enregistrés</h3>${fs.length?fs.map(([id,f])=>{const ev=(f.eleves||[]).length,ok=(f.eleves||[]).filter(e=>calcNote(f,e).complet).length;return `<div class="fsuj${id===ccfCur?" on":""}"><span><b>${esc(f.ep)} · situation ${esc(f.n)}${f.sup?" · "+esc(f.sup):""}</b><br><span class="k">${esc(prof(f.ens)||"")} ${f.date?"· "+esc(dateFr(f.date)):""} · ${ev} élève${ev>1?"s":""}, ${ok} évalué${ok>1?"s":""}</span></span><span class="dl"><button class="btn" data-feval="${esc(id)}">Noter</button><button class="btn ghost" data-fload="${esc(id)}">Modifier le sujet</button><button class="btn ghost" data-fdel="${esc(id)}">Supprimer</button></span></div>`}).join(""):`<p class="vide">Aucun sujet enregistré pour l'instant. Allez dans l'onglet CCF, choisissez l'épreuve, complétez « Préparer mon sujet de CCF » puis cliquez sur « Enregistrer le sujet ». <a class="btn" href="#ccf" style="text-decoration:none;display:inline-flex;margin-top:8px">Préparer un sujet</a></p>`}`;
+ const f=ccfCur&&FI.get(ccfCur);if(!f){el.innerHTML=liste;return}
  const L=LIGNES(f),E=f.eleves||[];
  const cell=(ei,qi)=>{const v=E[ei].n?.[qi],s=v===undefined||v===""?"":String(v);return `<select data-evn="${ei}:${qi}" class="lv ${LVC[s]||""}" aria-label="${esc(E[ei].nom)}, question ${qi+1}"><option value=""></option><option ${s==="NE"?"selected":""}>NE</option>${[0,1,2,3].map(n=>`<option ${s===String(n)?"selected":""}>${n}</option>`).join("")}</select>`};
  const noteTd=(e,ei)=>{const r=calcNote(f,e);return `<td class="nt" id="nt-${ei}" style="${r.note===null?"":`background:${r.note<8?"#fde2e2":r.note<10?"#ffedd1":r.note<14?"#e3f3d2":"#bfe3a5"}`}"><b>${r.note===null?"—":String(r.note).replace(".",",")}</b>${r.note!==null&&r.pct<50?`<br><small style="color:var(--brick)">${r.pct} % évalué</small>`:""}</td>`};
  const syn=L.map((o,qi)=>{const vs=E.map(e=>e.n?.[qi]).filter(v=>v===0||v===1||v===2||v===3);const m=vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null,ok=vs.filter(v=>v>=2).length;return `<tr><td><b>${esc(o.c)}</b> ${esc(LAB[o.c]||"")}</td><td>Q${qi+1}</td><td style="background:${m===null?"transparent":m<1?"#fde2e2":m<2?"#ffedd1":m<2.5?"#e3f3d2":"#bfe3a5"}">${m===null?"—":m.toFixed(1).replace(".",",")}</td><td>${vs.length?`${ok} / ${vs.length}`:"—"}</td></tr>`}).join("");
- el.innerHTML=liste+`<div class="evc"><h3 style="margin:0">Évaluer les élèves · situation ${esc(f.n)}${f.sup?" · "+esc(f.sup):""}</h3>
+ el.innerHTML=liste+`<div class="evc"><h3 style="margin:0">Noter · ${esc(f.ep)} · situation ${esc(f.n)}${f.sup?" · "+esc(f.sup):""}</h3>
  <p class="k" style="margin:4px 0 10px">Choisissez le niveau de chaque élève pour chaque question : NE, 0, 1, 2 ou 3. Tout s'enregistre aussitôt et la note sur 20 se calcule avec les poids.</p>
  <div class="evadd"><textarea id="evNoms" rows="3" placeholder="Collez la liste des élèves (depuis EcoleDirecte ou Excel) : un nom par ligne"></textarea><button class="btn" id="evAdd">Ajouter les élèves</button></div>
  ${E.length?`<div class="evtab"><table><thead><tr><th>Élève</th>${L.map((o,qi)=>`<th title="${esc(o.q)}">Q${qi+1}<br><small>${esc(o.c)} · ×${o.p}</small></th>`).join("")}<th>Note /20</th><th>Observations</th><th></th></tr></thead><tbody>
@@ -786,7 +791,7 @@ function rMonTravail(){const el=$("monTravail");if(!el)return;
  <div class="kpi"><div><b>${st.f}/${st.n}</b><span>séquences faites</span></div><div><b>${st.c}</b><span>séquence${st.c>1?"s":""} en cours</span></div><div><b>${st.sf}/${st.sa}</b><span>séances faites</span></div><div><b>${st.comp} %</b><span>fiches complètes</span></div><div><b>${st.ccf}</b><span>séquence${st.ccf>1?"s":""} avec CCF</span></div></div>
  <div class="mcl">${cl.map(n=>{const l=L.filter(s=>s.niveau===n.id),e=l.find(s=>s.statut==="En cours");return `<div><b><i class="dot" style="background:${n.c}"></i> ${esc(n.long)}</b>${barre(l)}<span class="k">${l.filter(s=>s.statut==="Faite").length} faite(s) sur ${l.length}${e?` · en cours : ${esc(e.titre)}`:""}</span></div>`}).join("")}</div>
  <div><b>À faire maintenant</b><ul class="afaire">${R.length?`<li style="color:var(--brick);font-weight:700">Mettre à jour ${R.map(x=>esc(x.n.long)).join(", ")} (cocher les séances faites)</li>`:""}${enc.map(s=>`<li>Poursuivre « ${esc(s.titre)} » : ${sea(s).filter(x=>!x.fait).length} séance(s) restante(s)</li>`).join("")}${inc.map(s=>`<li>Compléter la fiche « ${esc(s.titre)} » : ${esc(manque(s).join(", "))}</li>`).join("")}${!R.length&&!enc.length&&!inc.length?`<li style="color:var(--done)">Tout est à jour.</li>`:""}</ul></div>
- <div class="dl"><a class="btn" href="#saisie" style="text-decoration:none">Ouvrir ma saisie</a><a class="btn ghost" href="#ccf" style="text-decoration:none">Préparer un CCF</a></div></div>`}
+ <div class="dl"><a class="btn" href="#saisie" style="text-decoration:none">Ouvrir ma saisie</a><a class="btn ghost" href="#ccf" style="text-decoration:none">Préparer un CCF</a><a class="btn ghost" href="#notes" style="text-decoration:none">Noter mes élèves</a></div></div>`}
 function rEqVisuel(){const el=$("eqVisuel");if(!el)return;const m=[...EQ.entries()].sort((x,y)=>(x[1].ordre||0)-(y[1].ordre||0));
  const all=[...SEQ.values()].filter(s=>!s.pfmp),tot=stats(all);
  el.innerHTML=`<div class="card" style="border:2px solid var(--bleu)"><span class="hd" style="display:flex;gap:12px;align-items:center">${anneau(tot.pf,"var(--bleu)")}<span><b style="font-size:20px">Toute l'équipe</b><br><span class="k">${tot.f}/${tot.n} séquences faites · ${tot.sf}/${tot.sa} séances</span></span></span><span class="k">Fiches complètes : ${tot.comp} % · ${tot.ccf} séquences avec CCF</span></div>`+
@@ -927,7 +932,7 @@ function fermer(){$("panneau").classList.remove("on");ouvert=null;edition=false}
 async function ecrire(path,data,ok){if(!db){msg("Connexion aux données impossible pour le moment");return}
  try{if(path.startsWith("sequences/"))data={...data,majLe:new Date().toISOString()};await db.doc(path).update(data);if(ok)msg(ok)}catch(e){msg(e?.code==="invalid_argument"?"Vous avez un accès en lecture seule":"Enregistrement impossible, réessayez")}}
 function tout(){rRq();rProg();rRemplacement();rInspection();rEval();rCcf();rSaisie();rAccueil();rClasses();rPfmp();rCouv();rEquipe();if(ouvert&&!edition)rPanneau()}
-const VUES=["accueil","remplacement","saisie","progression","classes","pfmp","couverture","ccf","evaluations","equipe","inspection","remarques"];
+const VUES=["accueil","remplacement","saisie","progression","classes","pfmp","couverture","ccf","notes","evaluations","equipe","inspection","remarques"];
 let vueEns=(()=>{try{return localStorage.getItem("vue")==="ens"}catch{return false}})();
 const ADMV=["couverture","evaluations","equipe","inspection"];
 const estAdmin=()=>!db||db.mode!=="supabase"||db.role==="admin";
@@ -980,11 +985,11 @@ document.addEventListener("click",async e=>{
  if(t.id==="espBtn"){window.changerEspace?.();return}
  if(t.id==="vueBtn"){vueEns=!vueEns;try{localStorage.setItem("vue",vueEns?"ens":"adm")}catch{}profil();route();return}
  if(t.dataset.sjsave&&db){const ep=EPR[DIP].find(e=>e.id===t.dataset.sjsave),S=lireSujet(ep);if(!S.Q.length&&!S.cs.length){$("sjEtat").textContent="Ajoutez au moins une question.";return}
-  try{if(ccfCur&&FI.get(ccfCur)?.ep===ep.id){await db.doc("fiches/"+ccfCur).update({...S,majLe:new Date().toISOString()})}else{ccfCur="f"+Date.now().toString(36);await db.doc("fiches/"+ccfCur).set({...S,type:"ccf",dip:DIP,eleves:[],majLe:new Date().toISOString()})}$("sjEtat").textContent="Sujet enregistré. Vous pouvez maintenant évaluer les élèves.";document.activeElement?.blur();rEvalCcf()}catch{$("sjEtat").textContent="Enregistrement impossible : la base doit être mise à jour (script remarques) ou accès en lecture seule."}return}
+  try{if(ccfCur&&FI.get(ccfCur)?.ep===ep.id){await db.doc("fiches/"+ccfCur).update({...S,majLe:new Date().toISOString()})}else{ccfCur="f"+Date.now().toString(36);await db.doc("fiches/"+ccfCur).set({...S,type:"ccf",dip:DIP,eleves:[],majLe:new Date().toISOString()})}$("sjEtat").innerHTML=`Sujet enregistré. <a href="#notes" style="font-weight:700">Passer à la notation des élèves →</a>`;document.activeElement?.blur();rEvalCcf()}catch{$("sjEtat").textContent="Enregistrement impossible : la base doit être mise à jour (script remarques) ou accès en lecture seule."}return}
  if(t.dataset.sjpdf){const ep=EPR[DIP].find(e=>e.id===t.dataset.sjpdf);imprimer(sujetDoc(ep));return}
  if(t.dataset.sjnew){ccfCur=null;ccfRecharge=true;rCcf();return}
- if(t.dataset.fload){ccfCur=t.dataset.fload;ccfRecharge=true;document.activeElement?.blur();rCcf();$("ccfSujet")?.scrollIntoView({behavior:"smooth"});return}
- if(t.dataset.feval){if(ccfCur!==t.dataset.feval)ccfRecharge=true;ccfCur=t.dataset.feval;document.activeElement?.blur();rCcf();setTimeout(()=>document.querySelector(".evc")?.scrollIntoView({behavior:"smooth"}),50);return}
+ if(t.dataset.fload){ccfCur=t.dataset.fload;ccfEp=FI.get(ccfCur)?.ep||ccfEp;ccfRecharge=true;document.activeElement?.blur();location.hash="#ccf";rCcf();setTimeout(()=>$("ccfSujet")?.scrollIntoView({behavior:"smooth"}),80);return}
+ if(t.dataset.feval){if(ccfCur!==t.dataset.feval)ccfRecharge=true;ccfCur=t.dataset.feval;document.activeElement?.blur();rEvalCcf();setTimeout(()=>document.querySelector(".evc")?.scrollIntoView({behavior:"smooth"}),50);return}
  if(t.dataset.fdel&&db){if(t.dataset.ok!=="1"){t.dataset.ok="1";t.textContent="Confirmer la suppression";return}try{await db.doc("fiches/"+t.dataset.fdel).delete();if(ccfCur===t.dataset.fdel)ccfCur=null;msg("Sujet supprimé")}catch{msg("Suppression impossible")}return}
  if(t.id==="evAdd"){const f=FI.get(ccfCur);if(!f)return;const noms=$("evNoms").value.split(/\r?\n/).map(x=>x.replace(/\t/g," ").trim()).filter(Boolean),E=[...(f.eleves||[])];noms.forEach(n=>{if(!E.some(e=>e.nom===n))E.push({nom:n,n:{},obs:""})});E.sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));$("evNoms").value="";document.activeElement?.blur();await majEleves(E);return}
  if(t.dataset.evrm!==undefined){const f=FI.get(ccfCur);if(!f)return;if(t.dataset.ok!=="1"){t.dataset.ok="1";t.textContent="✓?";return}const E=[...(f.eleves||[])];E.splice(+t.dataset.evrm,1);await majEleves(E);return}
