@@ -31,8 +31,8 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--brick);outline-offs
 <script src="data/seed-cap.js"></script>
 <script src="js/store.js"></script>
 <script src="js/maj.js"></script>
-<meta name="prog-version" content="2026-12-29T19:45:30Z">
-<meta name="prog-note" content="Saisie en 4 étapes et accueil allégé">
+<meta name="prog-version" content="2026-12-29T19:54:46Z">
+<meta name="prog-note" content="Notes CCF : liste d&#x27;élèves gardée par classe">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#dc1373">
 </head>
 <body>
@@ -580,7 +580,7 @@ let ccfEp=null;
 function qRow(i,req){return `<div class="sjq"><b>${i+1}</b><textarea data-sjq rows="2" aria-label="Question ${i+1}" placeholder="Question ou consigne posée à l'élève"></textarea><select data-sjqc aria-label="Compétence évaluée par la question ${i+1}">${req.map(([c,v])=>`<option value="${esc(c)}">${esc(c)} · ${esc(v.length>55?v.slice(0,55)+"…":v)}</option>`).join("")}</select><input data-sjqp type="number" min="1" max="5" value="1" aria-label="Poids de la question ${i+1}" title="Poids (importance de la question)"></div>`}
 function sujetForm(ep,k,x,req){const n=ep.id==="EP2"?1:ep.id==="EP1"?2:3,eq=[...EQ.entries()];
  return `<div id="ccfSujet" class="noprint"><h3>Préparer mon sujet de CCF</h3><p class="k" style="margin:0">Complétez les champs : l'outil produit un sujet et une grille d'évaluation conformes au cadre de l'épreuve, prêts à imprimer. Les textes sont préremplis à partir du référentiel : adaptez-les à votre support.</p>
- <div class="g"><label>Situation<select id="sjN">${Array.from({length:n},(_,i)=>`<option>${i+1}</option>`).join("")}</select></label>
+ <div class="g"><label>Classe<select id="sjNiv">${NIV.map(n=>`<option value="${n.id}" ${n.id===NIV.at(-1).id?"selected":""}>${esc(n.long)}</option>`).join("")}</select></label><label>Situation<select id="sjN">${Array.from({length:n},(_,i)=>`<option>${i+1}</option>`).join("")}</select></label>
  <label>Enseignant<select id="sjEns"><option value="">À choisir</option>${eq.map(([id,p])=>`<option value="${esc(id)}" ${id===moi?"selected":""}>${esc(p.nom)}</option>`).join("")}</select></label>
  <label>Date prévue<input id="sjDate" type="date"></label>
  <label>Durée prévue (h)<input id="sjDuree" type="number" min="0.5" step="0.5" ${ep.id==="EP2"?'max="2" value="2"':""}></label>
@@ -596,7 +596,7 @@ function sujetForm(ep,k,x,req){const n=ep.id==="EP2"?1:ep.id==="EP1"?2:3,eq=[...
 function lireSujet(ep){const v=id=>($(id)?.value||"").trim();
  const Q=[...document.querySelectorAll("#sjQ .sjq")].map(r=>({q:r.querySelector("[data-sjq]").value.trim(),c:r.querySelector("[data-sjqc]").value,p:Math.min(5,Math.max(1,+r.querySelector("[data-sjqp]")?.value||1))})).filter(o=>o.q);
  const cs=[...new Set([...[...document.querySelectorAll("[data-sjc]")].filter(i=>i.checked).map(i=>i.dataset.sjc),...Q.map(o=>o.c)])];
- return {ep:ep.id,n:v("sjN")||"1",ens:v("sjEns"),date:v("sjDate"),duree:v("sjDuree"),sup:v("sjSup"),ctx:v("sjCtx"),tr:v("sjTr"),mo:v("sjMo"),cs,Q}}
+ return {ep:ep.id,niv:v("sjNiv")||NIV.at(-1).id,n:v("sjN")||"1",ens:v("sjEns"),date:v("sjDate"),duree:v("sjDuree"),sup:v("sjSup"),ctx:v("sjCtx"),tr:v("sjTr"),mo:v("sjMo"),cs,Q}}
 const LIGNES=S=>S.Q&&S.Q.length?S.Q:eprComps(DIP,EPR[DIP].find(e=>e.id===S.ep)).filter(([c])=>(S.cs||[]).includes(c)).map(([c])=>({q:"",c,p:1}));
 function calcNote(S,e){const L=LIGNES(S);let pts=0,pe=0,pt=0;L.forEach((o,i)=>{pt+=o.p;const v=e?.n?.[i];if(v===0||v===1||v===2||v===3){pts+=o.p*v;pe+=o.p}});
  return {pts,max:3*pe,note:pe?Math.round(pts/(3*pe)*200)/10:null,pct:pt?Math.round(pe/pt*100):0,complet:L.every((o,i)=>e?.n?.[i]!==undefined&&e?.n?.[i]!=="")}}
@@ -628,7 +628,7 @@ function grilleHtml(S,e){const ep=EPR[DIP].find(x=>x.id===S.ep),k=CADRE[ep.id]||
 function sujetDoc(ep){const S=lireSujet(ep);return docHtml(`${ep.nom} · situation ${S.n}`,sujetHtml(S)+`<div class="pb"></div>`+grilleHtml(S))}
 function imprimer(html){const w=open("","_blank");if(!w){msg("Autorisez les fenêtres pour ce site afin d'imprimer");return}w.document.open();w.document.write(html);w.document.close();w.focus();setTimeout(()=>{try{w.print()}catch{}},500)}
 const FI=new Map();let ccfCur=null;
-function remplirSujet(S){const set=(id,v)=>{const e=$(id);if(e)e.value=v??""};set("sjN",S.n);set("sjEns",S.ens);set("sjDate",S.date);set("sjDuree",S.duree);set("sjSup",S.sup);set("sjCtx",S.ctx);set("sjTr",S.tr);set("sjMo",S.mo);
+function remplirSujet(S){const set=(id,v)=>{const e=$(id);if(e)e.value=v??""};set("sjNiv",S.niv||NIV.at(-1).id);set("sjN",S.n);set("sjEns",S.ens);set("sjDate",S.date);set("sjDuree",S.duree);set("sjSup",S.sup);set("sjCtx",S.ctx);set("sjTr",S.tr);set("sjMo",S.mo);
  const ep=EPR[DIP].find(e=>e.id===S.ep),req=eprComps(DIP,ep),box=$("sjQ");box.innerHTML=(S.Q.length?S.Q:[{},{},{}]).map((o,i)=>qRow(i,req)).join("");
  [...box.children].forEach((r,i)=>{const o=S.Q[i];if(!o)return;r.querySelector("[data-sjq]").value=o.q;r.querySelector("[data-sjqc]").value=o.c;r.querySelector("[data-sjqp]").value=o.p});
  document.querySelectorAll("[data-sjc]").forEach(c=>c.checked=(S.cs||[]).includes(c.dataset.sjc))}
@@ -642,11 +642,15 @@ function rEvalCcf(){const el=$("ccfEval");if(!el)return;if(document.activeElemen
  const syn=L.map((o,qi)=>{const vs=E.map(e=>e.n?.[qi]).filter(v=>v===0||v===1||v===2||v===3);const m=vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null,ok=vs.filter(v=>v>=2).length;return `<tr><td><b>${esc(o.c)}</b> ${esc(LAB[o.c]||"")}</td><td>Q${qi+1}</td><td style="background:${m===null?"transparent":m<1?"#fde2e2":m<2?"#ffedd1":m<2.5?"#e3f3d2":"#bfe3a5"}">${m===null?"—":m.toFixed(1).replace(".",",")}</td><td>${vs.length?`${ok} / ${vs.length}`:"—"}</td></tr>`}).join("");
  el.innerHTML=liste+`<div class="evc"><h3 style="margin:0">Noter · ${esc(f.ep)} · situation ${esc(f.n)}${f.sup?" · "+esc(f.sup):""}</h3>
  <p class="k" style="margin:4px 0 10px">Choisissez le niveau de chaque élève pour chaque question : NE, 0, 1, 2 ou 3. Tout s'enregistre aussitôt et la note sur 20 se calcule avec les poids.</p>
+ ${(()=>{const nv=f.niv||NIV.at(-1).id,ro=CL.get(nv)?.eleves||[],manq=ro.filter(n=>!E.some(e=>e.nom===n));return ro.length?`<div class="bloc" style="border:2px solid var(--bleu);margin-bottom:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span><b>Liste de la classe ${esc(NIV.find(n=>n.id===nv)?.long||nv)} : ${ro.length} élève${ro.length>1?"s":""}</b><br><span class="k">${manq.length?`${manq.length} pas encore dans cette évaluation`:"Tous les élèves de la classe sont dans cette évaluation."}</span></span>${manq.length?`<button class="btn" id="evListe">Reprendre la liste de la classe</button>`:""}</div>`:`<p class="k" style="margin:0 0 6px">Première fois pour cette classe : collez la liste une fois, elle sera gardée pour les prochains sujets.</p>`})()}
  <div class="evadd"><textarea id="evNoms" rows="3" placeholder="Collez la liste des élèves (depuis EcoleDirecte ou Excel) : un nom par ligne"></textarea><button class="btn" id="evAdd">Ajouter les élèves</button></div>
+ <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:-4px 0 12px"><input type="checkbox" id="evGarde" checked> Garder ces noms dans la liste de la classe</label>
  ${E.length?`<div class="evtab"><table><thead><tr><th>Élève</th>${L.map((o,qi)=>`<th title="${esc(o.q)}">Q${qi+1}<br><small>${esc(o.c)} · ×${o.p}</small></th>`).join("")}<th>Note /20</th><th>Observations</th><th></th></tr></thead><tbody>
  ${E.map((e,ei)=>`<tr><td><b>${esc(e.nom)}</b></td>${L.map((o,qi)=>`<td>${cell(ei,qi)}</td>`).join("")}${noteTd(e,ei)}<td><input data-evobs="${ei}" value="${esc(e.obs||"")}" aria-label="Observations ${esc(e.nom)}"></td><td><button class="x" data-evrm="${ei}" aria-label="Retirer ${esc(e.nom)}">×</button></td></tr>`).join("")}</tbody></table></div>
  <div class="dl" style="margin-top:12px"><button class="btn" data-fpdf="${esc(ccfCur)}">Fiches individuelles (PDF)</button><button class="btn ghost" data-fcsv="${esc(ccfCur)}">Exporter pour Excel</button><button class="btn ghost" data-fvierge="${esc(ccfCur)}">Sujet et grille vierge (PDF)</button></div>
  <h4 style="margin:18px 0 6px">Synthèse par compétence</h4><table class="syn"><thead><tr><th>Compétence</th><th>Question</th><th>Niveau moyen (0 à 3)</th><th>Élèves à 2 ou 3</th></tr></thead><tbody>${syn}</tbody></table>`:`<p class="vide">Ajoutez la liste des élèves pour commencer.</p>`}</div>`}
+async function majListe(niv,noms){if(!db)return;const ref=db.doc("classes/"+niv),s=await ref.get().catch(()=>null),cur=s?.exists?(s.data().eleves||[]):[],l=[...new Set([...cur,...noms])].sort((a,b)=>a.localeCompare(b,"fr"));
+ try{if(s?.exists)await ref.update({eleves:l});else await ref.set({eleves:l})}catch{}}
 async function majEleves(E){if(!db||!ccfCur)return;try{await db.doc("fiches/"+ccfCur).update({eleves:E,majLe:new Date().toISOString()})}catch{msg("Enregistrement impossible : la base doit être mise à jour (script remarques) ou accès en lecture seule")}}
 let ccfRecharge=true;
 function rCcf(){const el=$("ccfFiche");if(!el)return;if(document.activeElement?.closest?.("#ccfSujet,#ccfEval"))return;
@@ -1055,7 +1059,8 @@ document.addEventListener("click",async e=>{
  if(t.dataset.fload){ccfCur=t.dataset.fload;ccfEp=FI.get(ccfCur)?.ep||ccfEp;ccfRecharge=true;document.activeElement?.blur();location.hash="#ccf";rCcf();setTimeout(()=>$("ccfSujet")?.scrollIntoView({behavior:"smooth"}),80);return}
  if(t.dataset.feval){if(ccfCur!==t.dataset.feval)ccfRecharge=true;ccfCur=t.dataset.feval;document.activeElement?.blur();rEvalCcf();setTimeout(()=>document.querySelector(".evc")?.scrollIntoView({behavior:"smooth"}),50);return}
  if(t.dataset.fdel&&db){if(t.dataset.ok!=="1"){t.dataset.ok="1";t.textContent="Confirmer la suppression";return}try{await db.doc("fiches/"+t.dataset.fdel).delete();if(ccfCur===t.dataset.fdel)ccfCur=null;msg("Sujet supprimé")}catch{msg("Suppression impossible")}return}
- if(t.id==="evAdd"){const f=FI.get(ccfCur);if(!f)return;const noms=$("evNoms").value.split(/\r?\n/).map(x=>x.replace(/\t/g," ").trim()).filter(Boolean),E=[...(f.eleves||[])];noms.forEach(n=>{if(!E.some(e=>e.nom===n))E.push({nom:n,n:{},obs:""})});E.sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));$("evNoms").value="";document.activeElement?.blur();await majEleves(E);return}
+ if(t.id==="evAdd"||t.id==="evListe"){const f=FI.get(ccfCur);if(!f)return;const nv=f.niv||NIV.at(-1).id,noms=t.id==="evListe"?(CL.get(nv)?.eleves||[]):$("evNoms").value.split(/\r?\n/).map(x=>x.replace(/\t/g," ").replace(/\s+/g," ").trim()).filter(Boolean),E=[...(f.eleves||[])];
+  noms.forEach(n=>{if(!E.some(e=>e.nom===n))E.push({nom:n,n:{},obs:""})});E.sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));if(t.id==="evAdd"){if($("evGarde")?.checked)await majListe(nv,noms);$("evNoms").value=""}document.activeElement?.blur();await majEleves(E);return}
  if(t.dataset.evrm!==undefined){const f=FI.get(ccfCur);if(!f)return;if(t.dataset.ok!=="1"){t.dataset.ok="1";t.textContent="✓?";return}const E=[...(f.eleves||[])];E.splice(+t.dataset.evrm,1);await majEleves(E);return}
  if(t.dataset.fpdf){const f=FI.get(t.dataset.fpdf);if(!f)return;const E=f.eleves||[];imprimer(docHtml(`Évaluations ${f.ep} situation ${f.n}`,E.map((e,i)=>(i?`<div class="pb"></div>`:"")+grilleHtml(f,e)).join("")));return}
  if(t.dataset.fvierge){const f=FI.get(t.dataset.fvierge);if(!f)return;imprimer(docHtml(`${f.ep} situation ${f.n}`,sujetHtml(f)+`<div class="pb"></div>`+grilleHtml(f)));return}
@@ -1133,7 +1138,7 @@ route();tout();
  let a=false,b=false;const fin=()=>{if(a&&b){clearTimeout(tm);$("etat").innerHTML=db.mode==="local"?"<b style='color:var(--brick)'>Mode local</b> : données sur cet ordinateur uniquement":db.mode==="claude"?"À jour · partagé avec l'équipe":`À jour · partagé avec l'équipe · ${esc(db.email)}${db.role==="lecteur"?" (lecture seule)":""} <button id="deco" style="border:0;background:none;color:var(--bleu);font-weight:700;cursor:pointer">Se déconnecter</button>`}};
  db.collection("sequences").onSnapshot(sn=>{SEQ.clear();sn.docs.forEach(d=>{const x=d.data();if(NIV.some(n=>n.id===x.niveau))SEQ.set(d.id,{id:d.id,...x})});if(!sn.metadata.fromCache)a=true;fin();tout()},()=>{clearTimeout(tm);$("etat").textContent="Données indisponibles pour le moment"});
  db.collection("pfmp").onSnapshot(sn=>{PF.clear();sn.docs.forEach(d=>{const x=d.data();if(NIV.some(n=>n.id===x.niveau))PF.set(d.id,x)});if(!sn.metadata.fromCache)b=true;fin();tout()},()=>{});
- db.collection("classes").onSnapshot(sn=>{CL.clear();sn.docs.forEach(d=>CL.set(d.id,d.data()));rRemplacement()},()=>{});
+ db.collection("classes").onSnapshot(sn=>{CL.clear();sn.docs.forEach(d=>CL.set(d.id,d.data()));rRemplacement();rEvalCcf()},()=>{});
  db.collection("fiches").onSnapshot(sn=>{FI.clear();sn.docs.forEach(d=>FI.set(d.id,d.data()));rCcf();rTdb()},()=>{});
  db.collection("remarques").onSnapshot(sn=>{RQ.clear();sn.docs.forEach(d=>RQ.set(d.id,d.data()));rRq();rQui()},()=>{});
  db.collection("criteres").onSnapshot(sn=>{CR.clear();sn.docs.forEach(d=>CR.set(d.id,d.data()));if(!document.activeElement?.closest?.("#evListe"))rEval();if(ouvert&&!edition)rPanneau()},()=>{});
