@@ -3,7 +3,7 @@
    Sans réglages (js/config.js vide) : mode local, données dans ce navigateur seulement. */
 (function () {
   "use strict";
-  const COLLS = ["sequences", "pfmp", "equipe", "criteres", "classes"];
+  const COLLS = ["sequences", "pfmp", "equipe", "criteres", "classes", "remarques", "fiches"];
   const cfg = window.CONFIG || {};
   const DOMAINE = String(cfg.DOMAINE_COMPTES || "eleves.invalid").replace(/^@/, "");
   const TABLE = "prog_docs";

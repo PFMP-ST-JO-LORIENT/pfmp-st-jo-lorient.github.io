@@ -31,8 +31,8 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--brick);outline-offs
 <script src="data/seed-cap.js"></script>
 <script src="js/store.js"></script>
 <script src="js/maj.js"></script>
-<meta name="prog-version" content="2026-12-29T16:48:50Z">
-<meta name="prog-note" content="CCF : fiche d&#x27;évaluation question par question, notée de 0 à 3, avec poids et note sur 20">
+<meta name="prog-version" content="2026-12-29T16:50:02Z">
+<meta name="prog-note" content="Nouvel onglet Remarques : vos idées pour améliorer l&#x27;outil">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#dc1373">
 </head>
 <body>
@@ -52,7 +52,7 @@ nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -4px 0 var(--brick)}
 <header><div class="wrap">
 <img class="logo" src="logo.png" alt="Saint Joseph La Salle Lorient"><h1>Progressions pédagogiques<span>Secteur productique · CAP Conducteur d'installations de production</span></h1>
 <div id="etat">Chargement…</div><button id="espBtn" class="vue-btn" title="Revenir au choix de l'espace"></button><button id="vueBtn" class="vue-btn" hidden style="display:none"></button>
-<nav id="nav"><a href="#accueil">Accueil</a><a href="#remplacement">Remplacement</a><a href="#saisie">Ma saisie</a><a href="#progression">Progression</a><a href="#classes">Classes</a><a href="#pfmp">PFMP</a><a href="#couverture">Couverture</a><a href="#ccf">CCF</a><a href="#evaluations">Évaluations</a><a href="#equipe">Équipe</a><a href="#inspection">Inspection</a></nav>
+<nav id="nav"><a href="#accueil">Accueil</a><a href="#remplacement">Remplacement</a><a href="#saisie">Ma saisie</a><a href="#progression">Progression</a><a href="#classes">Classes</a><a href="#pfmp">PFMP</a><a href="#couverture">Couverture</a><a href="#ccf">CCF</a><a href="#evaluations">Évaluations</a><a href="#equipe">Équipe</a><a href="#inspection">Inspection</a><a href="#remarques" id="navRq">Remarques</a></nav>
 </div><div class="etoile" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></header>
 
 <style>
@@ -102,6 +102,12 @@ body.vue-ens #nav a[href="#couverture"],body.vue-ens #nav a[href="#evaluations"]
 #pgTab tr.pg-pf td{background:color-mix(in srgb,#fbba1a 18%,var(--panel))}#pgTab .cd{display:inline-block;margin:1px 3px 1px 0;padding:1px 6px;border-radius:6px;background:var(--soft);font-size:12px;font-weight:700}
 #pgTab .vide2{color:var(--brick);font-weight:600}#pgTab tr[data-id]{cursor:pointer}#pgTab tr[data-id]:hover td{background:color-mix(in srgb,var(--ink) 4%,var(--panel))}
 @media print{body.imprime-pg *{visibility:hidden}body.imprime-pg #pgTab,body.imprime-pg #pgTab *{visibility:visible}body.imprime-pg #pgTab{position:absolute;left:0;top:0;width:100%}#pgTab table{min-width:0;font-size:9pt}@page{size:A4 landscape;margin:8mm}}
+.rqf{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 20px}.rqf .xg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;margin-bottom:10px}
+.rqf label{display:grid;gap:4px;font-weight:700;font-size:14px}.rqf input,.rqf select,.rqf textarea,.rq textarea,.rq select{padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:400;background:transparent;color:inherit;width:100%}
+.rq{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px;display:grid;gap:8px}.rq .st{font-weight:700;font-size:13px;border-radius:999px;padding:3px 10px;justify-self:start}
+.rq .rep{border-left:4px solid var(--bleu);padding:6px 12px;background:color-mix(in srgb,var(--bleu) 6%,transparent);border-radius:6px}
+.rqadm{display:grid;grid-template-columns:180px minmax(0,1fr) auto;gap:8px;align-items:start}@media(max-width:700px){.rqadm{grid-template-columns:1fr}}
+#navRq b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--brick);color:#fff;font-size:12px;margin-left:4px;padding:0 5px}
 .qui .card{cursor:pointer;gap:8px}.qui .card:hover{border-color:var(--ink)}
 .qui .ini{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;flex:none}
 .qui .hd{display:flex;gap:12px;align-items:center}.qui .hd b{font-size:20px;line-height:1.2}
@@ -281,6 +287,17 @@ details.plus summary{cursor:pointer;font-weight:700;min-height:32px;display:flex
 .grille th{background:var(--soft)}
 @media(max-width:700px){.cr{grid-template-columns:1fr}}
 </style>
+<section class="view" id="v-remarques">
+<h2 class="big">Vos remarques sur l'outil</h2>
+<p class="lead">Un bouton qui ne marche pas, une information qui manque, une idée pour gagner du temps ? Écrivez-le ici : la remarque arrive directement à l'administration, qui vous répond sur cette page.</p>
+<div class="bloc rqf" id="rqForm"><div class="xg"><label>Type<select id="rqType"><option>Amélioration</option><option>Problème</option><option>Question</option></select></label>
+<label>Écran concerné<select id="rqEcran"><option>Accueil</option><option>Remplacement</option><option>Ma saisie</option><option>Progression</option><option>Classes</option><option>PFMP</option><option>CCF</option><option>Évaluations</option><option>Autre</option></select></label>
+<label>Votre nom<input id="rqNom" placeholder="Prénom Nom"></label></div>
+<label>Votre remarque<textarea id="rqTexte" rows="4" placeholder="Décrivez ce que vous voulez améliorer, et si possible comment."></textarea></label>
+<div class="dl" style="margin-top:10px"><button class="btn" id="rqOk">Envoyer à l'administration</button><span class="k" id="rqMsg" role="status"></span></div></div>
+<h3 style="font-size:22px;margin:28px 0 8px">Remarques et réponses</h3>
+<div id="rqListe"></div>
+</section>
 <section class="view" id="v-progression">
 <h2 class="big">La progression sur la formation</h2>
 <p class="lead">Qui fait quoi, quand, sur quels systèmes, avec quels objectifs, et ce qui est travaillé et évalué : compétences, savoirs, tâches. Filtrez par classe ou par enseignant, puis imprimez ou exportez pour Excel.</p>
@@ -720,7 +737,7 @@ function rQui(){const el=$("accQui");if(!el)return;
   <span class="k">${l.length} séquence${l.length>1?"s":""} · ${f} faite${f>1?"s":""} · ${c} avec CCF</span>
   ${r?`<span class="k" style="color:var(--brick);font-weight:700">Mise à jour attendue</span>`:`<span class="k" style="color:var(--done);font-weight:700">À jour</span>`}</button>`}).join("");
  const adm=`<button class="card admin" data-quiadm="1"><span class="hd"><span class="ini" style="background:var(--brick)">DD</span><span><b>Administration</b><br><span class="k">DDFPT · pilotage de l'outil</span></span></span>
-  <span class="k">Vue d'ensemble, contrôles d'inspection, conformité des CCF${db?.role==="admin"?", gestion des accès":""}</span><span class="k" style="font-weight:700">Ouvrir le pilotage →</span></button>`;
+  <span class="k">Vue d'ensemble, contrôles d'inspection, conformité des CCF${db?.role==="admin"?", gestion des accès":""}</span><span class="k" style="font-weight:700">${[...RQ.values()].filter(r=>r.statut==="Nouvelle").length?`${[...RQ.values()].filter(r=>r.statut==="Nouvelle").length} remarque(s) d'enseignant à traiter · `:""}Ouvrir le pilotage →</span></button>`;
  el.innerHTML=cartes+adm}
 function classesDe(id){const p=EQ.get(id)||{},a=Array.isArray(p.niveaux)?p.niveaux:[],b=[...SEQ.values()].filter(s=>s.enseignant===id).map(s=>s.niveau);return NIV.filter(n=>a.includes(n.id)||b.includes(n.id))}
 function stats(l){const S=l.flatMap(s=>sea(s)),f=l.filter(s=>s.statut==="Faite").length,c=l.filter(s=>s.statut==="En cours").length;
@@ -753,6 +770,13 @@ function rProg(){const el=$("pgTab");if(!el)return;if(document.activeElement?.cl
 function pgCsv(){const q=v=>`"${String(v??"").replace(/"/g,'""')}"`,L=[["Classe","Quand","Séquence","Statut","Enseignant","Systèmes, machines, supports","Objectif","Compétences","Savoirs","Tâches","Évaluation","Niveau attendu","Séances"]];
  pgLignes().forEach(([n,l])=>l.forEach(s=>L.push(s.pfmp?[n.long,periode(s),s.titre,"PFMP","","","","","","","","",""]:[n.long,periode(s),s.titre,ST[s.statut]?.l||"",prof(s.enseignant),[s.machines,s.support].filter(Boolean).join(" · "),s.objectif||"",(s.competences||[]).map(k=>k+" "+(LAB[k]||"")).join(" | "),(s.savoirs||[]).map(k=>k+" "+(LAB[k]||"")).join(" | "),(s.taches||[]).map(k=>k+" "+(LAB[k]||"")).join(" | "),evals(s).join(", "),s.niveauAttendu?NA[s.niveauAttendu].l:"",sea(s).map(x=>x.titre+(x.obj?" : "+x.obj:"")).join(" | ")])));
  return "\ufeff"+L.map(r=>r.map(q).join(";")).join("\r\n")}
+const RQ=new Map(),RQST={"Nouvelle":"var(--brick)","Prise en compte":"var(--bleu)","Faite":"var(--done)","Refusée":"var(--mute)"};
+function rRq(){const el=$("rqListe");if(!el)return;const adm=estAdmin(),nb=[...RQ.values()].filter(r=>r.statut==="Nouvelle").length,nv=$("navRq");if(nv)nv.innerHTML="Remarques"+(adm&&nb?`<b>${nb}</b>`:"");
+ if(document.activeElement?.closest?.("#rqListe"))return;const n=$("rqNom");if(n&&!n.value&&EQ.get(moi))n.value=EQ.get(moi).nom;
+ const l=[...RQ.entries()].sort((a,b)=>(b[1].date||"")>(a[1].date||"")?1:-1);
+ el.innerHTML=l.length?l.map(([id,r])=>`<div class="rq"><span class="st" style="background:color-mix(in srgb,${RQST[r.statut]||"var(--mute)"} 16%,transparent);color:${RQST[r.statut]||"var(--mute)"}">${esc(r.statut||"Nouvelle")}</span><b>${esc(r.type||"")} · ${esc(r.ecran||"")}</b><span>${esc(r.texte||"").replace(/\n/g,"<br>")}</span><span class="k">${esc(r.auteur||"Anonyme")} · ${r.date?esc(new Date(r.date).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})):""}</span>
+  ${r.reponse?`<div class="rep"><span class="k">Réponse de l'administration</span><br>${esc(r.reponse).replace(/\n/g,"<br>")}</div>`:""}
+  ${adm?`<div class="rqadm"><select data-rqst="${esc(id)}" aria-label="Statut">${Object.keys(RQST).map(s=>`<option ${s===r.statut?"selected":""}>${s}</option>`).join("")}</select><textarea data-rqrep="${esc(id)}" rows="2" placeholder="Votre réponse à l'enseignant" aria-label="Réponse">${esc(r.reponse||"")}</textarea><span style="display:grid;gap:6px"><button class="btn" data-rqsave="${esc(id)}">Enregistrer</button><button class="btn ghost" data-rqdel="${esc(id)}">Supprimer</button></span></div>`:""}</div>`).join(""):`<p class="vide">Aucune remarque pour l'instant.</p>`}
 function rAccueil(){rSuivi();rRetards();rQui();rMonTravail();rEqVisuel();
  $("accCards").innerHTML=NIV.map(n=>{const l=seqs(n.id),s=enCours(n.id),p=prochainePF(n.id),f=l.filter(x=>x.statut==="Faite").length;
  return `<button class="card" data-n="${n.id}" style="border-top:6px solid ${n.c}"><span class="nom"><i class="dot" style="background:${n.c}"></i>${esc(n.long)}</span>${barre(l)}<span class="k">${f} séquence${f>1?"s":""} faite${f>1?"s":""} sur ${l.length}</span>
@@ -867,8 +891,8 @@ function ouvrir(id){ouvert=id;edition=false;rPanneau();$("panneau").classList.ad
 function fermer(){$("panneau").classList.remove("on");ouvert=null;edition=false}
 async function ecrire(path,data,ok){if(!db){msg("Connexion aux données impossible pour le moment");return}
  try{if(path.startsWith("sequences/"))data={...data,majLe:new Date().toISOString()};await db.doc(path).update(data);if(ok)msg(ok)}catch(e){msg(e?.code==="invalid_argument"?"Vous avez un accès en lecture seule":"Enregistrement impossible, réessayez")}}
-function tout(){rProg();rRemplacement();rInspection();rEval();rCcf();rSaisie();rAccueil();rClasses();rPfmp();rCouv();rEquipe();if(ouvert&&!edition)rPanneau()}
-const VUES=["accueil","remplacement","saisie","progression","classes","pfmp","couverture","ccf","evaluations","equipe","inspection"];
+function tout(){rRq();rProg();rRemplacement();rInspection();rEval();rCcf();rSaisie();rAccueil();rClasses();rPfmp();rCouv();rEquipe();if(ouvert&&!edition)rPanneau()}
+const VUES=["accueil","remplacement","saisie","progression","classes","pfmp","couverture","ccf","evaluations","equipe","inspection","remarques"];
 let vueEns=(()=>{try{return localStorage.getItem("vue")==="ens"}catch{return false}})();
 const ADMV=["couverture","evaluations","equipe","inspection"];
 const estAdmin=()=>!db||db.mode!=="supabase"||db.role==="admin";
@@ -912,6 +936,10 @@ document.addEventListener("click",async e=>{
    document.activeElement?.blur();msg("Séquence enregistrée");rSaisie();rAccueil()}catch{$("xMsg").textContent="Enregistrement impossible : accès en lecture seule ?"}return}
  if(t.dataset.qf&&db){const s=SEQ.get(t.dataset.qf);if(!s)return;const l=sea(s).map(x=>({...x})),i=l.findIndex(x=>!x.fait);if(i<0)return;l[i].fait=true;const x=new Date();l[i].date=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
   const d={seances:l};if(s.statut==="A venir")d.statut="En cours";if(l.every(y=>y.fait))d.statut="Faite";await ecrire("sequences/"+s.id,d,"Séance cochée");return}
+ if(t.id==="rqOk"&&db){const tx=$("rqTexte").value.trim();if(!tx){$("rqMsg").textContent="Écrivez votre remarque.";$("rqTexte").focus();return}
+  try{await db.doc("remarques/r"+Date.now().toString(36)).set({type:$("rqType").value,ecran:$("rqEcran").value,texte:tx,auteur:$("rqNom").value.trim(),compte:db.email||"",date:new Date().toISOString(),statut:"Nouvelle",reponse:""});$("rqTexte").value="";$("rqMsg").textContent="Merci ! Votre remarque a été envoyée à l'administration."}catch(err){$("rqMsg").textContent="Envoi impossible : "+(String(err?.message||"").includes("check")?"la base doit être mise à jour par l'administration (script remarques).":"accès en lecture seule ?")}return}
+ if(t.dataset.rqsave&&db){const id=t.dataset.rqsave;await ecrire("remarques/"+id,{statut:document.querySelector(`[data-rqst="${CSS.escape(id)}"]`).value,reponse:document.querySelector(`[data-rqrep="${CSS.escape(id)}"]`).value.trim()},"Réponse enregistrée");document.activeElement?.blur();rRq();return}
+ if(t.dataset.rqdel&&db){if(t.dataset.ok!=="1"){t.dataset.ok="1";t.textContent="Confirmer";return}try{await db.doc("remarques/"+t.dataset.rqdel).delete();msg("Remarque supprimée")}catch{msg("Suppression impossible")}return}
  if(t.id==="pgPrint"){document.body.classList.add("imprime-pg");const fin=()=>{document.body.classList.remove("imprime-pg");removeEventListener("afterprint",fin)};addEventListener("afterprint",fin);print();return}
  if(t.id==="pgCsv"){const dl=window.Store.downloads;if(!dl)return;try{await dl.save({filename:`Progression ${DIP==="CAP"?"CAP CIP":"bac pro TRPM"}.csv`,data:pgCsv()});msg("Fichier téléchargé : ouvrez-le avec Excel")}catch{msg("Téléchargement impossible")}return}
  if(t.id==="espBtn"){window.changerEspace?.();return}
@@ -978,6 +1006,7 @@ route();tout();
  db.collection("sequences").onSnapshot(sn=>{SEQ.clear();sn.docs.forEach(d=>{const x=d.data();if(NIV.some(n=>n.id===x.niveau))SEQ.set(d.id,{id:d.id,...x})});if(!sn.metadata.fromCache)a=true;fin();tout()},()=>{clearTimeout(tm);$("etat").textContent="Données indisponibles pour le moment"});
  db.collection("pfmp").onSnapshot(sn=>{PF.clear();sn.docs.forEach(d=>{const x=d.data();if(NIV.some(n=>n.id===x.niveau))PF.set(d.id,x)});if(!sn.metadata.fromCache)b=true;fin();tout()},()=>{});
  db.collection("classes").onSnapshot(sn=>{CL.clear();sn.docs.forEach(d=>CL.set(d.id,d.data()));rRemplacement()},()=>{});
+ db.collection("remarques").onSnapshot(sn=>{RQ.clear();sn.docs.forEach(d=>RQ.set(d.id,d.data()));rRq();rQui()},()=>{});
  db.collection("criteres").onSnapshot(sn=>{CR.clear();sn.docs.forEach(d=>CR.set(d.id,d.data()));if(!document.activeElement?.closest?.("#evListe"))rEval();if(ouvert&&!edition)rPanneau()},()=>{});
  db.collection("equipe").onSnapshot(sn=>{EQ.clear();sn.docs.forEach(d=>EQ.set(d.id,d.data()));tout()},()=>{});
 })();
