@@ -25,14 +25,14 @@ details li{margin:6px 0}
 </style></head><body>
 <header><img src="logo.png" alt="Saint Joseph – La Salle Lorient"><div><h1>Applications de l’établissement</h1><small>Saint Joseph – La Salle · Lorient</small></div></header>
 <main>
-<div class="prof" role="group" aria-label="Profil"><button data-p="admin">Administration</button><button data-p="sante">Visite médicale (médecins, infirmière)</button></div>
+<div class="prof" role="group" aria-label="Profil"><button data-p="admin">Administration</button><button data-p="sante">Visite médicale (médecins, infirmière)</button><button data-p="prof">Enseignants</button></div>
 <div class="bar"><h2>Choisissez une application</h2><button id="inst" class="pri" hidden>📲 Installer le portail</button></div>
 <div class="grid" id="grid"></div>
 <details><summary>Installer le portail sur chaque appareil</summary><ul>
 <li><b>PC (Edge ou Chrome)</b> : bouton « Installer le portail » ci-dessus, ou icône d’installation à droite de la barre d’adresse.</li>
 <li><b>iPhone / iPad</b> : ouvrir cette page dans Safari › bouton Partager › « Sur l’écran d’accueil ».</li>
 <li><b>Android</b> : Chrome › menu ⋮ › « Installer l’application » (ou « Ajouter à l’écran d’accueil »).</li>
-<li>Choisissez votre profil en haut : <b>Administration</b> (direction, DDFPT, assistante) ou <b>Médecins et infirmière</b>. Le choix est gardé sur l’appareil. Les droits réels dépendent du compte de chacun.</li>
+<li>Choisissez votre profil en haut : <b>Administration</b> (direction, DDFPT, assistante), <b>Médecins et infirmière</b> ou <b>Enseignants</b>. Le choix est gardé sur l’appareil. Les droits réels dépendent du compte de chacun.</li>
 <li>Chaque application se connecte avec son propre compte : connectez-vous une fois sur chaque appareil. Les données sont en ligne : elles sont les mêmes partout.</li>
 </ul></details>
 </main>
@@ -41,8 +41,10 @@ details li{margin:6px 0}
 const APPS=[
  {nom:'Conventions de stage',desc:'PFMP : conventions, signatures, suivi et visites',url:'https://pfmp-st-jo-lorient.github.io/Conventions/',ic:'ic/conventions.png',tag:'En ligne',prof:['admin']},
  {nom:'Visites médicales',desc:'Organisation et suivi des visites médicales obligatoires',url:'https://pfmp-st-jo-lorient.github.io/Visites-medicales/',ic:'ic/visites.png',tag:'En ligne',prof:['admin','sante']},
- {nom:'Progressions bac pro TRPM',desc:'Progressions, séances, CCF, PFMP et fiches de passation',url:'https://pfmp-st-jo-lorient.github.io/progression-trpm/',ic:'ic/progression-trpm.png',tag:'En ligne',prof:['admin']},
- {nom:'Progressions CAP CIP',desc:'Progressions, séances, CCF, PFMP et fiches de passation',url:'https://pfmp-st-jo-lorient.github.io/progression-cip/',ic:'ic/progression-cip.png',tag:'En ligne',prof:['admin']},
+ {nom:'Progressions TRPM · administration',desc:'Pilotage : couverture, conformité des CCF, équipe et accès, inspection',url:'https://pfmp-st-jo-lorient.github.io/progression-trpm/#admin',ic:'ic/progression-trpm-admin.png',tag:'En ligne',prof:['admin']},
+ {nom:'Progressions CIP · administration',desc:'Pilotage : couverture, conformité des CCF, équipe et accès, inspection',url:'https://pfmp-st-jo-lorient.github.io/progression-cip/#admin',ic:'ic/progression-cip-admin.png',tag:'En ligne',prof:['admin']},
+ {nom:'Progressions bac pro TRPM',desc:'Mes séquences et séances, préparation des CCF, remplacement',url:'https://pfmp-st-jo-lorient.github.io/progression-trpm/#prof',ic:'ic/progression-trpm-prof.png',tag:'En ligne',prof:['prof']},
+ {nom:'Progressions CAP CIP',desc:'Mes séquences et séances, préparation des CCF, remplacement',url:'https://pfmp-st-jo-lorient.github.io/progression-cip/#prof',ic:'ic/progression-cip-prof.png',tag:'En ligne',prof:['prof']},
 ];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let PROF='admin';try{PROF=localStorage.getItem('portail-profil')||'admin'}catch(e){}

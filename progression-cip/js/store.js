@@ -7,6 +7,9 @@
   const cfg = window.CONFIG || {};
   const DOMAINE = String(cfg.DOMAINE_COMPTES || "eleves.invalid").replace(/^@/, "");
   const TABLE = "prog_docs";
+  // Entrée choisie sur le portail : #admin (administration) ou #prof (enseignants)
+  const ENTREE = (location.hash.match(/^#(admin|prof)$/) || [])[1];
+  if (ENTREE) { try { localStorage.setItem("prog-onglet", ENTREE); localStorage.setItem("vue", ENTREE === "admin" ? "adm" : "ens"); } catch (e) {} }
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const slug = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, "").replace(/[^a-z0-9._-]/g, "-");
   const clone = o => JSON.parse(JSON.stringify(o));
