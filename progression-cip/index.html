@@ -31,8 +31,8 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--brick);outline-offs
 <script src="data/seed-cap.js"></script>
 <script src="js/store.js"></script>
 <script src="js/maj.js"></script>
-<meta name="prog-version" content="2026-12-29T15:30:50Z">
-<meta name="prog-note" content="Choix de l&#x27;espace à chaque ouverture">
+<meta name="prog-version" content="2026-12-29T15:39:11Z">
+<meta name="prog-note" content="Accueil : mon travail et le travail de l&#x27;équipe">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#dc1373">
 </head>
 <body>
@@ -82,6 +82,13 @@ body.vue-ens #nav a[href="#couverture"],body.vue-ens #nav a[href="#evaluations"]
 .eqlab{display:grid;gap:4px;font-weight:700;font-size:13px;color:var(--mute)}.eqlab input{color:var(--ink)}
 .eqniv{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:4px 0;display:grid;gap:6px}.eqniv legend{font-weight:700;font-size:13px;color:var(--mute);padding:0 4px}
 .eqniv label{display:flex;gap:8px;align-items:center;justify-content:flex-start;font-size:15px;cursor:pointer;text-align:left}.eqniv input[type=checkbox]{width:18px!important;min-width:18px;height:18px;flex:none;padding:0!important;margin:0;border:0}.eqniv .dot{flex:none}
+#monTravail{margin-top:20px}#monTravail .mt{background:var(--panel);border:2px solid var(--brick);border-radius:20px;padding:20px 22px;display:grid;gap:16px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px}.kpi div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:2px}
+.kpi b{font-size:28px;line-height:1.1}.kpi span{font-size:13px;color:var(--mute)}
+.mcl{display:grid;gap:10px}.mcl>div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:6px}
+.afaire li{margin:4px 0}.anneau{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;flex:none}
+.anneau span{width:48px;height:48px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-weight:700;font-size:14px}
+.qui .card[aria-pressed=true]{border:2px solid var(--brick)}
 .qui .card{cursor:pointer;gap:8px}.qui .card:hover{border-color:var(--ink)}
 .qui .ini{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;flex:none}
 .qui .hd{display:flex;gap:12px;align-items:center}.qui .hd b{font-size:20px;line-height:1.2}
@@ -107,16 +114,19 @@ button.card:hover{border-color:var(--ink)}
 <main class="wrap">
 <section class="view" id="v-accueil">
 <h2 class="big">Qui êtes-vous ?</h2>
-<p class="lead">Cliquez sur votre nom : vous arrivez directement sur vos séquences, vos séances et vos CCF.</p>
+<p class="lead">Cliquez sur votre nom pour voir où vous en êtes.</p>
 <div class="cards qui" id="accQui"></div>
+<div id="monTravail"></div>
+<h2 style="font-size:30px;margin:40px 0 6px">Le travail de l'équipe</h2>
+<p class="lead" style="margin-bottom:16px">Se met à jour en direct à chaque fois qu'un collègue change un statut ou complète une fiche.</p>
+<div class="cards" id="eqVisuel"></div>
+<div class="suivi" style="margin-top:16px"><div class="card" id="suiviEq"></div><div class="card" id="suiviMaj"></div></div>
+<h2 style="font-size:30px;margin:40px 0 6px">Les classes</h2>
+<div id="accRetard"></div>
+<div class="cards" id="accCards"></div>
 <h2 style="font-size:30px;margin:40px 0 6px">Vous remplacez un collègue ?</h2>
 <p class="lead">Ouvrez la fiche de passation : où en est la classe, ce que vous avez à faire, les consignes à connaître.</p>
 <a class="btn" href="#remplacement" style="display:inline-flex;margin:-8px 0 24px;text-decoration:none;font-size:18px;background:var(--brick);border-color:var(--brick);color:#fff">Ouvrir la fiche de passation</a>
-<div id="accRetard"></div>
-<div class="cards" id="accCards"></div>
-<h2 style="font-size:30px;margin:40px 0 6px">Avancement de l'équipe</h2>
-<p class="lead" style="margin-bottom:16px">Se met à jour en direct à chaque fois qu'un collègue change un statut ou complète une fiche.</p>
-<div class="suivi"><div class="card" id="suiviEq"></div><div class="card" id="suiviMaj"></div></div>
 </section>
 
 <style>
@@ -664,14 +674,33 @@ function rQui(){const el=$("accQui");if(!el)return;
  const m=[...EQ.entries()].sort((x,y)=>(x[1].ordre||0)-(y[1].ordre||0));
  const cartes=m.map(([id,p],i)=>{const l=[...SEQ.values()].filter(s=>s.enseignant===id&&!s.pfmp),f=l.filter(s=>s.statut==="Faite").length,c=l.filter(s=>evals(s).some(e=>e.startsWith("CCF"))).length,
   ini=(p.nom||"?").split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase(),r=R.some(x=>x.ens===id);
-  return `<button class="card" data-qui="${esc(id)}"><span class="hd"><span class="ini" style="background:${cols[i%cols.length]}">${esc(ini)}</span><span><b>${esc(p.nom)}</b><br><span class="k">${esc(p.role||"Enseignant")}</span></span></span>
+  return `<button class="card" data-qui="${esc(id)}" aria-pressed="${id===moi}"><span class="hd"><span class="ini" style="background:${cols[i%cols.length]}">${esc(ini)}</span><span><b>${esc(p.nom)}</b><br><span class="k">${esc(p.role||"Enseignant")}</span></span></span>
   ${(p.niveaux||[]).length?`<span class="k">${(p.niveaux||[]).map(v=>esc(NIV.find(n=>n.id===v)?.nom||v)).join(" · ")}</span>`:""}
   <span class="k">${l.length} séquence${l.length>1?"s":""} · ${f} faite${f>1?"s":""} · ${c} avec CCF</span>
   ${r?`<span class="k" style="color:var(--brick);font-weight:700">Mise à jour attendue</span>`:`<span class="k" style="color:var(--done);font-weight:700">À jour</span>`}</button>`}).join("");
  const adm=`<button class="card admin" data-quiadm="1"><span class="hd"><span class="ini" style="background:var(--brick)">DD</span><span><b>Administration</b><br><span class="k">DDFPT · pilotage de l'outil</span></span></span>
   <span class="k">Vue d'ensemble, contrôles d'inspection, conformité des CCF${db?.role==="admin"?", gestion des accès":""}</span><span class="k" style="font-weight:700">Ouvrir le pilotage →</span></button>`;
  el.innerHTML=cartes+adm}
-function rAccueil(){rSuivi();rRetards();rQui();
+function classesDe(id){const p=EQ.get(id)||{},a=Array.isArray(p.niveaux)?p.niveaux:[],b=[...SEQ.values()].filter(s=>s.enseignant===id).map(s=>s.niveau);return NIV.filter(n=>a.includes(n.id)||b.includes(n.id))}
+function stats(l){const S=l.flatMap(s=>sea(s)),f=l.filter(s=>s.statut==="Faite").length,c=l.filter(s=>s.statut==="En cours").length;
+ return {n:l.length,f,c,sa:S.length,sf:S.filter(x=>x.fait).length,comp:l.length?Math.round(l.reduce((x,s)=>x+complet(s),0)/l.length*100):0,ccf:l.filter(s=>evals(s).some(e=>e.startsWith("CCF"))).length,pf:l.length?Math.round(f/l.length*100):0}}
+const anneau=(v,c)=>`<span class="anneau" style="background:conic-gradient(${c} ${v*3.6}deg,var(--soft) 0)"><span>${v} %</span></span>`;
+function rMonTravail(){const el=$("monTravail");if(!el)return;
+ if(!moi||!EQ.has(moi)){el.innerHTML=EQ.size?`<p class="vide">Cliquez sur votre nom ci-dessus : votre travail s'affiche ici.</p>`:`<p class="vide">Aucun enseignant enregistré pour l'instant. L'administration les ajoute dans l'onglet Équipe.</p>`;return}
+ const p=EQ.get(moi),L=[...SEQ.values()].filter(s=>s.enseignant===moi&&!s.pfmp),st=stats(L),cl=classesDe(moi),R=retards().filter(x=>x.ens===moi);
+ const enc=L.filter(s=>s.statut==="En cours"),inc=L.filter(s=>manque(s).length).slice(0,5);
+ el.innerHTML=`<div class="mt"><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${anneau(st.pf,"var(--done)")}<div><h3 style="margin:0;font-size:24px">Mon travail · ${esc(p.nom)}</h3><span class="k">${cl.map(n=>esc(n.long)).join(" · ")||"Aucune classe renseignée"}</span></div></div>
+ <div class="kpi"><div><b>${st.f}/${st.n}</b><span>séquences faites</span></div><div><b>${st.c}</b><span>séquence${st.c>1?"s":""} en cours</span></div><div><b>${st.sf}/${st.sa}</b><span>séances faites</span></div><div><b>${st.comp} %</b><span>fiches complètes</span></div><div><b>${st.ccf}</b><span>séquence${st.ccf>1?"s":""} avec CCF</span></div></div>
+ <div class="mcl">${cl.map(n=>{const l=L.filter(s=>s.niveau===n.id),e=l.find(s=>s.statut==="En cours");return `<div><b><i class="dot" style="background:${n.c}"></i> ${esc(n.long)}</b>${barre(l)}<span class="k">${l.filter(s=>s.statut==="Faite").length} faite(s) sur ${l.length}${e?` · en cours : ${esc(e.titre)}`:""}</span></div>`}).join("")}</div>
+ <div><b>À faire maintenant</b><ul class="afaire">${R.length?`<li style="color:var(--brick);font-weight:700">Mettre à jour ${R.map(x=>esc(x.n.long)).join(", ")} (cocher les séances faites)</li>`:""}${enc.map(s=>`<li>Poursuivre « ${esc(s.titre)} » : ${sea(s).filter(x=>!x.fait).length} séance(s) restante(s)</li>`).join("")}${inc.map(s=>`<li>Compléter la fiche « ${esc(s.titre)} » : ${esc(manque(s).join(", "))}</li>`).join("")}${!R.length&&!enc.length&&!inc.length?`<li style="color:var(--done)">Tout est à jour.</li>`:""}</ul></div>
+ <div class="dl"><a class="btn" href="#saisie" style="text-decoration:none">Ouvrir ma saisie</a><a class="btn ghost" href="#ccf" style="text-decoration:none">Préparer un CCF</a></div></div>`}
+function rEqVisuel(){const el=$("eqVisuel");if(!el)return;const m=[...EQ.entries()].sort((x,y)=>(x[1].ordre||0)-(y[1].ordre||0));
+ const all=[...SEQ.values()].filter(s=>!s.pfmp),tot=stats(all);
+ el.innerHTML=`<div class="card" style="border:2px solid var(--bleu)"><span class="hd" style="display:flex;gap:12px;align-items:center">${anneau(tot.pf,"var(--bleu)")}<span><b style="font-size:20px">Toute l'équipe</b><br><span class="k">${tot.f}/${tot.n} séquences faites · ${tot.sf}/${tot.sa} séances</span></span></span><span class="k">Fiches complètes : ${tot.comp} % · ${tot.ccf} séquences avec CCF</span></div>`+
+ m.map(([id,p])=>{const l=all.filter(s=>s.enseignant===id),st=stats(l),r=retards().some(x=>x.ens===id),dern=l.filter(s=>s.majLe).sort((a,b)=>a.majLe<b.majLe?1:-1)[0];
+  return `<div class="card"><span style="display:flex;gap:12px;align-items:center">${anneau(st.pf,"var(--done)")}<span><b style="font-size:18px">${esc(p.nom)}</b><br><span class="k">${classesDe(id).map(n=>esc(n.nom)).join(" · ")||"classes à renseigner"}</span></span></span>
+  <span class="k">${st.f}/${st.n} séquences · ${st.sf}/${st.sa} séances · fiches ${st.comp} %</span><span class="k" style="font-weight:700;color:${r?"var(--brick)":"var(--done)"}">${r?"Mise à jour attendue":"À jour"}${dern?` · dernière saisie ${esc(ilya(dern.majLe))}`:""}</span></div>`}).join("")}
+function rAccueil(){rSuivi();rRetards();rQui();rMonTravail();rEqVisuel();
  $("accCards").innerHTML=NIV.map(n=>{const l=seqs(n.id),s=enCours(n.id),p=prochainePF(n.id),f=l.filter(x=>x.statut==="Faite").length;
  return `<button class="card" data-n="${n.id}" style="border-top:6px solid ${n.c}"><span class="nom"><i class="dot" style="background:${n.c}"></i>${esc(n.long)}</span>${barre(l)}<span class="k">${f} séquence${f>1?"s":""} faite${f>1?"s":""} sur ${l.length}</span>
  ${(a=>`<span class="pct"><b style="color:var(--done)">${a.pFa} %</b><span class="k">des compétences évaluées cette année · ${a.pPr} % prévues</span></span>`)(pctAn(n.id))}
@@ -829,7 +858,7 @@ document.addEventListener("click",async e=>{
   try{await dl.save({filename:`Sujet CCF ${ep.id} situation ${$("sjN").value}.html`,data:sujetDoc(ep)});$("sjEtat").textContent="Sujet téléchargé : ouvrez-le, puis Imprimer (ou Enregistrer en PDF)."}catch(err){$("sjEtat").textContent="Téléchargement impossible : "+(err?.code||"erreur")}return}
  if(t.dataset.ccfep){ccfEp=t.dataset.ccfep;rCcf();return}
  if(t.dataset.ccfprint){document.body.classList.add("imprime-ccf");const fin=()=>{document.body.classList.remove("imprime-ccf");removeEventListener("afterprint",fin)};addEventListener("afterprint",fin);print();return}
- if(t.closest?.("[data-qui]")){moi=t.closest("[data-qui]").dataset.qui;try{localStorage.setItem("moi",moi)}catch{}location.hash="#saisie";return}
+ if(t.closest?.("[data-qui]")){moi=t.closest("[data-qui]").dataset.qui;try{localStorage.setItem("moi",moi)}catch{}rAccueil();rSaisie();$("monTravail")?.scrollIntoView({behavior:"smooth",block:"start"});return}
  if(t.closest?.("[data-quiadm]")){location.hash="#inspection";return}
  if(t.dataset.moi){moi=t.dataset.moi;try{localStorage.setItem("moi",moi)}catch{}rSaisie();return}
  if(t.dataset.id&&t.dataset.ed){ouvert=t.dataset.id;brouillon=sea(SEQ.get(ouvert)).map(x=>({...x}));edition=true;rPanneau();$("panneau").classList.add("on");$("e-titre")?.focus();return}
