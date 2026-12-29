@@ -49,7 +49,7 @@ nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -4px 0 var(--brick)}
 <header><div class="wrap">
 <img class="logo" src="logo.png" alt="Saint Joseph La Salle Lorient"><h1>Progressions pédagogiques<span>Secteur productique · Bac pro TRPM</span></h1>
 <div id="etat">Chargement…</div>
-<nav id="nav"><a href="#accueil">Accueil</a><a href="#remplacement">Remplacement</a><a href="#saisie">Ma saisie</a><a href="#classes">Classes</a><a href="#pfmp">PFMP</a><a href="#couverture">Couverture</a><a href="#evaluations">Évaluations</a><a href="#equipe">Équipe</a><a href="#inspection">Inspection</a></nav>
+<nav id="nav"><a href="#accueil">Accueil</a><a href="#remplacement">Remplacement</a><a href="#saisie">Ma saisie</a><a href="#classes">Classes</a><a href="#pfmp">PFMP</a><a href="#couverture">Couverture</a><a href="#ccf">CCF</a><a href="#evaluations">Évaluations</a><a href="#equipe">Équipe</a><a href="#inspection">Inspection</a></nav>
 </div><div class="etoile" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></header>
 
 <style>
@@ -57,6 +57,27 @@ main{padding:28px 0 60px}
 .view{display:none}.view.on{display:block}
 .big{font-size:clamp(30px,5vw,46px);font-weight:700;margin-bottom:8px}
 .lead{color:var(--mute);font-size:17px;margin:0 0 24px;max-width:62ch}
+#ccfFiche .ess{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px;margin:14px 0 22px}
+#ccfFiche .ess div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:2px}
+#ccfFiche .ess b{font-size:17px;line-height:1.3}#ccfFiche .ess span{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+#ccfFiche h3{font-size:22px;margin:26px 0 8px}#ccfFiche h4{font-size:16px;margin:14px 0 6px}
+#ccfFiche .bloc{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 20px}
+#ccfFiche ul{margin:6px 0;padding-left:20px}#ccfFiche li{margin:3px 0}
+#ccfFiche .cp{display:grid;grid-template-columns:70px 1fr auto;gap:4px 12px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)}
+#ccfFiche .cp:first-of-type{border-top:0}
+#ccfFiche .etp{counter-reset:e;list-style:none;padding:0}#ccfFiche .etp li{counter-increment:e;display:grid;grid-template-columns:34px 1fr;gap:10px;margin:10px 0}
+#ccfFiche .etp li::before{content:counter(e);width:28px;height:28px;border-radius:50%;background:var(--brick);color:#fff;display:grid;place-items:center;font-weight:700}
+#ccfSujet{background:var(--panel);border:2px solid var(--bleu);border-radius:16px;padding:18px 20px;margin:0 0 8px}
+#ccfSujet h3{margin:0 0 4px}#ccfSujet .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;margin:12px 0}
+#ccfSujet label{display:grid;gap:4px;font-weight:700;font-size:14px}
+#ccfSujet input,#ccfSujet select,#ccfSujet textarea{padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:400;background:transparent;color:inherit;width:100%}
+#ccfSujet textarea{min-height:90px}#ccfSujet .cks{display:grid;gap:6px;margin:8px 0}#ccfSujet .cks label{display:flex;gap:8px;font-weight:400;align-items:flex-start}#ccfSujet .cks input{width:auto;margin-top:4px}
+#ccfFiche .avert{border-left:5px solid #fbba1a;background:var(--panel);padding:10px 14px;border-radius:8px;margin:10px 0}
+@media print{body.imprime-ccf *{visibility:hidden}body.imprime-ccf #ccfFiche,body.imprime-ccf #ccfFiche *{visibility:visible}body.imprime-ccf #ccfFiche{position:absolute;left:0;top:0;width:100%}body.imprime-ccf .noprint{display:none!important}#ccfFiche .bloc,#ccfFiche .ess div{break-inside:avoid}}
+.qui .card{cursor:pointer;gap:8px}.qui .card:hover{border-color:var(--ink)}
+.qui .ini{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;flex:none}
+.qui .hd{display:flex;gap:12px;align-items:center}.qui .hd b{font-size:20px;line-height:1.2}
+.qui .admin{border:2px solid var(--brick)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .card{background:var(--panel);border-radius:16px;padding:20px;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;text-align:left;width:100%}
 button.card:hover{border-color:var(--ink)}
@@ -77,7 +98,10 @@ button.card:hover{border-color:var(--ink)}
 </style>
 <main class="wrap">
 <section class="view" id="v-accueil">
-<h2 class="big">Vous remplacez un collègue ?</h2>
+<h2 class="big">Qui êtes-vous ?</h2>
+<p class="lead">Cliquez sur votre nom : vous arrivez directement sur vos séquences, vos séances et vos CCF.</p>
+<div class="cards qui" id="accQui"></div>
+<h2 style="font-size:30px;margin:40px 0 6px">Vous remplacez un collègue ?</h2>
 <p class="lead">Ouvrez la fiche de passation : où en est la classe, ce que vous avez à faire, les consignes à connaître.</p>
 <a class="btn" href="#remplacement" style="display:inline-flex;margin:-8px 0 24px;text-decoration:none;font-size:18px;background:var(--brick);border-color:var(--brick);color:#fff">Ouvrir la fiche de passation</a>
 <div id="accRetard"></div>
@@ -226,6 +250,12 @@ details.plus summary{cursor:pointer;font-weight:700;min-height:32px;display:flex
 .grille th{background:var(--soft)}
 @media(max-width:700px){.cr{grid-template-columns:1fr}}
 </style>
+<section class="view" id="v-ccf">
+<h2 class="big">Préparer et conduire un CCF</h2>
+<p class="lead">Tout ce qu'il faut savoir pour chaque épreuve, d'après le référentiel : ce qui est évalué, quand, où, combien de temps, par qui, ce que l'élève doit produire et le dossier à constituer. En bas : ce que prévoit notre progression.</p>
+<div class="onglets" id="ccfEp"></div>
+<div id="ccfFiche"></div>
+</section>
 <section class="view" id="v-evaluations">
 <h2 class="big">Les CCF sont-ils conformes au référentiel ?</h2>
 <p class="lead">Pour chaque épreuve : des contrôles automatiques de conformité, le cadre fixé par le référentiel (objectif, support, organisation, dossier, résultats attendus), puis les compétences exigées avec leurs situations et leurs critères. Ce qui n'est pas conforme ressort en rouge.</p>
@@ -449,6 +479,68 @@ function cadreHtml(ep,L){const k=CADRE[ep.id];if(!k)return"";const ul=a=>`<ul>${
  return `<div class="conf">${cf.map(([o,t])=>`<div><i style="background:${o?"var(--done)":"var(--brick)"}">${o?"✓":"!"}</i><span>${esc(t)}</span></div>`).join("")}</div>
  <details class="cadre"><summary>Ce que dit le référentiel : cadre et résultats attendus</summary><dl><dt>Objectif</dt><dd>${esc(k.obj)}</dd><dt>Compétences et activité</dt><dd>${esc(k.comp)}</dd><dt>Support</dt><dd>${ul(k.sup)}</dd><dt>Ce que le candidat doit réaliser</dt><dd>${ul(k.att)}</dd><dt>Organisation du CCF</dt><dd>${ul(k.ccf)}</dd><dt>Dossier à constituer</dt><dd>${ul(k.dos)}</dd><dt>Résultats attendus</dt><dd>Le texte ne fixe pas de seuil chiffré : la note est proposée à partir des indicateurs de performance du référentiel de certification et de la grille nationale publiée dans la circulaire d'organisation de l'examen.</dd>${DIP==="TRPM"?`<dt>Condition</dt><dd>Sans les attestations de PFMP, le candidat ne peut pas valider E2, E31 et E32.</dd>`:""}<dt>Source</dt><dd><a class="lien" href="${SRC[DIP]}" target="_blank" rel="noopener">Référentiel officiel (eduscol)</a></dd></dl></details>`}
 function grille(s){const g=[];for(const e of evals(s).filter(x=>x.startsWith("CCF"))){const d=NIV.find(n=>n.id===s.niveau)?.dip,ep=EPR[d]?.find(x=>"CCF "+x.id===e);if(!ep)continue;const ks=eprComps(d,ep).map(([k])=>k).filter(k=>(s.competences||[]).includes(k));if(ks.length)g.push([ep,ks])}return g}
+const CCFX={
+E2:{u:"U2",coef:"5",nb:"2 à 3 situations",lieu:"Centre de formation",periode:"Année civile de l'examen : de janvier à mi-mai de terminale",duree:"Non fixée par le référentiel pour le CCF. Repère : l'épreuve ponctuelle dure 3 h 30 (30 min de lecture du dossier conseillée, 1 h d'étude, 2 h de préparation en option RSP).",qui:"Commission de certification : l'équipe pédagogique, dont un professeur de génie mécanique construction, et un représentant de la profession.",note:"Note proposée par la commission à partir de la grille nationale. La note n'est pas définitive : le jury la délivre."},
+E31:{u:"U31",coef:"7 (option RSP)",nb:"2 à 3 situations",lieu:"En situation réelle de production (atelier)",periode:"Année civile de l'examen : de janvier à mi-mai de terminale",duree:"Non fixée par le référentiel pour le CCF. Repère : l'épreuve ponctuelle dure 4 h (15 min de lecture du dossier conseillée).",qui:"Commission de certification : l'équipe pédagogique, avec un professionnel associé. Composition exacte à vérifier dans la définition de l'épreuve.",note:"Note proposée par la commission à partir de la grille nationale. La note n'est pas définitive : le jury la délivre."},
+E32:{u:"U32",coef:"5 (option RSP)",nb:"2 à 3 situations",lieu:"Non précisé : à vérifier dans la définition de l'épreuve (en pratique, l'atelier du lycée)",periode:"Année civile de l'examen : de janvier à mi-mai de terminale",duree:"Non fixée par le référentiel pour le CCF. Repère : l'épreuve ponctuelle dure 4 h : partie pratique 2 h 30 (dont 30 min au plus d'appropriation du dossier), préparation de la soutenance 1 h, soutenance 30 min (15 min d'exposé, 15 min d'entretien).",qui:"Commission de certification : l'équipe pédagogique, avec un professionnel associé. Composition exacte à vérifier dans la définition de l'épreuve.",note:"Note proposée par la commission à partir de la grille nationale. La note n'est pas définitive : le jury la délivre."},
+EP1:{u:"UP1",coef:"8, plus 1 pour la PSE",nb:"2 situations : phase 1 puis phase 2",lieu:"En entreprise, pendant la PFMP",periode:"2e année. Période choisie par l'équipe pédagogique avec le tuteur : elle peut varier d'un élève à l'autre.",duree:"Non fixée par le référentiel pour le CCF. Repère : l'épreuve ponctuelle est une épreuve pratique de 4 h couvrant les deux phases.",qui:"L'équipe enseignante et le ou les professionnels associés (tuteur) : proposition de note conjointe pour chaque situation.",note:"Une proposition de note conjointe par situation. La note n'est pas définitive : le jury la délivre."},
+EP2:{u:"UP2",coef:"4",nb:"1 situation",lieu:"Centre de formation (un aléa est difficile à prévoir en entreprise)",periode:"2e année. Période choisie par l'équipe pédagogique : elle peut varier d'un élève à l'autre.",duree:"2 heures au maximum. Repère : l'épreuve ponctuelle dure 2 h.",qui:"L'équipe pédagogique. Association d'un professionnel à vérifier dans la définition de l'épreuve.",note:"Note proposée par l'équipe. La note n'est pas définitive : le jury la délivre."}};
+const ETAPES=["Choisir le support et rédiger le sujet de la situation à partir du cadre ci-dessus : contexte professionnel réel, moyens disponibles, travail demandé.","Préparer la grille d'évaluation avec les seules compétences de l'épreuve et leurs critères (onglet Évaluations), puis la faire relire par un collègue.","Planifier la situation dans la progression (période, séance « Situation… », durée) et réserver les moyens : machines, logiciels, matière.","Le jour de la situation, présenter le travail demandé à l'élève, puis l'observer et l'évaluer compétence par compétence.","Faire un bilan avec l'élève, sans lui communiquer de note.","Compléter le dossier de l'élève (sujet, inventaire des moyens, fiches d'évaluation) et le ranger.","En fin de parcours, la commission fait la synthèse sur la grille nationale et propose la note."];
+let ccfEp=null;
+function sujetForm(ep,k,x,req){const n=ep.id==="EP2"?1:ep.id==="EP1"?2:3,eq=[...EQ.entries()];
+ return `<div id="ccfSujet" class="noprint"><h3>Préparer mon sujet de CCF</h3><p class="k" style="margin:0">Complétez les champs : l'outil produit un sujet et une grille d'évaluation conformes au cadre de l'épreuve, prêts à imprimer. Les textes sont préremplis à partir du référentiel : adaptez-les à votre support.</p>
+ <div class="g"><label>Situation<select id="sjN">${Array.from({length:n},(_,i)=>`<option>${i+1}</option>`).join("")}</select></label>
+ <label>Enseignant<select id="sjEns"><option value="">À choisir</option>${eq.map(([id,p])=>`<option value="${esc(id)}" ${id===moi?"selected":""}>${esc(p.nom)}</option>`).join("")}</select></label>
+ <label>Date prévue<input id="sjDate" type="date"></label>
+ <label>Durée prévue (h)<input id="sjDuree" type="number" min="0.5" step="0.5" ${ep.id==="EP2"?'max="2" value="2"':""}></label>
+ <label style="grid-column:1/-1">Support : pièce, produit ou installation<input id="sjSup" placeholder="Ex. : mors de la pince pneumatique, série de 20 pièces"></label></div>
+ <label>Contexte professionnel (la situation de l'entreprise, la demande du client)<textarea id="sjCtx" placeholder="Ex. : l'entreprise doit livrer une série de… Le bureau des méthodes vous confie…"></textarea></label>
+ <label style="margin-top:10px">Travail demandé au candidat<textarea id="sjTr">${esc((k.att||[]).map(t=>"- "+t).join("\n"))}</textarea></label>
+ <label style="margin-top:10px">Moyens mis à disposition<textarea id="sjMo">${esc((k.sup||[]).map(t=>"- "+t).join("\n"))}</textarea></label>
+ <p style="font-weight:700;font-size:14px;margin:12px 0 0">Compétences évaluées dans cette situation</p><div class="cks">${req.map(([c,v])=>`<label><input type="checkbox" data-sjc="${esc(c)}" checked><span><b>${esc(c)}</b> ${esc(v)}</span></label>`).join("")}</div>
+ <p class="k" style="margin:0 0 10px">Sur l'ensemble des situations, toutes les compétences de l'épreuve doivent être évaluées.</p>
+ <div class="dl"><button class="btn" data-sjdl="${esc(ep.id)}">Télécharger le sujet et la grille</button><span class="k" id="sjEtat" role="status"></span></div></div>`}
+function sujetDoc(ep){const k=CADRE[ep.id]||{},x=CCFX[ep.id]||{},v=id=>($(id)?.value||"").trim(),cs=[...document.querySelectorAll("[data-sjc]")].filter(i=>i.checked).map(i=>i.dataset.sjc);
+ const req=eprComps(DIP,ep).filter(([c])=>cs.includes(c)),lignes=t=>esc(t).split("\n").filter(Boolean).map(l=>`<li>${l.replace(/^-\s*/,"")}</li>`).join(""),n=v("sjN"),d=v("sjDate");
+ const dt=d?new Date(d+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):"…………………";
+ const pro=ep.id==="EP1";
+ return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(ep.nom)} · situation ${esc(n)}</title><style>
+ body{font:11pt/1.45 Arial,sans-serif;color:#16181b;max-width:190mm;margin:10mm auto}h1{font-size:17pt;margin:0}h2{font-size:13pt;margin:16px 0 6px;color:#dc1373;border-bottom:2px solid #dc1373;padding-bottom:3px}
+ .hd{display:flex;justify-content:space-between;gap:12px;border-bottom:4px solid #0b6bab;padding-bottom:8px;margin-bottom:10px}.k{color:#555;font-size:9.5pt}
+ table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border:1px solid #999;padding:5px 6px;vertical-align:top;text-align:left}th{background:#eef2f6;font-size:9.5pt}td.c{text-align:center;width:9%}
+ .id td{height:22px}ul{margin:4px 0;padding-left:18px}.sig td{height:60px;width:50%}.pb{break-before:page}@page{size:A4;margin:12mm}</style></head><body>
+ <div class="hd"><div><h1>${esc(ep.nom)}</h1><div>${DIP==="CAP"?"CAP Conducteur d'installations de production":"Baccalauréat professionnel TRPM"} · contrôle en cours de formation · situation n° ${esc(n)}</div></div><div class="k" style="text-align:right">Lycée Saint Joseph La Salle<br>Lorient</div></div>
+ <table class="id"><tr><th style="width:30%">Candidat</th><td></td><th style="width:18%">Date</th><td>${esc(dt)}</td></tr><tr><th>Enseignant</th><td>${esc(prof(v("sjEns"))||"")}</td><th>Durée</th><td>${v("sjDuree")?esc(v("sjDuree"))+" h":""}</td></tr><tr><th>Support</th><td colspan="3">${esc(v("sjSup"))}</td></tr><tr><th>Lieu</th><td colspan="3">${esc(x.lieu||"")}</td></tr></table>
+ <h2>1. Contexte professionnel</h2><p>${esc(v("sjCtx")||"…").replace(/\n/g,"<br>")}</p>
+ <h2>2. Travail demandé</h2><ul>${lignes(v("sjTr"))}</ul>
+ <h2>3. Moyens mis à disposition</h2><ul>${lignes(v("sjMo"))}</ul>
+ <h2>4. Compétences évaluées</h2><ul>${req.map(([c,t])=>`<li><b>${esc(c)}</b> ${esc(t)}</li>`).join("")}</ul>
+ <div class="pb"></div><div class="hd"><div><h1>Grille d'évaluation · situation n° ${esc(n)}</h1><div>${esc(ep.nom)}</div></div><div class="k" style="text-align:right">Candidat :<br>………………………………</div></div>
+ <table><tr><th style="width:34%">Compétence</th><th>Critères observés</th><th class="c">Non maîtrisé</th><th class="c">En partie</th><th class="c">Maîtrisé</th><th class="c">Bien maîtrisé</th></tr>
+ ${req.map(([c,t])=>`<tr><td><b>${esc(c)}</b> ${esc(t)}</td><td>${esc(crit(c))}</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td></tr>`).join("")}</table>
+ <p class="k">Grille de travail de l'équipe. La note est proposée par la commission à partir de la grille nationale et des indicateurs de performance du référentiel ; elle n'est pas communiquée au candidat. Critères marqués « à vérifier » dans l'outil : à contrôler dans le référentiel avant usage.</p>
+ <h2>Observations et bilan avec le candidat</h2><table><tr><td style="height:90px"></td></tr></table>
+ <table class="sig"><tr><th>Enseignant${pro?"":" (nom, signature)"}</th><th>${pro?"Professionnel associé (nom, signature)":"Autre membre de la commission (nom, signature)"}</th></tr><tr><td></td><td></td></tr></table>
+ <p class="k">À ranger dans le dossier du candidat avec : ${esc((k.dos||[]).join(", ").toLowerCase())}.</p></body></html>`}
+function rCcf(){const el=$("ccfFiche");if(!el)return;if(document.activeElement?.closest?.("#ccfSujet"))return;const E=EPR[DIP];if(!ccfEp||!E.some(e=>e.id===ccfEp))ccfEp=E[0].id;
+ $("ccfEp").innerHTML=E.map(ep=>`<button aria-pressed="${ep.id===ccfEp}" data-ccfep="${ep.id}">${esc(ep.nom.split(" · ")[0])}</button>`).join("");
+ const ep=E.find(e=>e.id===ccfEp),k=CADRE[ep.id]||{},x=CCFX[ep.id]||{},L=[...SEQ.values()].filter(s=>!s.pfmp),ul=a=>`<ul>${(a||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`;
+ const sit=L.filter(s=>evals(s).includes("CCF "+ep.id)).sort((a,b)=>(a.niveau>b.niveau?1:-1)||a.ordre-b.ordre),req=eprComps(DIP,ep);
+ const comps=req.map(([c,v])=>{const s=sit.filter(q=>(q.competences||[]).includes(c));return `<div class="cp"><b>${esc(c)}</b><span>${esc(v)}</span>${s.length?`<span class="tag c">${s.length} situation${s.length>1?"s":""}</span>`:`<span class="tag ko">Non prévue</span>`}</div>`}).join("");
+ const sits=sit.length?sit.map(s=>{const sa=sea(s).filter(y=>/^situation/i.test(y.titre));return `<div class="bloc" style="margin-bottom:8px"><b>${esc(s.titre)}</b><br><span class="k">${esc(NIV.find(n=>n.id===s.niveau)?.long||"")} · ${esc(s.periode||"période à préciser")} · ${esc(prof(s.enseignant)||"enseignant à désigner")} · ${esc(ST[s.statut]?.l||"")}</span>${sa.length?ul(sa.map(y=>y.titre+(y.duree?` (${y.duree} h)`:""))):""}<button class="lien noprint" data-id="${esc(s.id)}" style="border:0;background:none;color:var(--bleu);font-weight:700;cursor:pointer;padding:0">Ouvrir la séquence</button></div>`}).join(""):`<p class="vide">Aucune séquence de la progression n'est marquée « CCF ${esc(ep.id)} ». Ajoutez-la dans la fiche de la séquence, rubrique Évaluations.</p>`;
+ const cf=conforme(ep,L);
+ el.innerHTML=`<div class="bloc"><h3 style="margin:0">${esc(ep.nom)}</h3><p class="k" style="margin:6px 0 0">${esc(k.obj||"")}</p></div>
+ <div class="ess"><div><span>Unité · coefficient</span><b>${esc(x.u)} · coef. ${esc(x.coef)}</b></div><div><span>Situations</span><b>${esc(x.nb)}</b></div><div><span>Lieu</span><b>${esc(x.lieu)}</b></div><div><span>Quand</span><b>${esc(x.periode)}</b></div><div><span>Durée</span><b>${esc(x.duree)}</b></div><div><span>Qui évalue</span><b>${esc(x.qui)}</b></div></div>${sujetForm(ep,k,x,req)}
+ <h3>Compétences à évaluer (${req.length})</h3><div class="bloc">${comps}<p class="k" style="margin:10px 0 0">${esc(k.comp||"")}. Toutes ces compétences doivent être évaluées sur l'ensemble des situations. Les critères de chacune se trouvent dans l'onglet Évaluations.</p></div>
+ <h3>Ce que l'élève doit réaliser</h3><div class="bloc">${ul(k.att)}</div>
+ <h3>Support et conditions</h3><div class="bloc">${ul(k.sup)}<h4>Organisation fixée par le référentiel</h4>${ul(k.ccf)}</div>
+ <h3>Notation</h3><div class="bloc"><p style="margin:0">${esc(x.note)}</p><p class="k" style="margin:8px 0 0">Le référentiel ne fixe pas de seuil chiffré : la note s'appuie sur les indicateurs de performance du référentiel de certification et sur la grille nationale de la circulaire d'organisation de l'examen.</p></div>
+ <h3>Dossier à constituer pour chaque élève</h3><div class="bloc">${ul(k.dos)}<p class="k" style="margin:6px 0 0">Le dossier est tenu à disposition du jury, puis archivé.</p></div>
+ ${DIP==="TRPM"?`<div class="avert"><b>Condition de validation :</b> sans les attestations de PFMP (22 semaines sur les trois ans), l'élève ne peut pas valider les épreuves E2, E31 et E32.</div>`:""}
+ <h3>Démarche conseillée pour une situation</h3><div class="bloc"><ol class="etp">${ETAPES.map(t=>`<li><span>${esc(t)}</span></li>`).join("")}</ol><p class="k" style="margin:0">Cette démarche est une aide d'organisation de l'équipe : elle ne remplace pas le texte officiel.</p></div>
+ <h3>Dans notre progression</h3><div class="conf">${cf.map(([o,t])=>`<div><i style="background:${o?"var(--done)":"var(--brick)"}">${o?"✓":"!"}</i><span>${esc(t)}</span></div>`).join("")}</div>${sits}
+ <p class="k" style="margin-top:18px">Source : référentiel officiel (<a href="${SRC[DIP]}" target="_blank" rel="noopener">texte complet</a>). Les mentions « à vérifier » doivent être contrôlées dans la définition de l'épreuve avant usage.</p>
+ <div class="dl noprint" style="margin-top:14px"><button class="btn" data-ccfprint="1">Imprimer cette fiche</button></div>`}
 const PROJ=DIP==="CAP"?"Chef-d'œuvre":"Projet (ex-chef-d'œuvre)";
 let cdtNiv=null;
 const pctf=(a,b)=>b?Math.round(a/b*100):100;
@@ -559,7 +651,18 @@ function rSuivi(){
  const r=all.filter(s=>s.majLe).sort((a,b)=>a.majLe<b.majLe?1:-1).slice(0,8);
  $("suiviMaj").innerHTML=`<h3 style="font-size:20px">Dernières mises à jour</h3>${r.length?r.map(s=>`<div class="maj"><time>${esc(ilya(s.majLe))}</time><button class="card" data-id="${esc(s.id)}" style="padding:0;border:0;background:none;gap:0"><b>${esc(s.titre)}</b><span class="k">${esc(NIV.find(n=>n.id===s.niveau)?.nom)} · ${esc(ST[s.statut]?.l)}${prof(s.enseignant)?" · "+esc(prof(s.enseignant)):""}</span></button></div>`).join(""):`<p class="k">Aucune modification pour l'instant. Dès qu'un collègue enregistre une fiche ou change un statut, elle apparaît ici.</p>`}`;
 }
-function rAccueil(){rSuivi();rRetards();
+function rQui(){const el=$("accQui");if(!el)return;
+ const cols=["var(--brick)","var(--bleu)","var(--done)","#f2639c","#fbba1a"],R=retards();
+ const m=[...EQ.entries()].sort((x,y)=>(x[1].ordre||0)-(y[1].ordre||0));
+ const cartes=m.map(([id,p],i)=>{const l=[...SEQ.values()].filter(s=>s.enseignant===id&&!s.pfmp),f=l.filter(s=>s.statut==="Faite").length,c=l.filter(s=>evals(s).some(e=>e.startsWith("CCF"))).length,
+  ini=(p.nom||"?").split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase(),r=R.some(x=>x.ens===id);
+  return `<button class="card" data-qui="${esc(id)}"><span class="hd"><span class="ini" style="background:${cols[i%cols.length]}">${esc(ini)}</span><span><b>${esc(p.nom)}</b><br><span class="k">${esc(p.role||"Enseignant")}</span></span></span>
+  <span class="k">${l.length} séquence${l.length>1?"s":""} · ${f} faite${f>1?"s":""} · ${c} avec CCF</span>
+  ${r?`<span class="k" style="color:var(--brick);font-weight:700">Mise à jour attendue</span>`:`<span class="k" style="color:var(--done);font-weight:700">À jour</span>`}</button>`}).join("");
+ const adm=`<button class="card admin" data-quiadm="1"><span class="hd"><span class="ini" style="background:var(--brick)">DD</span><span><b>Administration</b><br><span class="k">DDFPT · pilotage de l'outil</span></span></span>
+  <span class="k">Vue d'ensemble, contrôles d'inspection, conformité des CCF${db?.role==="admin"?", gestion des accès":""}</span><span class="k" style="font-weight:700">Ouvrir le pilotage →</span></button>`;
+ el.innerHTML=cartes+adm}
+function rAccueil(){rSuivi();rRetards();rQui();
  $("accCards").innerHTML=NIV.map(n=>{const l=seqs(n.id),s=enCours(n.id),p=prochainePF(n.id),f=l.filter(x=>x.statut==="Faite").length;
  return `<button class="card" data-n="${n.id}" style="border-top:6px solid ${n.c}"><span class="nom"><i class="dot" style="background:${n.c}"></i>${esc(n.long)}</span>${barre(l)}<span class="k">${f} séquence${f>1?"s":""} faite${f>1?"s":""} sur ${l.length}</span>
  ${(a=>`<span class="pct"><b style="color:var(--done)">${a.pFa} %</b><span class="k">des compétences évaluées cette année · ${a.pPr} % prévues</span></span>`)(pctAn(n.id))}
@@ -671,8 +774,8 @@ function ouvrir(id){ouvert=id;edition=false;rPanneau();$("panneau").classList.ad
 function fermer(){$("panneau").classList.remove("on");ouvert=null;edition=false}
 async function ecrire(path,data,ok){if(!db){msg("Connexion aux données impossible pour le moment");return}
  try{if(path.startsWith("sequences/"))data={...data,majLe:new Date().toISOString()};await db.doc(path).update(data);if(ok)msg(ok)}catch(e){msg(e?.code==="invalid_argument"?"Vous avez un accès en lecture seule":"Enregistrement impossible, réessayez")}}
-function tout(){rRemplacement();rInspection();rEval();rSaisie();rAccueil();rClasses();rPfmp();rCouv();rEquipe();if(ouvert&&!edition)rPanneau()}
-const VUES=["accueil","remplacement","saisie","classes","pfmp","couverture","evaluations","equipe","inspection"];
+function tout(){rRemplacement();rInspection();rEval();rCcf();rSaisie();rAccueil();rClasses();rPfmp();rCouv();rEquipe();if(ouvert&&!edition)rPanneau()}
+const VUES=["accueil","remplacement","saisie","classes","pfmp","couverture","ccf","evaluations","equipe","inspection"];
 function route(){let h=location.hash.slice(1)||"accueil";if(h.startsWith("classe-")){niv=h.slice(7);h="classes"}
  if(!VUES.includes(h))h="accueil";if(!NIV.some(n=>n.id===niv))niv=NIV[0].id;
  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+h));
@@ -703,6 +806,12 @@ document.addEventListener("click",async e=>{
   try{await db.doc("sequences/"+id).set(c);ouvert=id;brouillon=c.seances.map(x=>({...x}));edition=true;setTimeout(()=>{rPanneau();$("e-titre")?.select()},300);msg("Séquence dupliquée")}catch{msg("Duplication impossible")}return}
  if(t.id==="dossier"){const dl=window.Store.downloads;if(!dl){$("dlEtat").textContent="Le téléchargement n'est pas disponible ici : ouvrez l'outil dans un navigateur.";return}
   try{await dl.save({filename:`Dossier pedagogique ${DIP==="CAP"?"CAP CIP":"bac pro TRPM"}.html`,data:dossier()});$("dlEtat").textContent="Dossier téléchargé : ouvrez-le dans un navigateur ou dans Word, puis imprimez-le ou enregistrez-le en PDF."}catch(err){$("dlEtat").textContent=err?.code==="declined"?"Téléchargement annulé.":"Téléchargement impossible ici : "+(err?.code||"erreur")}return}
+ if(t.dataset.sjdl){const ep=EPR[DIP].find(e=>e.id===t.dataset.sjdl);if(!document.querySelector("[data-sjc]:checked")){$("sjEtat").textContent="Cochez au moins une compétence.";return}const dl=window.Store.downloads;if(!dl){$("sjEtat").textContent="Téléchargement indisponible ici.";return}
+  try{await dl.save({filename:`Sujet CCF ${ep.id} situation ${$("sjN").value}.html`,data:sujetDoc(ep)});$("sjEtat").textContent="Sujet téléchargé : ouvrez-le, puis Imprimer (ou Enregistrer en PDF)."}catch(err){$("sjEtat").textContent="Téléchargement impossible : "+(err?.code||"erreur")}return}
+ if(t.dataset.ccfep){ccfEp=t.dataset.ccfep;rCcf();return}
+ if(t.dataset.ccfprint){document.body.classList.add("imprime-ccf");const fin=()=>{document.body.classList.remove("imprime-ccf");removeEventListener("afterprint",fin)};addEventListener("afterprint",fin);print();return}
+ if(t.closest?.("[data-qui]")){moi=t.closest("[data-qui]").dataset.qui;try{localStorage.setItem("moi",moi)}catch{}location.hash="#saisie";return}
+ if(t.closest?.("[data-quiadm]")){location.hash="#inspection";return}
  if(t.dataset.moi){moi=t.dataset.moi;try{localStorage.setItem("moi",moi)}catch{}rSaisie();return}
  if(t.dataset.id&&t.dataset.ed){ouvert=t.dataset.id;brouillon=sea(SEQ.get(ouvert)).map(x=>({...x}));edition=true;rPanneau();$("panneau").classList.add("on");$("e-titre")?.focus();return}
  if(t.dataset.id){ouvrir(t.dataset.id);return}
