@@ -31,8 +31,8 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--brick);outline-offs
 <script src="data/seed-trpm.js"></script>
 <script src="js/store.js"></script>
 <script src="js/maj.js"></script>
-<meta name="prog-version" content="2026-12-29T15:23:01Z">
-<meta name="prog-note" content="Deux entrées : administration et enseignants">
+<meta name="prog-version" content="2026-12-29T15:27:34Z">
+<meta name="prog-note" content="Choix de l&#x27;espace à l&#x27;ouverture : enseignants ou administration">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#dc1373">
 </head>
 <body>
@@ -51,7 +51,7 @@ nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -4px 0 var(--brick)}
 </style>
 <header><div class="wrap">
 <img class="logo" src="logo.png" alt="Saint Joseph La Salle Lorient"><h1>Progressions pédagogiques<span>Secteur productique · Bac pro TRPM</span></h1>
-<div id="etat">Chargement…</div><button id="vueBtn" class="vue-btn" hidden></button>
+<div id="etat">Chargement…</div><button id="espBtn" class="vue-btn" title="Revenir au choix de l'espace"></button><button id="vueBtn" class="vue-btn" hidden></button>
 <nav id="nav"><a href="#accueil">Accueil</a><a href="#remplacement">Remplacement</a><a href="#saisie">Ma saisie</a><a href="#classes">Classes</a><a href="#pfmp">PFMP</a><a href="#couverture">Couverture</a><a href="#ccf">CCF</a><a href="#evaluations">Évaluations</a><a href="#equipe">Équipe</a><a href="#inspection">Inspection</a></nav>
 </div><div class="etoile" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></header>
 
@@ -790,7 +790,8 @@ const VUES=["accueil","remplacement","saisie","classes","pfmp","couverture","ccf
 let vueEns=(()=>{try{return localStorage.getItem("vue")==="ens"}catch{return false}})();
 const ADMV=["couverture","evaluations","equipe","inspection"];
 const estAdmin=()=>!db||db.mode!=="supabase"||db.role==="admin";
-function profil(){const adm=estAdmin(),ens=!adm||vueEns;document.body.classList.toggle("vue-ens",ens);const b=$("vueBtn");if(b){b.hidden=!adm;b.textContent=ens?"Revenir en vue administration":"Voir comme un enseignant"}}
+function profil(){const adm=estAdmin(),ens=!adm||vueEns;document.body.classList.toggle("vue-ens",ens);const b=$("vueBtn");if(b){b.hidden=!adm;b.textContent=ens?"Revenir en vue administration":"Voir comme un enseignant"}
+ const e=$("espBtn");if(e){e.textContent=(ens?"Espace enseignants":"Espace administration")+" · changer";e.hidden=!window.changerEspace}}
 function route(){let h=location.hash.slice(1)||"accueil";if(h.startsWith("classe-")){niv=h.slice(7);h="classes"}
  profil();if(document.body.classList.contains("vue-ens")&&ADMV.includes(h))h="accueil";
  if(!VUES.includes(h))h="accueil";if(!NIV.some(n=>n.id===niv))niv=NIV[0].id;
@@ -822,6 +823,7 @@ document.addEventListener("click",async e=>{
   try{await db.doc("sequences/"+id).set(c);ouvert=id;brouillon=c.seances.map(x=>({...x}));edition=true;setTimeout(()=>{rPanneau();$("e-titre")?.select()},300);msg("Séquence dupliquée")}catch{msg("Duplication impossible")}return}
  if(t.id==="dossier"){const dl=window.Store.downloads;if(!dl){$("dlEtat").textContent="Le téléchargement n'est pas disponible ici : ouvrez l'outil dans un navigateur.";return}
   try{await dl.save({filename:`Dossier pedagogique ${DIP==="CAP"?"CAP CIP":"bac pro TRPM"}.html`,data:dossier()});$("dlEtat").textContent="Dossier téléchargé : ouvrez-le dans un navigateur ou dans Word, puis imprimez-le ou enregistrez-le en PDF."}catch(err){$("dlEtat").textContent=err?.code==="declined"?"Téléchargement annulé.":"Téléchargement impossible ici : "+(err?.code||"erreur")}return}
+ if(t.id==="espBtn"){window.changerEspace?.();return}
  if(t.id==="vueBtn"){vueEns=!vueEns;try{localStorage.setItem("vue",vueEns?"ens":"adm")}catch{}profil();route();return}
  if(t.dataset.sjdl){const ep=EPR[DIP].find(e=>e.id===t.dataset.sjdl);if(!document.querySelector("[data-sjc]:checked")){$("sjEtat").textContent="Cochez au moins une compétence.";return}const dl=window.Store.downloads;if(!dl){$("sjEtat").textContent="Téléchargement indisponible ici.";return}
   try{await dl.save({filename:`Sujet CCF ${ep.id} situation ${$("sjN").value}.html`,data:sujetDoc(ep)});$("sjEtat").textContent="Sujet téléchargé : ouvrez-le, puis Imprimer (ou Enregistrer en PDF)."}catch(err){$("sjEtat").textContent="Téléchargement impossible : "+(err?.code||"erreur")}return}
