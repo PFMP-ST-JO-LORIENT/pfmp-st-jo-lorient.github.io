@@ -31,8 +31,8 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--brick);outline-offs
 <script src="data/seed-cap.js"></script>
 <script src="js/store.js"></script>
 <script src="js/maj.js"></script>
-<meta name="prog-version" content="2026-12-29T16:50:02Z">
-<meta name="prog-note" content="Nouvel onglet Remarques : vos idées pour améliorer l&#x27;outil">
+<meta name="prog-version" content="2026-12-29T17:03:47Z">
+<meta name="prog-note" content="CCF : sujets enregistrés, évaluation numérique par élève et fiches PDF">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#dc1373">
 </head>
 <body>
@@ -74,7 +74,13 @@ main{padding:28px 0 60px}
 #ccfSujet h3{margin:0 0 4px}#ccfSujet .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;margin:12px 0}
 #ccfSujet label{display:grid;gap:4px;font-weight:700;font-size:14px}
 #ccfSujet input,#ccfSujet select,#ccfSujet textarea{padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:400;background:transparent;color:inherit;width:100%}
-#ccfSujet textarea{min-height:90px}#ccfSujet .sjq{display:grid;grid-template-columns:28px minmax(0,2fr) minmax(0,1fr) 64px;gap:8px;align-items:start;margin:6px 0}#ccfSujet .sjq textarea{min-height:52px}#ccfSujet .sjq b{padding-top:10px}@media(max-width:700px){#ccfSujet .sjq{grid-template-columns:28px 1fr}#ccfSujet .sjq select{grid-column:2}}#ccfSujet .cks{display:grid;gap:6px;margin:8px 0}#ccfSujet .cks label{display:flex;gap:8px;font-weight:400;align-items:flex-start}#ccfSujet .cks input{width:auto;margin-top:4px}
+#ccfSujet textarea{min-height:90px}#ccfEval{background:var(--panel);border:2px solid var(--done);border-radius:16px;padding:16px 20px;margin:12px 0 8px}
+.fsuj{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:6px 0}.fsuj.on{border:2px solid var(--done)}
+.evc{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}.evadd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;margin-bottom:12px}.evadd textarea{padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:transparent;color:inherit}
+.evtab{overflow-x:auto}.evtab table,.syn{border-collapse:collapse;width:100%;font-size:14px}.evtab th,.evtab td,.syn th,.syn td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:middle}.evtab td:first-child,.syn td:first-child{text-align:left;white-space:nowrap}
+.evtab th{background:var(--soft);font-size:13px}.evtab input{width:180px;padding:6px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font:inherit}.evtab .x{border:0;background:none;color:var(--brick);font-size:20px;cursor:pointer}
+.lv{font:inherit;font-weight:700;padding:6px 4px;border-radius:8px;border:1px solid var(--line);min-width:56px;text-align:center;background:var(--panel);color:var(--ink)}.lv0{background:#e5484d;color:#fff}.lv1{background:#f5a524;color:#fff}.lv2{background:#7cc242;color:#fff}.lv3{background:#2e8b32;color:#fff}.lvne{background:var(--soft)}
+.nt{font-size:16px;min-width:70px}#ccfSujet .sjq{display:grid;grid-template-columns:28px minmax(0,2fr) minmax(0,1fr) 64px;gap:8px;align-items:start;margin:6px 0}#ccfSujet .sjq textarea{min-height:52px}#ccfSujet .sjq b{padding-top:10px}@media(max-width:700px){#ccfSujet .sjq{grid-template-columns:28px 1fr}#ccfSujet .sjq select{grid-column:2}}#ccfSujet .cks{display:grid;gap:6px;margin:8px 0}#ccfSujet .cks label{display:flex;gap:8px;font-weight:400;align-items:flex-start}#ccfSujet .cks input{width:auto;margin-top:4px}
 #ccfFiche .avert{border-left:5px solid #fbba1a;background:var(--panel);padding:10px 14px;border-radius:8px;margin:10px 0}
 @media print{body.imprime-ccf *{visibility:hidden}body.imprime-ccf #ccfFiche,body.imprime-ccf #ccfFiche *{visibility:visible}body.imprime-ccf #ccfFiche{position:absolute;left:0;top:0;width:100%}body.imprime-ccf .noprint{display:none!important}#ccfFiche .bloc,#ccfFiche .ess div{break-inside:avoid}}
 .vue-btn{border:2px solid var(--brick);background:transparent;color:var(--brick);font:inherit;font-weight:700;font-size:14px;border-radius:999px;padding:6px 14px;cursor:pointer;margin-left:10px}
@@ -557,37 +563,65 @@ function sujetForm(ep,k,x,req){const n=ep.id==="EP2"?1:ep.id==="EP1"?2:3,eq=[...
  <div id="sjQ">${[0,1,2].map(i=>qRow(i,req)).join("")}</div><button type="button" class="ajout" id="sjQAdd" style="margin:4px 0 8px">+ Ajouter une question</button>
  <p style="font-weight:700;font-size:14px;margin:12px 0 0">Compétences évaluées dans cette situation</p><div class="cks">${req.map(([c,v])=>`<label><input type="checkbox" data-sjc="${esc(c)}" checked><span><b>${esc(c)}</b> ${esc(v)}</span></label>`).join("")}</div>
  <p class="k" style="margin:0 0 10px">Sur l'ensemble des situations, toutes les compétences de l'épreuve doivent être évaluées.</p>
- <div class="dl"><button class="btn" data-sjdl="${esc(ep.id)}">Télécharger le sujet et la grille</button><span class="k" id="sjEtat" role="status"></span></div></div>`}
-function sujetDoc(ep){const k=CADRE[ep.id]||{},x=CCFX[ep.id]||{},v=id=>($(id)?.value||"").trim();
+ <div class="dl"><button class="btn" data-sjsave="${esc(ep.id)}">Enregistrer le sujet</button><button class="btn ghost" data-sjpdf="${esc(ep.id)}">Sujet et grille vierge (PDF)</button><button class="btn ghost" data-sjdl="${esc(ep.id)}">Télécharger (fichier)</button><button class="btn ghost" data-sjnew="1">Nouveau sujet</button><span class="k" id="sjEtat" role="status"></span></div></div><div id="ccfEval"></div>`}
+function lireSujet(ep){const v=id=>($(id)?.value||"").trim();
  const Q=[...document.querySelectorAll("#sjQ .sjq")].map(r=>({q:r.querySelector("[data-sjq]").value.trim(),c:r.querySelector("[data-sjqc]").value,p:Math.min(5,Math.max(1,+r.querySelector("[data-sjqp]")?.value||1))})).filter(o=>o.q);
  const cs=[...new Set([...[...document.querySelectorAll("[data-sjc]")].filter(i=>i.checked).map(i=>i.dataset.sjc),...Q.map(o=>o.c)])];
- const req=eprComps(DIP,ep).filter(([c])=>cs.includes(c)),lignes=t=>esc(t).split("\n").filter(Boolean).map(l=>`<li>${l.replace(/^-\s*/,"")}</li>`).join(""),n=v("sjN"),d=v("sjDate");
- const dt=d?new Date(d+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):"…………………";
- const pro=ep.id==="EP1";
- return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(ep.nom)} · situation ${esc(n)}</title><style>
- body{font:11pt/1.45 Arial,sans-serif;color:#16181b;max-width:190mm;margin:10mm auto}h1{font-size:17pt;margin:0}h2{font-size:13pt;margin:16px 0 6px;color:#dc1373;border-bottom:2px solid #dc1373;padding-bottom:3px}
+ return {ep:ep.id,n:v("sjN")||"1",ens:v("sjEns"),date:v("sjDate"),duree:v("sjDuree"),sup:v("sjSup"),ctx:v("sjCtx"),tr:v("sjTr"),mo:v("sjMo"),cs,Q}}
+const LIGNES=S=>S.Q&&S.Q.length?S.Q:eprComps(DIP,EPR[DIP].find(e=>e.id===S.ep)).filter(([c])=>(S.cs||[]).includes(c)).map(([c])=>({q:"",c,p:1}));
+function calcNote(S,e){const L=LIGNES(S);let pts=0,pe=0,pt=0;L.forEach((o,i)=>{pt+=o.p;const v=e?.n?.[i];if(v===0||v===1||v===2||v===3){pts+=o.p*v;pe+=o.p}});
+ return {pts,max:3*pe,note:pe?Math.round(pts/(3*pe)*200)/10:null,pct:pt?Math.round(pe/pt*100):0,complet:L.every((o,i)=>e?.n?.[i]!==undefined&&e?.n?.[i]!=="")}}
+const DOCCSS=`body{font:11pt/1.45 Arial,sans-serif;color:#16181b;max-width:190mm;margin:10mm auto}h1{font-size:17pt;margin:0}h2{font-size:13pt;margin:16px 0 6px;color:#dc1373;border-bottom:2px solid #dc1373;padding-bottom:3px}
  .hd{display:flex;justify-content:space-between;gap:12px;border-bottom:4px solid #0b6bab;padding-bottom:8px;margin-bottom:10px}.k{color:#555;font-size:9.5pt}
  table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border:1px solid #999;padding:5px 6px;vertical-align:top;text-align:left}th{background:#eef2f6;font-size:9.5pt}td.c{text-align:center;width:9%}
- .id td{height:22px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.ev td.n,.ev th.n{text-align:center;width:5%;font-weight:700}.n0{background:#fde2e2}.n1{background:#ffedd1}.n2{background:#e3f3d2}.n3{background:#bfe3a5}th.n0{background:#e5484d;color:#fff}th.n1{background:#f5a524;color:#fff}th.n2{background:#7cc242;color:#fff}th.n3{background:#2e8b32;color:#fff}.leg td{border:0;font-size:9.5pt;padding:4px 8px}ul{margin:4px 0;padding-left:18px}.sig td{height:60px;width:50%}.pb{break-before:page}@page{size:A4;margin:12mm}</style></head><body>
- <div class="hd"><div><h1>${esc(ep.nom)}</h1><div>${DIP==="CAP"?"CAP Conducteur d'installations de production":"Baccalauréat professionnel TRPM"} · contrôle en cours de formation · situation n° ${esc(n)}</div></div><div class="k" style="text-align:right">Lycée Saint Joseph La Salle<br>Lorient</div></div>
- <table class="id"><tr><th style="width:30%">Candidat</th><td></td><th style="width:18%">Date</th><td>${esc(dt)}</td></tr><tr><th>Enseignant</th><td>${esc(prof(v("sjEns"))||"")}</td><th>Durée</th><td>${v("sjDuree")?esc(v("sjDuree"))+" h":""}</td></tr><tr><th>Support</th><td colspan="3">${esc(v("sjSup"))}</td></tr><tr><th>Lieu</th><td colspan="3">${esc(x.lieu||"")}</td></tr></table>
- <h2>1. Contexte professionnel</h2><p>${esc(v("sjCtx")||"…").replace(/\n/g,"<br>")}</p>
- <h2>2. Travail demandé</h2><ul>${lignes(v("sjTr"))}</ul>
- <h2>3. Moyens mis à disposition</h2><ul>${lignes(v("sjMo"))}</ul>
- ${Q.length?`<h2>4. Questions</h2><ol>${Q.map(o=>`<li>${esc(o.q).replace(/\n/g,"<br>")} <span class="k">(${esc(o.c)})</span></li>`).join("")}</ol>`:""}
- <h2>${Q.length?5:4}. Compétences évaluées</h2><ul>${req.map(([c,t])=>`<li><b>${esc(c)}</b> ${esc(t)}</li>`).join("")}</ul>
- <div class="pb"></div><div class="hd"><div><h1>Grille d'évaluation · situation n° ${esc(n)}</h1><div>${esc(ep.nom)}</div></div><div class="k" style="text-align:right">Candidat :<br>………………………………</div></div>
+ .id td{height:22px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.ev td.n,.ev th.n{text-align:center;width:5%;font-weight:700}.n0{background:#fde2e2}.n1{background:#ffedd1}.n2{background:#e3f3d2}.n3{background:#bfe3a5}th.n0{background:#e5484d;color:#fff}th.n1{background:#f5a524;color:#fff}th.n2{background:#7cc242;color:#fff}th.n3{background:#2e8b32;color:#fff}.leg td{border:0;font-size:9.5pt;padding:4px 8px}ul{margin:4px 0;padding-left:18px}.sig td{height:60px;width:50%}.pb{break-before:page}.coche{font-size:13pt}@page{size:A4;margin:12mm}`;
+const docHtml=(t,b)=>`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(t)}</title><style>${DOCCSS}</style></head><body>${b}</body></html>`;
+const dateFr=d=>d?new Date(d+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):"…………………";
+function sujetHtml(S){const ep=EPR[DIP].find(e=>e.id===S.ep),k=CADRE[ep.id]||{},x=CCFX[ep.id]||{},req=eprComps(DIP,ep).filter(([c])=>(S.cs||[]).includes(c)),lignes=t=>esc(t||"").split("\n").filter(Boolean).map(l=>`<li>${l.replace(/^-\s*/,"")}</li>`).join("");
+ return `<div class="hd"><div><h1>${esc(ep.nom)}</h1><div>${DIP==="CAP"?"CAP Conducteur d'installations de production":"Baccalauréat professionnel TRPM"} · contrôle en cours de formation · situation n° ${esc(S.n)}</div></div><div class="k" style="text-align:right">Lycée Saint Joseph La Salle<br>Lorient</div></div>
+ <table class="id"><tr><th style="width:30%">Candidat</th><td></td><th style="width:18%">Date</th><td>${esc(dateFr(S.date))}</td></tr><tr><th>Enseignant</th><td>${esc(prof(S.ens)||"")}</td><th>Durée</th><td>${S.duree?esc(S.duree)+" h":""}</td></tr><tr><th>Support</th><td colspan="3">${esc(S.sup)}</td></tr><tr><th>Lieu</th><td colspan="3">${esc(x.lieu||"")}</td></tr></table>
+ <h2>1. Contexte professionnel</h2><p>${esc(S.ctx||"…").replace(/\n/g,"<br>")}</p><h2>2. Travail demandé</h2><ul>${lignes(S.tr)}</ul><h2>3. Moyens mis à disposition</h2><ul>${lignes(S.mo)}</ul>
+ ${S.Q.length?`<h2>4. Questions</h2><ol>${S.Q.map(o=>`<li>${esc(o.q).replace(/\n/g,"<br>")} <span class="k">(${esc(o.c)})</span></li>`).join("")}</ol>`:""}
+ <h2>${S.Q.length?5:4}. Compétences évaluées</h2><ul>${req.map(([c,t])=>`<li><b>${esc(c)}</b> ${esc(t)}</li>`).join("")}</ul>`}
+function grilleHtml(S,e){const ep=EPR[DIP].find(x=>x.id===S.ep),k=CADRE[ep.id]||{},L=LIGNES(S),pro=ep.id==="EP1",r=e?calcNote(S,e):null,mk=(i,v)=>e?(e.n?.[i]===v?"☒":"☐"):"☐",sp=L.reduce((a,o)=>a+o.p,0);
+ return `<div class="hd"><div><h1>Grille d'évaluation · situation n° ${esc(S.n)}</h1><div>${esc(ep.nom)}${S.sup?" · "+esc(S.sup):""}</div></div><div class="k" style="text-align:right">Candidat :<br>${e?`<b style="font-size:12pt;color:#16181b">${esc(e.nom)}</b>`:"………………………………"}<br>${esc(dateFr(S.date))}</div></div>
  <table class="ev"><tr><th style="width:4%">N°</th><th style="width:25%">Question ou consigne</th><th style="width:19%">Compétence évaluée</th><th>Indicateurs de performance</th><th class="n">Poids</th><th class="n">NE</th><th class="n n0">0</th><th class="n n1">1</th><th class="n n2">2</th><th class="n n3">3</th></tr>
- ${(Q.length?Q:req.map(([c])=>({q:"",c,p:1}))).map((o,i)=>`<tr><td class="c">${i+1}</td><td>${esc(o.q)||"……………………"}</td><td><b>${esc(o.c)}</b> ${esc(LAB[o.c]||req.find(([z])=>z===o.c)?.[1]||"")}</td><td>${esc(crit(o.c))}</td><td class="n">${o.p}</td><td class="n">☐</td><td class="n n0">☐</td><td class="n n1">☐</td><td class="n n2">☐</td><td class="n n3">☐</td></tr>`).join("")}
- <tr><td colspan="5" style="text-align:right;font-weight:700">Total des points (somme des poids × niveaux)</td><td colspan="5" class="c" style="font-weight:700">…… / ${3*(Q.length?Q:req.map(()=>({p:1}))).reduce((a,o)=>a+o.p,0)}</td></tr>
- <tr><td colspan="4" style="text-align:right;font-weight:700">Note proposée</td><td colspan="6" class="c" style="font-weight:700">…… / 20</td></tr></table>
- <p class="k">Calcul : somme (poids × niveau) ÷ (3 × somme des poids des lignes évaluées) × 20. NE = non évalué : la ligne ne compte pas. Un indicateur binaire (respecté ou non) se note 0 ou 3. Pour être représentative, l'évaluation doit porter sur une part suffisante des compétences de l'épreuve.</p>
+ ${L.map((o,i)=>`<tr><td class="c">${i+1}</td><td>${esc(o.q)||"……………………"}</td><td><b>${esc(o.c)}</b> ${esc(LAB[o.c]||"")}</td><td>${esc(crit(o.c))}</td><td class="n">${o.p}</td><td class="n coche">${mk(i,"NE")}</td><td class="n n0 coche">${mk(i,0)}</td><td class="n n1 coche">${mk(i,1)}</td><td class="n n2 coche">${mk(i,2)}</td><td class="n n3 coche">${mk(i,3)}</td></tr>`).join("")}
+ <tr><td colspan="5" style="text-align:right;font-weight:700">Total des points (somme des poids × niveaux)</td><td colspan="5" class="c" style="font-weight:700">${r?`${r.pts} / ${r.max}`:`…… / ${3*sp}`}</td></tr>
+ <tr><td colspan="5" style="text-align:right;font-weight:700">Note proposée</td><td colspan="5" class="c" style="font-weight:700;font-size:13pt">${r&&r.note!==null?String(r.note).replace(".",",")+" / 20":"…… / 20"}</td></tr></table>
+ ${r&&r.pct<50?`<p style="color:#b00020;font-weight:700">Attention : seulement ${r.pct} % du poids des indicateurs a été évalué.</p>`:""}
+ <p class="k">Calcul : somme (poids × niveau) ÷ (3 × somme des poids des lignes évaluées) × 20. NE = non évalué : la ligne ne compte pas. Un indicateur binaire (respecté ou non) se note 0 ou 3.</p>
  <table class="leg"><tr><td><b>NE</b> Non évalué</td><td class="n0"><b>0</b> Non réalisé ou non maîtrisé</td><td class="n1"><b>1</b> Insuffisant</td><td class="n2"><b>2</b> Satisfaisant</td><td class="n3"><b>3</b> Très satisfaisant</td></tr></table>
- <p class="k">Grille de travail de l'équipe. La note est proposée par la commission à partir de la grille nationale et des indicateurs de performance du référentiel ; elle n'est pas communiquée au candidat. Critères marqués « à vérifier » dans l'outil : à contrôler dans le référentiel avant usage.</p>
- <h2>Observations et bilan avec le candidat</h2><table><tr><td style="height:90px"></td></tr></table>
- <table class="sig"><tr><th>Enseignant${pro?"":" (nom, signature)"}</th><th>${pro?"Professionnel associé (nom, signature)":"Autre membre de la commission (nom, signature)"}</th></tr><tr><td></td><td></td></tr></table>
- <p class="k">À ranger dans le dossier du candidat avec : ${esc((k.dos||[]).join(", ").toLowerCase())}.</p></body></html>`}
-function rCcf(){const el=$("ccfFiche");if(!el)return;if(document.activeElement?.closest?.("#ccfSujet"))return;const E=EPR[DIP];if(!ccfEp||!E.some(e=>e.id===ccfEp))ccfEp=E[0].id;
+ <p class="k">La note est proposée par la commission à partir de la grille nationale et des indicateurs de performance du référentiel ; elle n'est pas communiquée au candidat.</p>
+ <h2>Observations et bilan avec le candidat</h2><table><tr><td style="height:80px">${e?esc(e.obs||"").replace(/\n/g,"<br>"):""}</td></tr></table>
+ <table class="sig"><tr><th>Enseignant (nom, signature)</th><th>${pro?"Professionnel associé (nom, signature)":"Autre membre de la commission (nom, signature)"}</th></tr><tr><td></td><td></td></tr></table>
+ <p class="k">À ranger dans le dossier du candidat avec : ${esc((k.dos||[]).join(", ").toLowerCase())}.</p>`}
+function sujetDoc(ep){const S=lireSujet(ep);return docHtml(`${ep.nom} · situation ${S.n}`,sujetHtml(S)+`<div class="pb"></div>`+grilleHtml(S))}
+function imprimer(html){const w=open("","_blank");if(!w){msg("Autorisez les fenêtres pour ce site afin d'imprimer");return}w.document.open();w.document.write(html);w.document.close();w.focus();setTimeout(()=>{try{w.print()}catch{}},500)}
+const FI=new Map();let ccfCur=null;
+function remplirSujet(S){const set=(id,v)=>{const e=$(id);if(e)e.value=v??""};set("sjN",S.n);set("sjEns",S.ens);set("sjDate",S.date);set("sjDuree",S.duree);set("sjSup",S.sup);set("sjCtx",S.ctx);set("sjTr",S.tr);set("sjMo",S.mo);
+ const ep=EPR[DIP].find(e=>e.id===S.ep),req=eprComps(DIP,ep),box=$("sjQ");box.innerHTML=(S.Q.length?S.Q:[{},{},{}]).map((o,i)=>qRow(i,req)).join("");
+ [...box.children].forEach((r,i)=>{const o=S.Q[i];if(!o)return;r.querySelector("[data-sjq]").value=o.q;r.querySelector("[data-sjqc]").value=o.c;r.querySelector("[data-sjqp]").value=o.p});
+ document.querySelectorAll("[data-sjc]").forEach(c=>c.checked=(S.cs||[]).includes(c.dataset.sjc))}
+const LVC={"NE":"lvne","0":"lv0","1":"lv1","2":"lv2","3":"lv3"};
+function rEvalCcf(){const el=$("ccfEval");if(!el)return;const fs=[...FI.entries()].filter(([,f])=>f.ep===ccfEp).sort((a,b)=>(a[1].n>b[1].n?1:-1));
+ const liste=`<h3 style="margin:0 0 6px">Sujets enregistrés pour ${esc(ccfEp)}</h3>${fs.length?fs.map(([id,f])=>{const ev=(f.eleves||[]).length,ok=(f.eleves||[]).filter(e=>calcNote(f,e).complet).length;return `<div class="fsuj${id===ccfCur?" on":""}"><span><b>Situation ${esc(f.n)}${f.sup?" · "+esc(f.sup):""}</b><br><span class="k">${esc(prof(f.ens)||"")} ${f.date?"· "+esc(dateFr(f.date)):""} · ${ev} élève${ev>1?"s":""}, ${ok} évalué${ok>1?"s":""}</span></span><span class="dl"><button class="btn ghost" data-fload="${esc(id)}">Ouvrir</button><button class="btn" data-feval="${esc(id)}">Évaluer les élèves</button><button class="btn ghost" data-fdel="${esc(id)}">Supprimer</button></span></div>`}).join(""):`<p class="k">Aucun sujet enregistré : complétez le formulaire puis « Enregistrer le sujet ».</p>`}`;
+ const f=ccfCur&&FI.get(ccfCur);if(!f||f.ep!==ccfEp){el.innerHTML=liste;return}
+ const L=LIGNES(f),E=f.eleves||[];
+ const cell=(ei,qi)=>{const v=E[ei].n?.[qi],s=v===undefined||v===""?"":String(v);return `<select data-evn="${ei}:${qi}" class="lv ${LVC[s]||""}" aria-label="${esc(E[ei].nom)}, question ${qi+1}"><option value=""></option><option ${s==="NE"?"selected":""}>NE</option>${[0,1,2,3].map(n=>`<option ${s===String(n)?"selected":""}>${n}</option>`).join("")}</select>`};
+ const noteTd=(e,ei)=>{const r=calcNote(f,e);return `<td class="nt" id="nt-${ei}" style="${r.note===null?"":`background:${r.note<8?"#fde2e2":r.note<10?"#ffedd1":r.note<14?"#e3f3d2":"#bfe3a5"}`}"><b>${r.note===null?"—":String(r.note).replace(".",",")}</b>${r.note!==null&&r.pct<50?`<br><small style="color:var(--brick)">${r.pct} % évalué</small>`:""}</td>`};
+ const syn=L.map((o,qi)=>{const vs=E.map(e=>e.n?.[qi]).filter(v=>v===0||v===1||v===2||v===3);const m=vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null,ok=vs.filter(v=>v>=2).length;return `<tr><td><b>${esc(o.c)}</b> ${esc(LAB[o.c]||"")}</td><td>Q${qi+1}</td><td style="background:${m===null?"transparent":m<1?"#fde2e2":m<2?"#ffedd1":m<2.5?"#e3f3d2":"#bfe3a5"}">${m===null?"—":m.toFixed(1).replace(".",",")}</td><td>${vs.length?`${ok} / ${vs.length}`:"—"}</td></tr>`}).join("");
+ el.innerHTML=liste+`<div class="evc"><h3 style="margin:0">Évaluer les élèves · situation ${esc(f.n)}${f.sup?" · "+esc(f.sup):""}</h3>
+ <p class="k" style="margin:4px 0 10px">Choisissez le niveau de chaque élève pour chaque question : NE, 0, 1, 2 ou 3. Tout s'enregistre aussitôt et la note sur 20 se calcule avec les poids.</p>
+ <div class="evadd"><textarea id="evNoms" rows="3" placeholder="Collez la liste des élèves (depuis EcoleDirecte ou Excel) : un nom par ligne"></textarea><button class="btn" id="evAdd">Ajouter les élèves</button></div>
+ ${E.length?`<div class="evtab"><table><thead><tr><th>Élève</th>${L.map((o,qi)=>`<th title="${esc(o.q)}">Q${qi+1}<br><small>${esc(o.c)} · ×${o.p}</small></th>`).join("")}<th>Note /20</th><th>Observations</th><th></th></tr></thead><tbody>
+ ${E.map((e,ei)=>`<tr><td><b>${esc(e.nom)}</b></td>${L.map((o,qi)=>`<td>${cell(ei,qi)}</td>`).join("")}${noteTd(e,ei)}<td><input data-evobs="${ei}" value="${esc(e.obs||"")}" aria-label="Observations ${esc(e.nom)}"></td><td><button class="x" data-evrm="${ei}" aria-label="Retirer ${esc(e.nom)}">×</button></td></tr>`).join("")}</tbody></table></div>
+ <div class="dl" style="margin-top:12px"><button class="btn" data-fpdf="${esc(ccfCur)}">Fiches individuelles (PDF)</button><button class="btn ghost" data-fcsv="${esc(ccfCur)}">Exporter pour Excel</button><button class="btn ghost" data-fvierge="${esc(ccfCur)}">Sujet et grille vierge (PDF)</button></div>
+ <h4 style="margin:18px 0 6px">Synthèse par compétence</h4><table class="syn"><thead><tr><th>Compétence</th><th>Question</th><th>Niveau moyen (0 à 3)</th><th>Élèves à 2 ou 3</th></tr></thead><tbody>${syn}</tbody></table>`:`<p class="vide">Ajoutez la liste des élèves pour commencer.</p>`}</div>`}
+async function majEleves(E){if(!db||!ccfCur)return;try{await db.doc("fiches/"+ccfCur).update({eleves:E,majLe:new Date().toISOString()})}catch{msg("Enregistrement impossible : la base doit être mise à jour (script remarques) ou accès en lecture seule")}}
+let ccfRecharge=true;
+function rCcf(){const el=$("ccfFiche");if(!el)return;if(document.activeElement?.closest?.("#ccfSujet,#ccfEval"))return;
+ const garde=!ccfRecharge&&$("ccfSujet")&&el.dataset.ep===ccfEp?lireSujet(EPR[DIP].find(e=>e.id===ccfEp)):null;const E=EPR[DIP];if(!ccfEp||!E.some(e=>e.id===ccfEp))ccfEp=E[0].id;
  $("ccfEp").innerHTML=E.map(ep=>`<button aria-pressed="${ep.id===ccfEp}" data-ccfep="${ep.id}">${esc(ep.nom.split(" · ")[0])}</button>`).join("");
  const ep=E.find(e=>e.id===ccfEp),k=CADRE[ep.id]||{},x=CCFX[ep.id]||{},L=[...SEQ.values()].filter(s=>!s.pfmp),ul=a=>`<ul>${(a||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`;
  const sit=L.filter(s=>evals(s).includes("CCF "+ep.id)).sort((a,b)=>(a.niveau>b.niveau?1:-1)||a.ordre-b.ordre),req=eprComps(DIP,ep);
@@ -605,7 +639,8 @@ function rCcf(){const el=$("ccfFiche");if(!el)return;if(document.activeElement?.
  <h3>Démarche conseillée pour une situation</h3><div class="bloc"><ol class="etp">${ETAPES.map(t=>`<li><span>${esc(t)}</span></li>`).join("")}</ol><p class="k" style="margin:0">Cette démarche est une aide d'organisation de l'équipe : elle ne remplace pas le texte officiel.</p></div>
  <h3>Dans notre progression</h3><div class="conf">${cf.map(([o,t])=>`<div><i style="background:${o?"var(--done)":"var(--brick)"}">${o?"✓":"!"}</i><span>${esc(t)}</span></div>`).join("")}</div>${sits}
  <p class="k" style="margin-top:18px">Source : référentiel officiel (<a href="${SRC[DIP]}" target="_blank" rel="noopener">texte complet</a>). Les mentions « à vérifier » doivent être contrôlées dans la définition de l'épreuve avant usage.</p>
- <div class="dl noprint" style="margin-top:14px"><button class="btn" data-ccfprint="1">Imprimer cette fiche</button></div>`}
+ <div class="dl noprint" style="margin-top:14px"><button class="btn" data-ccfprint="1">Imprimer cette fiche</button></div>`;
+ if(garde)remplirSujet(garde);else if(ccfCur&&FI.get(ccfCur)?.ep===ccfEp)remplirSujet(FI.get(ccfCur));ccfRecharge=false;el.dataset.ep=ccfEp;rEvalCcf()}
 const PROJ=DIP==="CAP"?"Chef-d'œuvre":"Projet (ex-chef-d'œuvre)";
 let cdtNiv=null;
 const pctf=(a,b)=>b?Math.round(a/b*100):100;
@@ -944,10 +979,24 @@ document.addEventListener("click",async e=>{
  if(t.id==="pgCsv"){const dl=window.Store.downloads;if(!dl)return;try{await dl.save({filename:`Progression ${DIP==="CAP"?"CAP CIP":"bac pro TRPM"}.csv`,data:pgCsv()});msg("Fichier téléchargé : ouvrez-le avec Excel")}catch{msg("Téléchargement impossible")}return}
  if(t.id==="espBtn"){window.changerEspace?.();return}
  if(t.id==="vueBtn"){vueEns=!vueEns;try{localStorage.setItem("vue",vueEns?"ens":"adm")}catch{}profil();route();return}
+ if(t.dataset.sjsave&&db){const ep=EPR[DIP].find(e=>e.id===t.dataset.sjsave),S=lireSujet(ep);if(!S.Q.length&&!S.cs.length){$("sjEtat").textContent="Ajoutez au moins une question.";return}
+  try{if(ccfCur&&FI.get(ccfCur)?.ep===ep.id){await db.doc("fiches/"+ccfCur).update({...S,majLe:new Date().toISOString()})}else{ccfCur="f"+Date.now().toString(36);await db.doc("fiches/"+ccfCur).set({...S,type:"ccf",dip:DIP,eleves:[],majLe:new Date().toISOString()})}$("sjEtat").textContent="Sujet enregistré. Vous pouvez maintenant évaluer les élèves.";document.activeElement?.blur();rEvalCcf()}catch{$("sjEtat").textContent="Enregistrement impossible : la base doit être mise à jour (script remarques) ou accès en lecture seule."}return}
+ if(t.dataset.sjpdf){const ep=EPR[DIP].find(e=>e.id===t.dataset.sjpdf);imprimer(sujetDoc(ep));return}
+ if(t.dataset.sjnew){ccfCur=null;ccfRecharge=true;rCcf();return}
+ if(t.dataset.fload){ccfCur=t.dataset.fload;ccfRecharge=true;document.activeElement?.blur();rCcf();$("ccfSujet")?.scrollIntoView({behavior:"smooth"});return}
+ if(t.dataset.feval){if(ccfCur!==t.dataset.feval)ccfRecharge=true;ccfCur=t.dataset.feval;document.activeElement?.blur();rCcf();setTimeout(()=>document.querySelector(".evc")?.scrollIntoView({behavior:"smooth"}),50);return}
+ if(t.dataset.fdel&&db){if(t.dataset.ok!=="1"){t.dataset.ok="1";t.textContent="Confirmer la suppression";return}try{await db.doc("fiches/"+t.dataset.fdel).delete();if(ccfCur===t.dataset.fdel)ccfCur=null;msg("Sujet supprimé")}catch{msg("Suppression impossible")}return}
+ if(t.id==="evAdd"){const f=FI.get(ccfCur);if(!f)return;const noms=$("evNoms").value.split(/\r?\n/).map(x=>x.replace(/\t/g," ").trim()).filter(Boolean),E=[...(f.eleves||[])];noms.forEach(n=>{if(!E.some(e=>e.nom===n))E.push({nom:n,n:{},obs:""})});E.sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));$("evNoms").value="";document.activeElement?.blur();await majEleves(E);return}
+ if(t.dataset.evrm!==undefined){const f=FI.get(ccfCur);if(!f)return;if(t.dataset.ok!=="1"){t.dataset.ok="1";t.textContent="✓?";return}const E=[...(f.eleves||[])];E.splice(+t.dataset.evrm,1);await majEleves(E);return}
+ if(t.dataset.fpdf){const f=FI.get(t.dataset.fpdf);if(!f)return;const E=f.eleves||[];imprimer(docHtml(`Évaluations ${f.ep} situation ${f.n}`,E.map((e,i)=>(i?`<div class="pb"></div>`:"")+grilleHtml(f,e)).join("")));return}
+ if(t.dataset.fvierge){const f=FI.get(t.dataset.fvierge);if(!f)return;imprimer(docHtml(`${f.ep} situation ${f.n}`,sujetHtml(f)+`<div class="pb"></div>`+grilleHtml(f)));return}
+ if(t.dataset.fcsv){const f=FI.get(t.dataset.fcsv);if(!f)return;const L=LIGNES(f),q=v=>`"${String(v??"").replace(/"/g,'""')}"`,R=[["Élève",...L.map((o,i)=>`Q${i+1} ${o.c} (poids ${o.p})`),"Points","Note /20","Poids évalué %","Observations"]];
+  (f.eleves||[]).forEach(e=>{const r=calcNote(f,e);R.push([e.nom,...L.map((o,i)=>e.n?.[i]??""),r.pts,r.note===null?"":String(r.note).replace(".",","),r.pct,e.obs||""])});
+  const dl=window.Store.downloads;if(!dl)return;try{await dl.save({filename:`Evaluations ${f.ep} situation ${f.n}.csv`,data:"\ufeff"+R.map(r=>r.map(q).join(";")).join("\r\n")});msg("Fichier téléchargé : ouvrez-le avec Excel")}catch{msg("Téléchargement impossible")}return}
  if(t.dataset.sjdl){const ep=EPR[DIP].find(e=>e.id===t.dataset.sjdl);if(!document.querySelector("[data-sjc]:checked")&&![...document.querySelectorAll("[data-sjq]")].some(x=>x.value.trim())){$("sjEtat").textContent="Cochez au moins une compétence.";return}const dl=window.Store.downloads;if(!dl){$("sjEtat").textContent="Téléchargement indisponible ici.";return}
   try{await dl.save({filename:`Sujet CCF ${ep.id} situation ${$("sjN").value}.html`,data:sujetDoc(ep)});$("sjEtat").textContent="Sujet téléchargé : ouvrez-le, puis Imprimer (ou Enregistrer en PDF)."}catch(err){$("sjEtat").textContent="Téléchargement impossible : "+(err?.code||"erreur")}return}
  if(t.id==="sjQAdd"){const box=$("sjQ"),ep=EPR[DIP].find(e=>e.id===ccfEp);box.insertAdjacentHTML("beforeend",qRow(box.children.length,eprComps(DIP,ep)));box.lastElementChild.querySelector("textarea").focus();return}
- if(t.dataset.ccfep){ccfEp=t.dataset.ccfep;rCcf();return}
+ if(t.dataset.ccfep){ccfEp=t.dataset.ccfep;ccfRecharge=true;rCcf();return}
  if(t.dataset.ccfprint){document.body.classList.add("imprime-ccf");const fin=()=>{document.body.classList.remove("imprime-ccf");removeEventListener("afterprint",fin)};addEventListener("afterprint",fin);print();return}
  if(t.closest?.("[data-qui]")){moi=t.closest("[data-qui]").dataset.qui;try{localStorage.setItem("moi",moi)}catch{}rAccueil();rSaisie();$("monTravail")?.scrollIntoView({behavior:"smooth",block:"start"});return}
  if(t.closest?.("[data-quiadm]")){location.hash="#inspection";return}
@@ -979,6 +1028,11 @@ document.addEventListener("click",async e=>{
 });
 document.addEventListener("input",e=>{if(e.target.type==="search"&&e.target.closest(".ms")){const q=e.target.value.toLowerCase();e.target.closest(".ms").querySelectorAll(".choix label").forEach(l=>l.style.display=l.textContent.toLowerCase().includes(q)?"":"none")}});
 document.addEventListener("change",async e=>{
+ if(e.target.dataset.evn){const f=FI.get(ccfCur);if(!f)return;const [ei,qi]=e.target.dataset.evn.split(":").map(Number),v=e.target.value,E=(f.eleves||[]).map(x=>({...x,n:{...(x.n||{})}}));if(!E[ei])return;
+  if(v==="")delete E[ei].n[qi];else E[ei].n[qi]=v==="NE"?"NE":+v;e.target.className="lv "+(LVC[v]||"");f.eleves=E;const r=calcNote(f,E[ei]),td=$("nt-"+ei);
+  if(td){td.innerHTML=`<b>${r.note===null?"—":String(r.note).replace(".",",")}</b>${r.note!==null&&r.pct<50?`<br><small style="color:var(--brick)">${r.pct} % évalué</small>`:""}`;td.style.background=r.note===null?"":r.note<8?"#fde2e2":r.note<10?"#ffedd1":r.note<14?"#e3f3d2":"#bfe3a5"}
+  await majEleves(E);return}
+ if(e.target.dataset.evobs!==undefined){const f=FI.get(ccfCur);if(!f)return;const E=(f.eleves||[]).map(x=>({...x}));const i=+e.target.dataset.evobs;if(!E[i])return;E[i].obs=e.target.value.trim();f.eleves=E;await majEleves(E);return}
  const m=e.target.closest(".ms");if(m&&e.target.type==="checkbox"){const c=[...m.querySelectorAll("input[type=checkbox]:checked")].map(i=>i.value);m.querySelector(":scope>button").innerHTML=c.length?c.map(k=>`<span class="chip"><b>${esc(k)}</b></span>`).join(""):`<span class="k">Aucun choix</span>`;return}
  if(e.target.dataset.eqniv&&db){const id=e.target.dataset.eqniv,v=[...document.querySelectorAll(`[data-eqniv="${CSS.escape(id)}"]:checked`)].map(i=>i.value);await ecrire("equipe/"+id,{niveaux:v},"Niveaux enregistrés");tout();return}
  const q=e.target.id.match(/^eq([nr])-(.+)$/);if(q&&db){await ecrire("equipe/"+q[2],{[q[1]==="n"?"nom":"role"]:e.target.value.trim()},"Enregistré");e.target.blur();tout()}
@@ -1006,6 +1060,7 @@ route();tout();
  db.collection("sequences").onSnapshot(sn=>{SEQ.clear();sn.docs.forEach(d=>{const x=d.data();if(NIV.some(n=>n.id===x.niveau))SEQ.set(d.id,{id:d.id,...x})});if(!sn.metadata.fromCache)a=true;fin();tout()},()=>{clearTimeout(tm);$("etat").textContent="Données indisponibles pour le moment"});
  db.collection("pfmp").onSnapshot(sn=>{PF.clear();sn.docs.forEach(d=>{const x=d.data();if(NIV.some(n=>n.id===x.niveau))PF.set(d.id,x)});if(!sn.metadata.fromCache)b=true;fin();tout()},()=>{});
  db.collection("classes").onSnapshot(sn=>{CL.clear();sn.docs.forEach(d=>CL.set(d.id,d.data()));rRemplacement()},()=>{});
+ db.collection("fiches").onSnapshot(sn=>{FI.clear();sn.docs.forEach(d=>FI.set(d.id,d.data()));rCcf()},()=>{});
  db.collection("remarques").onSnapshot(sn=>{RQ.clear();sn.docs.forEach(d=>RQ.set(d.id,d.data()));rRq();rQui()},()=>{});
  db.collection("criteres").onSnapshot(sn=>{CR.clear();sn.docs.forEach(d=>CR.set(d.id,d.data()));if(!document.activeElement?.closest?.("#evListe"))rEval();if(ouvert&&!edition)rPanneau()},()=>{});
  db.collection("equipe").onSnapshot(sn=>{EQ.clear();sn.docs.forEach(d=>EQ.set(d.id,d.data()));tout()},()=>{});
