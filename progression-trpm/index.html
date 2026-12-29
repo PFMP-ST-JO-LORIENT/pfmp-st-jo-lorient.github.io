@@ -31,8 +31,8 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--brick);outline-offs
 <script src="data/seed-trpm.js"></script>
 <script src="js/store.js"></script>
 <script src="js/maj.js"></script>
-<meta name="prog-version" content="2026-12-29T15:51:20Z">
-<meta name="prog-note" content="Saisie simplifiée : séquence en 1 minute, séance cochée en un clic, objectif et lien de cours par séance">
+<meta name="prog-version" content="2026-12-29T15:52:23Z">
+<meta name="prog-note" content="Nouvel onglet Progression : la progression complète sur la formation">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#dc1373">
 </head>
 <body>
@@ -52,7 +52,7 @@ nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -4px 0 var(--brick)}
 <header><div class="wrap">
 <img class="logo" src="logo.png" alt="Saint Joseph La Salle Lorient"><h1>Progressions pédagogiques<span>Secteur productique · Bac pro TRPM</span></h1>
 <div id="etat">Chargement…</div><button id="espBtn" class="vue-btn" title="Revenir au choix de l'espace"></button><button id="vueBtn" class="vue-btn" hidden style="display:none"></button>
-<nav id="nav"><a href="#accueil">Accueil</a><a href="#remplacement">Remplacement</a><a href="#saisie">Ma saisie</a><a href="#classes">Classes</a><a href="#pfmp">PFMP</a><a href="#couverture">Couverture</a><a href="#ccf">CCF</a><a href="#evaluations">Évaluations</a><a href="#equipe">Équipe</a><a href="#inspection">Inspection</a></nav>
+<nav id="nav"><a href="#accueil">Accueil</a><a href="#remplacement">Remplacement</a><a href="#saisie">Ma saisie</a><a href="#progression">Progression</a><a href="#classes">Classes</a><a href="#pfmp">PFMP</a><a href="#couverture">Couverture</a><a href="#ccf">CCF</a><a href="#evaluations">Évaluations</a><a href="#equipe">Équipe</a><a href="#inspection">Inspection</a></nav>
 </div><div class="etoile" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></header>
 
 <style>
@@ -94,6 +94,14 @@ body.vue-ens #nav a[href="#couverture"],body.vue-ens #nav a[href="#evaluations"]
 .express label{display:grid;gap:4px;font-weight:700;font-size:14px}.express .xl{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
 .express input,.express select,.express textarea{padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:400;background:transparent;color:inherit;width:100%}
 .mesl{display:grid;gap:4px}.qf{justify-self:start;border:1px solid var(--done);color:var(--done);background:transparent;border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.pgf{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:0 0 16px}.pgf label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.pgf select{padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--panel);color:inherit;min-width:200px}
+#pgTab{overflow-x:auto}#pgTab table{border-collapse:separate;border-spacing:0;width:100%;min-width:1100px;background:var(--panel);border:1px solid var(--line);border-radius:14px;font-size:14px}
+#pgTab th{position:sticky;top:0;background:var(--soft);text-align:left;padding:10px;font-size:13px;border-bottom:1px solid var(--line)}
+#pgTab td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}#pgTab tr.pg-an td{background:color-mix(in srgb,var(--bleu) 8%,var(--panel));font-weight:700;font-size:16px}
+#pgTab tr.pg-pf td{background:color-mix(in srgb,#fbba1a 18%,var(--panel))}#pgTab .cd{display:inline-block;margin:1px 3px 1px 0;padding:1px 6px;border-radius:6px;background:var(--soft);font-size:12px;font-weight:700}
+#pgTab .vide2{color:var(--brick);font-weight:600}#pgTab tr[data-id]{cursor:pointer}#pgTab tr[data-id]:hover td{background:color-mix(in srgb,var(--ink) 4%,var(--panel))}
+@media print{body.imprime-pg *{visibility:hidden}body.imprime-pg #pgTab,body.imprime-pg #pgTab *{visibility:visible}body.imprime-pg #pgTab{position:absolute;left:0;top:0;width:100%}#pgTab table{min-width:0;font-size:9pt}@page{size:A4 landscape;margin:8mm}}
 .qui .card{cursor:pointer;gap:8px}.qui .card:hover{border-color:var(--ink)}
 .qui .ini{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;flex:none}
 .qui .hd{display:flex;gap:12px;align-items:center}.qui .hd b{font-size:20px;line-height:1.2}
@@ -273,6 +281,13 @@ details.plus summary{cursor:pointer;font-weight:700;min-height:32px;display:flex
 .grille th{background:var(--soft)}
 @media(max-width:700px){.cr{grid-template-columns:1fr}}
 </style>
+<section class="view" id="v-progression">
+<h2 class="big">La progression sur la formation</h2>
+<p class="lead">Qui fait quoi, quand, sur quels systèmes, avec quels objectifs, et ce qui est travaillé et évalué : compétences, savoirs, tâches. Filtrez par classe ou par enseignant, puis imprimez ou exportez pour Excel.</p>
+<div class="pgf noprint"><label>Classe<select id="pgNiv"><option value="">Toutes les années</option></select></label><label>Enseignant<select id="pgEns"><option value="">Toute l'équipe</option></select></label>
+<button class="btn ghost" id="pgCsv">Exporter pour Excel</button><button class="btn ghost" id="pgPrint">Imprimer</button></div>
+<div id="pgTab"></div>
+</section>
 <section class="view" id="v-ccf">
 <h2 class="big">Préparer et conduire un CCF</h2>
 <p class="lead">Tout ce qu'il faut savoir pour chaque épreuve, d'après le référentiel : ce qui est évalué, quand, où, combien de temps, par qui, ce que l'élève doit produire et le dossier à constituer. En bas : ce que prévoit notre progression.</p>
@@ -659,6 +674,7 @@ function express(){const nv0=(EQ.get(moi)?.niveaux||[])[0]||NIV[0].id,r=refs(nv0
  <label>Titre de la séquence<input id="xTitre" placeholder="Ex. : Tournage d'un axe épaulé"></label>
  <label>Mois de début<select id="xMois">${MOIS.map((m,i)=>`<option value="${i}">${esc(m)}</option>`).join("")}</select></label>
  <label>Nombre de semaines<input id="xSem" type="number" min="1" max="20" value="3"></label></div>
+ <label>Systèmes et machines utilisés<input id="xMach" placeholder="Ex. : tour conventionnel, centre d'usinage DMG, MMT"></label>
  <label>Objectif : à la fin, l'élève sait…<input id="xObj" placeholder="Ex. : réaliser un axe épaulé au tour conventionnel en respectant les cotes"></label>
  <div style="margin-top:10px"><span class="xl">Compétences travaillées</span>${ms("qxc",r.c,[],"Choisir dans la liste (plusieurs possibles)")}</div>
  <label style="margin-top:10px">Les séances : une ligne par séance, sous la forme « titre : objectif »<textarea id="xSea" rows="5" placeholder="Découverte du tour : identifier les organes et les règles de sécurité&#10;Montage de la pièce : monter et centrer la pièce en mandrin&#10;Usinage : réaliser les diamètres à ± 0,1"></textarea></label>
@@ -715,6 +731,18 @@ function rEqVisuel(){const el=$("eqVisuel");if(!el)return;const m=[...EQ.entries
  m.map(([id,p])=>{const l=all.filter(s=>s.enseignant===id),st=stats(l),r=retards().some(x=>x.ens===id),dern=l.filter(s=>s.majLe).sort((a,b)=>a.majLe<b.majLe?1:-1)[0];
   return `<div class="card"><span style="display:flex;gap:12px;align-items:center">${anneau(st.pf,"var(--done)")}<span><b style="font-size:18px">${esc(p.nom)}</b><br><span class="k">${classesDe(id).map(n=>esc(n.nom)).join(" · ")||"classes à renseigner"}</span></span></span>
   <span class="k">${st.f}/${st.n} séquences · ${st.sf}/${st.sa} séances · fiches ${st.comp} %</span><span class="k" style="font-weight:700;color:${r?"var(--brick)":"var(--done)"}">${r?"Mise à jour attendue":"À jour"}${dern?` · dernière saisie ${esc(ilya(dern.majLe))}`:""}</span></div>`}).join("")}
+function pgLignes(){const fn=$("pgNiv")?.value||"",fe=$("pgEns")?.value||"";
+ return NIV.filter(n=>!fn||n.id===fn).map(n=>[n,seqs(n.id).filter(s=>!fe||s.enseignant===fe||s.pfmp).sort((a,b)=>a.ordre-b.ordre)])}
+function rProg(){const el=$("pgTab");if(!el)return;if(document.activeElement?.closest?.(".pgf"))return;
+ const sn=$("pgNiv"),se=$("pgEns");if(sn&&sn.options.length===1)sn.insertAdjacentHTML("beforeend",NIV.map(n=>`<option value="${n.id}">${esc(n.long)}</option>`).join(""));
+ if(se){const v=se.value;se.innerHTML=`<option value="">Toute l'équipe</option>`+[...EQ.entries()].sort((x,y)=>(x[1].ordre||0)-(y[1].ordre||0)).map(([id,p])=>`<option value="${esc(id)}">${esc(p.nom)}</option>`).join("");se.value=v}
+ const cd=l=>(l||[]).length?(l||[]).map(k=>`<span class="cd" title="${esc(LAB[k]||"")}">${esc(k)}</span>`).join(""):`<span class="vide2">à renseigner</span>`;
+ const rows=pgLignes().map(([n,l])=>`<tr class="pg-an"><td colspan="10"><i class="dot" style="background:${n.c}"></i> ${esc(n.long)} · ${l.filter(s=>!s.pfmp).length} séquences</td></tr>`+l.map(s=>s.pfmp?`<tr class="pg-pf"><td>${esc(periode(s))}</td><td colspan="9"><b>${esc(s.titre)}</b> · période en entreprise</td></tr>`:
+  `<tr data-id="${esc(s.id)}"><td>${esc(periode(s))}</td><td><b>${esc(s.titre)}</b><br><span class="k">${esc(ST[s.statut]?.l||"")} · ${sea(s).filter(x=>x.fait).length}/${sea(s).length} séances</span></td><td>${esc(prof(s.enseignant))||`<span class="vide2">à désigner</span>`}</td><td>${esc([s.machines,s.support].filter(Boolean).join(" · "))||`<span class="vide2">à renseigner</span>`}</td><td>${esc(s.objectif)||`<span class="vide2">à renseigner</span>`}</td><td>${cd(s.competences)}</td><td>${cd(s.savoirs)}</td><td>${cd(s.taches)}</td><td>${esc(evals(s).join(", "))||"—"}</td><td>${s.niveauAttendu?esc(NA[s.niveauAttendu].l):"—"}</td></tr>`).join("")).join("");
+ el.innerHTML=`<table><thead><tr><th>Quand</th><th>Séquence</th><th>Qui</th><th>Systèmes, machines, supports</th><th>Objectif</th><th>Compétences</th><th>Savoirs</th><th>Tâches</th><th>Évaluation</th><th>Niveau attendu</th></tr></thead><tbody>${rows||`<tr><td colspan="10" class="vide">Aucune séquence pour ce filtre.</td></tr>`}</tbody></table>`}
+function pgCsv(){const q=v=>`"${String(v??"").replace(/"/g,'""')}"`,L=[["Classe","Quand","Séquence","Statut","Enseignant","Systèmes, machines, supports","Objectif","Compétences","Savoirs","Tâches","Évaluation","Niveau attendu","Séances"]];
+ pgLignes().forEach(([n,l])=>l.forEach(s=>L.push(s.pfmp?[n.long,periode(s),s.titre,"PFMP","","","","","","","","",""]:[n.long,periode(s),s.titre,ST[s.statut]?.l||"",prof(s.enseignant),[s.machines,s.support].filter(Boolean).join(" · "),s.objectif||"",(s.competences||[]).map(k=>k+" "+(LAB[k]||"")).join(" | "),(s.savoirs||[]).map(k=>k+" "+(LAB[k]||"")).join(" | "),(s.taches||[]).map(k=>k+" "+(LAB[k]||"")).join(" | "),evals(s).join(", "),s.niveauAttendu?NA[s.niveauAttendu].l:"",sea(s).map(x=>x.titre+(x.obj?" : "+x.obj:"")).join(" | ")])));
+ return "\ufeff"+L.map(r=>r.map(q).join(";")).join("\r\n")}
 function rAccueil(){rSuivi();rRetards();rQui();rMonTravail();rEqVisuel();
  $("accCards").innerHTML=NIV.map(n=>{const l=seqs(n.id),s=enCours(n.id),p=prochainePF(n.id),f=l.filter(x=>x.statut==="Faite").length;
  return `<button class="card" data-n="${n.id}" style="border-top:6px solid ${n.c}"><span class="nom"><i class="dot" style="background:${n.c}"></i>${esc(n.long)}</span>${barre(l)}<span class="k">${f} séquence${f>1?"s":""} faite${f>1?"s":""} sur ${l.length}</span>
@@ -829,8 +857,8 @@ function ouvrir(id){ouvert=id;edition=false;rPanneau();$("panneau").classList.ad
 function fermer(){$("panneau").classList.remove("on");ouvert=null;edition=false}
 async function ecrire(path,data,ok){if(!db){msg("Connexion aux données impossible pour le moment");return}
  try{if(path.startsWith("sequences/"))data={...data,majLe:new Date().toISOString()};await db.doc(path).update(data);if(ok)msg(ok)}catch(e){msg(e?.code==="invalid_argument"?"Vous avez un accès en lecture seule":"Enregistrement impossible, réessayez")}}
-function tout(){rRemplacement();rInspection();rEval();rCcf();rSaisie();rAccueil();rClasses();rPfmp();rCouv();rEquipe();if(ouvert&&!edition)rPanneau()}
-const VUES=["accueil","remplacement","saisie","classes","pfmp","couverture","ccf","evaluations","equipe","inspection"];
+function tout(){rProg();rRemplacement();rInspection();rEval();rCcf();rSaisie();rAccueil();rClasses();rPfmp();rCouv();rEquipe();if(ouvert&&!edition)rPanneau()}
+const VUES=["accueil","remplacement","saisie","progression","classes","pfmp","couverture","ccf","evaluations","equipe","inspection"];
 let vueEns=(()=>{try{return localStorage.getItem("vue")==="ens"}catch{return false}})();
 const ADMV=["couverture","evaluations","equipe","inspection"];
 const estAdmin=()=>!db||db.mode!=="supabase"||db.role==="admin";
@@ -870,10 +898,12 @@ document.addEventListener("click",async e=>{
  if(t.id==="xOk"&&db){const ti=$("xTitre").value.trim();if(!ti){$("xMsg").textContent="Indiquez au moins le titre.";$("xTitre").focus();return}
   const nv=$("xNiv").value,l=seqs(nv),o=(l.at(-1)?.ordre||0)+1,id=`${nv}-${String(o).padStart(2,"0")}-${Date.now().toString(36)}`,m0=+$("xMois").value,m1=Math.min(MOIS.length-1,m0+Math.max(0,Math.ceil((+$("xSem").value||3)/4)-1));
   const se=$("xSea").value.split("\n").map(x=>x.trim()).filter(Boolean).map((x,i)=>{const j=x.indexOf(":");return {id:"s"+Date.now().toString(36)+i,titre:(j>0?x.slice(0,j):x).trim(),obj:j>0?x.slice(j+1).trim():"",duree:2,deroule:"",fait:false}});
-  try{await db.doc("sequences/"+id).set({niveau:nv,ordre:o,periode:"",m0,m1,titre:ti,objectif:$("xObj").value.trim(),cours:"",support:"",machines:"",competences:ck("qxc"),savoirs:[],taches:[],seances:se,niveauAttendu:2,enseignant:moi,evals:["Formative"],evaluation:"",ressources:"",dateFin:"",remarques:"",statut:"A venir",pfmp:null,majLe:new Date().toISOString()});
+  try{await db.doc("sequences/"+id).set({niveau:nv,ordre:o,periode:"",m0,m1,titre:ti,objectif:$("xObj").value.trim(),cours:"",support:"",machines:$("xMach").value.trim(),competences:ck("qxc"),savoirs:[],taches:[],seances:se,niveauAttendu:2,enseignant:moi,evals:["Formative"],evaluation:"",ressources:"",dateFin:"",remarques:"",statut:"A venir",pfmp:null,majLe:new Date().toISOString()});
    document.activeElement?.blur();msg("Séquence enregistrée");rSaisie();rAccueil()}catch{$("xMsg").textContent="Enregistrement impossible : accès en lecture seule ?"}return}
  if(t.dataset.qf&&db){const s=SEQ.get(t.dataset.qf);if(!s)return;const l=sea(s).map(x=>({...x})),i=l.findIndex(x=>!x.fait);if(i<0)return;l[i].fait=true;const x=new Date();l[i].date=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
   const d={seances:l};if(s.statut==="A venir")d.statut="En cours";if(l.every(y=>y.fait))d.statut="Faite";await ecrire("sequences/"+s.id,d,"Séance cochée");return}
+ if(t.id==="pgPrint"){document.body.classList.add("imprime-pg");const fin=()=>{document.body.classList.remove("imprime-pg");removeEventListener("afterprint",fin)};addEventListener("afterprint",fin);print();return}
+ if(t.id==="pgCsv"){const dl=window.Store.downloads;if(!dl)return;try{await dl.save({filename:`Progression ${DIP==="CAP"?"CAP CIP":"bac pro TRPM"}.csv`,data:pgCsv()});msg("Fichier téléchargé : ouvrez-le avec Excel")}catch{msg("Téléchargement impossible")}return}
  if(t.id==="espBtn"){window.changerEspace?.();return}
  if(t.id==="vueBtn"){vueEns=!vueEns;try{localStorage.setItem("vue",vueEns?"ens":"adm")}catch{}profil();route();return}
  if(t.dataset.sjdl){const ep=EPR[DIP].find(e=>e.id===t.dataset.sjdl);if(!document.querySelector("[data-sjc]:checked")){$("sjEtat").textContent="Cochez au moins une compétence.";return}const dl=window.Store.downloads;if(!dl){$("sjEtat").textContent="Téléchargement indisponible ici.";return}
@@ -916,6 +946,8 @@ document.addEventListener("change",async e=>{
 });
 $("panneau").addEventListener("click",e=>{if(e.target.id==="panneau")fermer()});
 addEventListener("keydown",e=>{if(e.key!=="Escape")return;const m=document.querySelector(".ms.ouv");if(m){m.classList.remove("ouv");return}if(ouvert)fermer()});
+$("pgTab").addEventListener("click",e=>{const r=e.target.closest("tr[data-id]");if(r)ouvrir(r.dataset.id)});
+$("pgNiv").addEventListener("change",()=>{document.activeElement?.blur();rProg()});$("pgEns").addEventListener("change",()=>{document.activeElement?.blur();rProg()});
 $("pfGrille").addEventListener("change",async e=>{const m=e.target.id.match(/^pf-(.+)-(\d)-([df])$/);if(!m||!db)return;
  const path=`pfmp/${m[1]}-${m[2]}`,d={[m[3]==="d"?"debut":"fin"]:e.target.value};
  try{const ref=db.doc(path),g=await ref.get();if(g.exists)await ref.update(d);else await ref.set({niveau:m[1],n:+m[2],debut:"",fin:"",...d});msg("Date enregistrée")}catch{msg("Enregistrement impossible")}
