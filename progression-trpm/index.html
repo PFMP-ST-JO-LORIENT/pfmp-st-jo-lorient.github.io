@@ -31,8 +31,8 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--brick);outline-offs
 <script src="data/seed-trpm.js"></script>
 <script src="js/store.js"></script>
 <script src="js/maj.js"></script>
-<meta name="prog-version" content="2026-12-29T17:11:48Z">
-<meta name="prog-note" content="Nouvel onglet Notes CCF : la notation des élèves">
+<meta name="prog-version" content="2026-12-29T19:30:14Z">
+<meta name="prog-note" content="Nouvel onglet Tableau de bord : séquences, séances, évaluations et carte des compétences">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#dc1373">
 </head>
 <body>
@@ -52,7 +52,7 @@ nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -4px 0 var(--brick)}
 <header><div class="wrap">
 <img class="logo" src="logo.png" alt="Saint Joseph La Salle Lorient"><h1>Progressions pédagogiques<span>Secteur productique · Bac pro TRPM</span></h1>
 <div id="etat">Chargement…</div><button id="espBtn" class="vue-btn" title="Revenir au choix de l'espace"></button><button id="vueBtn" class="vue-btn" hidden style="display:none"></button>
-<nav id="nav"><a href="#accueil">Accueil</a><a href="#remplacement">Remplacement</a><a href="#saisie">Ma saisie</a><a href="#progression">Progression</a><a href="#classes">Classes</a><a href="#pfmp">PFMP</a><a href="#couverture">Couverture</a><a href="#ccf">CCF</a><a href="#notes">Notes CCF</a><a href="#evaluations">Évaluations</a><a href="#equipe">Équipe</a><a href="#inspection">Inspection</a><a href="#remarques" id="navRq">Remarques</a></nav>
+<nav id="nav"><a href="#accueil">Accueil</a><a href="#tdb">Tableau de bord</a><a href="#remplacement">Remplacement</a><a href="#saisie">Ma saisie</a><a href="#progression">Progression</a><a href="#classes">Classes</a><a href="#pfmp">PFMP</a><a href="#couverture">Couverture</a><a href="#ccf">CCF</a><a href="#notes">Notes CCF</a><a href="#evaluations">Évaluations</a><a href="#equipe">Équipe</a><a href="#inspection">Inspection</a><a href="#remarques" id="navRq">Remarques</a></nav>
 </div><div class="etoile" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></header>
 
 <style>
@@ -114,6 +114,16 @@ body.vue-ens #nav a[href="#couverture"],body.vue-ens #nav a[href="#evaluations"]
 .rq .rep{border-left:4px solid var(--bleu);padding:6px 12px;background:color-mix(in srgb,var(--bleu) 6%,transparent);border-radius:6px}
 .rqadm{display:grid;grid-template-columns:180px minmax(0,1fr) auto;gap:8px;align-items:start}@media(max-width:700px){.rqadm{grid-template-columns:1fr}}
 #navRq b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--brick);color:#fff;font-size:12px;margin-left:4px;padding:0 5px}
+.tdbk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
+.tdbk>div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;gap:8px}.tdbk b{font-size:34px;line-height:1}.tdbk span{color:var(--mute);font-size:14px}
+.jauge{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;display:flex}.jauge i{display:block;height:100%}
+.tdbh{font-size:24px;margin:30px 0 10px}.tdbe{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.tdbe>div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;gap:10px}
+.tdbe .lg{display:grid;grid-template-columns:120px 1fr 64px;gap:8px;align-items:center;font-size:14px}.tdbe .lg b{text-align:right;font-size:14px}
+.tdbleg{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px;font-size:14px}.tdbleg span{display:flex;gap:6px;align-items:center}.tdbleg i{width:16px;height:16px;border-radius:4px;display:inline-block}
+.tdbg{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:10px;display:grid;gap:8px}
+.tdbg .t{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700}.tdbg .cs{display:flex;flex-wrap:wrap;gap:6px}
+.tdbg .cs span{min-width:54px;padding:6px 8px;border-radius:8px;font-size:12px;font-weight:700;text-align:center;cursor:help}
 .qui .card{cursor:pointer;gap:8px}.qui .card:hover{border-color:var(--ink)}
 .qui .ini{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;flex:none}
 .qui .hd{display:flex;gap:12px;align-items:center}.qui .hd b{font-size:20px;line-height:1.2}
@@ -293,6 +303,16 @@ details.plus summary{cursor:pointer;font-weight:700;min-height:32px;display:flex
 .grille th{background:var(--soft)}
 @media(max-width:700px){.cr{grid-template-columns:1fr}}
 </style>
+<section class="view" id="v-tdb">
+<h2 class="big">Tableau de bord</h2>
+<p class="lead">L'avancement de l'équipe en un coup d'œil : séquences, séances, évaluations et compétences du référentiel. Tout se met à jour en direct.</p>
+<div class="pgf noprint"><label>Classe<select id="tdbNiv"><option value="">Toute la formation</option></select></label></div>
+<div id="tdbKpi" class="tdbk"></div>
+<h3 class="tdbh">Par enseignant</h3><div id="tdbEns" class="tdbe"></div>
+<h3 class="tdbh">Les compétences du référentiel</h3><p class="k" style="margin:-4px 0 10px">Chaque case est une compétence. Survolez-la pour lire son intitulé.</p>
+<div class="tdbleg"><span><i style="background:var(--soft);border:1px dashed var(--line)"></i>Non prévue</span><span><i style="background:#cfe3f3"></i>Prévue</span><span><i style="background:#8fc2e8"></i>Travaillée</span><span><i style="background:#7cc242"></i>Évaluée</span><span><i style="background:#2e8b32"></i>Évaluée en CCF</span></div>
+<div id="tdbComp"></div>
+</section>
 <section class="view" id="v-notes">
 <h2 class="big">Noter mes élèves en CCF</h2>
 <p class="lead">1. Préparez et enregistrez le sujet dans l'onglet CCF. 2. Ici, cliquez sur « Noter » devant le sujet. 3. Collez la liste des élèves, puis choisissez le niveau de chaque élève pour chaque question : la note sur 20 se calcule toute seule.</p>
@@ -817,6 +837,25 @@ function rRq(){const el=$("rqListe");if(!el)return;const adm=estAdmin(),nb=[...R
  el.innerHTML=l.length?l.map(([id,r])=>`<div class="rq"><span class="st" style="background:color-mix(in srgb,${RQST[r.statut]||"var(--mute)"} 16%,transparent);color:${RQST[r.statut]||"var(--mute)"}">${esc(r.statut||"Nouvelle")}</span><b>${esc(r.type||"")} · ${esc(r.ecran||"")}</b><span>${esc(r.texte||"").replace(/\n/g,"<br>")}</span><span class="k">${esc(r.auteur||"Anonyme")} · ${r.date?esc(new Date(r.date).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})):""}</span>
   ${r.reponse?`<div class="rep"><span class="k">Réponse de l'administration</span><br>${esc(r.reponse).replace(/\n/g,"<br>")}</div>`:""}
   ${adm?`<div class="rqadm"><select data-rqst="${esc(id)}" aria-label="Statut">${Object.keys(RQST).map(s=>`<option ${s===r.statut?"selected":""}>${s}</option>`).join("")}</select><textarea data-rqrep="${esc(id)}" rows="2" placeholder="Votre réponse à l'enseignant" aria-label="Réponse">${esc(r.reponse||"")}</textarea><span style="display:grid;gap:6px"><button class="btn" data-rqsave="${esc(id)}">Enregistrer</button><button class="btn ghost" data-rqdel="${esc(id)}">Supprimer</button></span></div>`:""}</div>`).join(""):`<p class="vide">Aucune remarque pour l'instant.</p>`}
+function etatComp(l){const m=new Map(),r=(k,v)=>{if((m.get(k)||0)<v)m.set(k,v)};
+ l.forEach(s=>{const ev=evals(s),ccf=ev.some(e=>e.startsWith("CCF")),f=s.statut==="Faite",c=s.statut==="En cours";(s.competences||[]).forEach(k=>r(k,f&&ccf?4:f&&ev.length?3:(f||c)?2:1))});
+ [...FI.values()].filter(x=>!x.dip||x.dip===DIP).forEach(x=>LIGNES(x).forEach((o,i)=>{if((x.eleves||[]).some(e=>[0,1,2,3].includes(e.n?.[i])))r(o.c,4)}));return m}
+function rTdb(){const el=$("tdbKpi");if(!el)return;const sn=$("tdbNiv");if(sn&&sn.options.length===1)sn.insertAdjacentHTML("beforeend",NIV.map(n=>`<option value="${n.id}">${esc(n.long)}</option>`).join(""));
+ const fn=sn?.value||"",L=[...SEQ.values()].filter(s=>!s.pfmp&&(!fn||s.niveau===fn)),st=stats(L),F=[...FI.values()].filter(x=>(!x.dip||x.dip===DIP)),notes=F.reduce((a,x)=>a+(x.eleves||[]).filter(e=>calcNote(x,e).note!==null).length,0);
+ const ref=refComps(DIP),E=etatComp(L),cov=ref.filter(([k])=>(E.get(k)||0)>=1).length,evc=ref.filter(([k])=>(E.get(k)||0)>=3).length,pc=(a,b)=>b?Math.round(a/b*100):0;
+ const jg=(parts)=>`<span class="jauge">${parts.map(([v,c])=>`<i style="width:${v}%;background:${c}"></i>`).join("")}</span>`;
+ el.innerHTML=`<div><span>Séquences faites</span><b>${st.f}<small style="font-size:18px;color:var(--mute)"> / ${st.n}</small></b>${jg([[pc(st.f,st.n),"var(--done)"],[pc(st.c,st.n),"#8fc2e8"]])}<span>${st.c} en cours</span></div>
+ <div><span>Séances faites</span><b>${st.sf}<small style="font-size:18px;color:var(--mute)"> / ${st.sa}</small></b>${jg([[pc(st.sf,st.sa),"var(--done)"]])}<span>${pc(st.sf,st.sa)} % de l'année réalisée</span></div>
+ <div><span>Évaluations</span><b>${L.filter(s=>evals(s).length).length}</b>${jg([[pc(L.filter(s=>evals(s).some(e=>e.startsWith("CCF"))).length,Math.max(1,L.filter(s=>evals(s).length).length)),"#2e8b32"]])}<span>${L.filter(s=>evals(s).some(e=>e.startsWith("CCF"))).length} avec CCF · ${F.length} sujet(s) CCF · ${notes} note(s)</span></div>
+ <div><span>Compétences évaluées</span><b>${pc(evc,ref.length)} %</b>${jg([[pc(evc,ref.length),"#2e8b32"],[pc(cov-evc,ref.length),"#8fc2e8"]])}<span>${evc} sur ${ref.length} évaluées · ${pc(cov,ref.length)} % prévues dans la progression</span></div>`;
+ const m=[...EQ.entries()].sort((x,y)=>(x[1].ordre||0)-(y[1].ordre||0)),lg=(t,a,b,c)=>`<div class="lg"><span>${t}</span>${jg([[pc(a,b),c]])}<b>${a}/${b}</b></div>`;
+ $("tdbEns").innerHTML=m.length?m.map(([id,p])=>{const l=L.filter(s=>s.enseignant===id),s2=stats(l),Ei=etatComp(l),ci=ref.filter(([k])=>(Ei.get(k)||0)>=1).length,ce=ref.filter(([k])=>(Ei.get(k)||0)>=3).length,fi=F.filter(x=>x.ens===id),ne=fi.reduce((a,x)=>a+(x.eleves||[]).filter(e=>calcNote(x,e).note!==null).length,0);
+  return `<div><span style="display:flex;gap:12px;align-items:center">${anneau(s2.pf,"var(--done)")}<span><b style="font-size:19px">${esc(p.nom)}</b><br><span class="k">${classesDe(id).map(n=>esc(n.nom)).join(" · ")||"classes à renseigner"}</span></span></span>
+  ${lg("Séquences",s2.f,s2.n,"var(--done)")}${lg("Séances",s2.sf,s2.sa,"#7cc242")}${lg("Évaluations",l.filter(s=>evals(s).length&&s.statut==="Faite").length,l.filter(s=>evals(s).length).length,"#2e8b32")}${lg("Compétences évaluées",ce,ci,"var(--bleu)")}
+  <span class="k">${fi.length} sujet(s) CCF · ${ne} élève(s) noté(s) · fiches complètes ${s2.comp} %</span></div>`}).join(""):`<p class="vide">Aucun enseignant enregistré.</p>`;
+ const G=DIP==="CAP"?C_CAP:C_TRPM,col=v=>["var(--soft)","#cfe3f3","#8fc2e8","#7cc242","#2e8b32"][v||0],tx=v=>v>=3?"#fff":"var(--ink)";
+ $("tdbComp").innerHTML=G.map(([g,l])=>{const e=l.filter(([k])=>(E.get(k)||0)>=3).length,pv=l.filter(([k])=>(E.get(k)||0)>=1).length;return `<div class="tdbg"><span class="t"><span>${esc(g)}</span><span class="k">${e}/${l.length} évaluées · ${pv}/${l.length} prévues</span></span>${jg([[pc(e,l.length),"#2e8b32"],[pc(pv-e,l.length),"#8fc2e8"]])}
+  <span class="cs">${l.map(([k,v])=>{const s=E.get(k)||0;return `<span style="background:${col(s)};color:${tx(s)};${s?"":"border:1px dashed var(--line)"}" title="${esc(k)} · ${esc(v)} · ${["non prévue","prévue","travaillée","évaluée","évaluée en CCF"][s]}">${esc(k)}</span>`}).join("")}</span></div>`}).join("")}
 function rAccueil(){rSuivi();rRetards();rQui();rMonTravail();rEqVisuel();
  $("accCards").innerHTML=NIV.map(n=>{const l=seqs(n.id),s=enCours(n.id),p=prochainePF(n.id),f=l.filter(x=>x.statut==="Faite").length;
  return `<button class="card" data-n="${n.id}" style="border-top:6px solid ${n.c}"><span class="nom"><i class="dot" style="background:${n.c}"></i>${esc(n.long)}</span>${barre(l)}<span class="k">${f} séquence${f>1?"s":""} faite${f>1?"s":""} sur ${l.length}</span>
@@ -931,8 +970,8 @@ function ouvrir(id){ouvert=id;edition=false;rPanneau();$("panneau").classList.ad
 function fermer(){$("panneau").classList.remove("on");ouvert=null;edition=false}
 async function ecrire(path,data,ok){if(!db){msg("Connexion aux données impossible pour le moment");return}
  try{if(path.startsWith("sequences/"))data={...data,majLe:new Date().toISOString()};await db.doc(path).update(data);if(ok)msg(ok)}catch(e){msg(e?.code==="invalid_argument"?"Vous avez un accès en lecture seule":"Enregistrement impossible, réessayez")}}
-function tout(){rRq();rProg();rRemplacement();rInspection();rEval();rCcf();rSaisie();rAccueil();rClasses();rPfmp();rCouv();rEquipe();if(ouvert&&!edition)rPanneau()}
-const VUES=["accueil","remplacement","saisie","progression","classes","pfmp","couverture","ccf","notes","evaluations","equipe","inspection","remarques"];
+function tout(){rTdb();rRq();rProg();rRemplacement();rInspection();rEval();rCcf();rSaisie();rAccueil();rClasses();rPfmp();rCouv();rEquipe();if(ouvert&&!edition)rPanneau()}
+const VUES=["accueil","tdb","remplacement","saisie","progression","classes","pfmp","couverture","ccf","notes","evaluations","equipe","inspection","remarques"];
 let vueEns=(()=>{try{return localStorage.getItem("vue")==="ens"}catch{return false}})();
 const ADMV=["couverture","evaluations","equipe","inspection"];
 const estAdmin=()=>!db||db.mode!=="supabase"||db.role==="admin";
@@ -1045,6 +1084,7 @@ document.addEventListener("change",async e=>{
 $("panneau").addEventListener("click",e=>{if(e.target.id==="panneau")fermer()});
 addEventListener("keydown",e=>{if(e.key!=="Escape")return;const m=document.querySelector(".ms.ouv");if(m){m.classList.remove("ouv");return}if(ouvert)fermer()});
 $("pgTab").addEventListener("click",e=>{const r=e.target.closest("tr[data-id]");if(r)ouvrir(r.dataset.id)});
+$("tdbNiv").addEventListener("change",()=>{document.activeElement?.blur();rTdb()});
 $("pgNiv").addEventListener("change",()=>{document.activeElement?.blur();rProg()});$("pgEns").addEventListener("change",()=>{document.activeElement?.blur();rProg()});
 $("pfGrille").addEventListener("change",async e=>{const m=e.target.id.match(/^pf-(.+)-(\d)-([df])$/);if(!m||!db)return;
  const path=`pfmp/${m[1]}-${m[2]}`,d={[m[3]==="d"?"debut":"fin"]:e.target.value};
@@ -1065,7 +1105,7 @@ route();tout();
  db.collection("sequences").onSnapshot(sn=>{SEQ.clear();sn.docs.forEach(d=>{const x=d.data();if(NIV.some(n=>n.id===x.niveau))SEQ.set(d.id,{id:d.id,...x})});if(!sn.metadata.fromCache)a=true;fin();tout()},()=>{clearTimeout(tm);$("etat").textContent="Données indisponibles pour le moment"});
  db.collection("pfmp").onSnapshot(sn=>{PF.clear();sn.docs.forEach(d=>{const x=d.data();if(NIV.some(n=>n.id===x.niveau))PF.set(d.id,x)});if(!sn.metadata.fromCache)b=true;fin();tout()},()=>{});
  db.collection("classes").onSnapshot(sn=>{CL.clear();sn.docs.forEach(d=>CL.set(d.id,d.data()));rRemplacement()},()=>{});
- db.collection("fiches").onSnapshot(sn=>{FI.clear();sn.docs.forEach(d=>FI.set(d.id,d.data()));rCcf()},()=>{});
+ db.collection("fiches").onSnapshot(sn=>{FI.clear();sn.docs.forEach(d=>FI.set(d.id,d.data()));rCcf();rTdb()},()=>{});
  db.collection("remarques").onSnapshot(sn=>{RQ.clear();sn.docs.forEach(d=>RQ.set(d.id,d.data()));rRq();rQui()},()=>{});
  db.collection("criteres").onSnapshot(sn=>{CR.clear();sn.docs.forEach(d=>CR.set(d.id,d.data()));if(!document.activeElement?.closest?.("#evListe"))rEval();if(ouvert&&!edition)rPanneau()},()=>{});
  db.collection("equipe").onSnapshot(sn=>{EQ.clear();sn.docs.forEach(d=>EQ.set(d.id,d.data()));tout()},()=>{});
