@@ -31,8 +31,8 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--brick);outline-offs
 <script src="data/seed-cap.js"></script>
 <script src="js/store.js"></script>
 <script src="js/maj.js"></script>
-<meta name="prog-version" content="2026-12-29T19:30:14Z">
-<meta name="prog-note" content="Nouvel onglet Tableau de bord : séquences, séances, évaluations et carte des compétences">
+<meta name="prog-version" content="2026-12-29T19:33:37Z">
+<meta name="prog-note" content="Équipe : bouton Enregistrer, import des séquences et attribution des séquences sans enseignant">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#dc1373">
 </head>
 <body>
@@ -84,7 +84,7 @@ main{padding:28px 0 60px}
 #ccfFiche .avert{border-left:5px solid #fbba1a;background:var(--panel);padding:10px 14px;border-radius:8px;margin:10px 0}
 @media print{body.imprime-ccf *{visibility:hidden}body.imprime-ccf #ccfFiche,body.imprime-ccf #ccfFiche *{visibility:visible}body.imprime-ccf #ccfFiche{position:absolute;left:0;top:0;width:100%}body.imprime-ccf .noprint{display:none!important}#ccfFiche .bloc,#ccfFiche .ess div{break-inside:avoid}}
 .vue-btn{border:2px solid var(--brick);background:transparent;color:var(--brick);font:inherit;font-weight:700;font-size:14px;border-radius:999px;padding:6px 14px;cursor:pointer;margin-left:10px}
-body.vue-ens #nav a[href="#couverture"],body.vue-ens #nav a[href="#evaluations"],body.vue-ens #nav a[href="#equipe"],body.vue-ens #nav a[href="#inspection"],body.vue-ens [data-quiadm]{display:none}
+body.vue-ens .adm-only,body.vue-ens #nav a[href="#couverture"],body.vue-ens #nav a[href="#evaluations"],body.vue-ens #nav a[href="#equipe"],body.vue-ens #nav a[href="#inspection"],body.vue-ens [data-quiadm]{display:none}
 .eqlab{display:grid;gap:4px;font-weight:700;font-size:13px;color:var(--mute)}.eqlab input{color:var(--ink)}
 .eqniv{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:4px 0;display:grid;gap:6px}.eqniv legend{font-weight:700;font-size:13px;color:var(--mute);padding:0 4px}
 .eqniv label{display:flex;gap:8px;align-items:center;justify-content:flex-start;font-size:15px;cursor:pointer;text-align:left}.eqniv input[type=checkbox]{width:18px!important;min-width:18px;height:18px;flex:none;padding:0!important;margin:0;border:0}.eqniv .dot{flex:none}
@@ -149,7 +149,7 @@ button.card:hover{border-color:var(--ink)}
 <main class="wrap">
 <section class="view" id="v-accueil">
 <h2 class="big">Qui êtes-vous ?</h2>
-<p class="lead">Cliquez sur votre nom pour voir où vous en êtes.</p>
+<p class="lead">Cliquez sur votre nom pour voir où vous en êtes.<a href="#equipe" class="adm-only" style="margin-left:12px;font-weight:700;color:var(--brick)">Modifier l'équipe →</a></p>
 <div class="cards qui" id="accQui"></div>
 <div id="monTravail"></div>
 <h2 style="font-size:30px;margin:40px 0 6px">Le travail de l'équipe</h2>
@@ -382,6 +382,7 @@ details.plus summary{cursor:pointer;font-weight:700;min-height:32px;display:flex
 <section class="view" id="v-equipe">
 <h2 class="big">L'équipe</h2>
 <p class="lead">Saisissez le nom de chaque enseignant et cochez les niveaux sur lesquels il intervient : tout s'enregistre aussitôt et apparaît sur l'accueil. Chaque séquence est rattachée à un enseignant : un remplaçant sait qui contacter.</p>
+<div id="eqOrph"></div>
 <div class="eq" id="eqListe"></div>
 <button class="ajout" id="eqAjout">+ Ajouter un membre</button>
 <h3 style="font-size:22px;margin:32px 0 6px">Sauvegarde des données</h3>
@@ -907,7 +908,12 @@ function rEquipe(){
  $("eqListe").innerHTML=m.map(([id,p])=>{const l=[...SEQ.values()].filter(s=>s.enseignant===id),par=NIV.map(n=>[n,l.filter(s=>s.niveau===n.id).length]).filter(x=>x[1]);
   const nv=Array.isArray(p.niveaux)?p.niveaux:[];
   return `<div class="card"><label class="eqlab">Nom et prénom<input id="eqn-${esc(id)}" value="${esc(p.nom)}" placeholder="Ex. : Jean Dupont"></label><label class="eqlab">Rôle<input class="role" id="eqr-${esc(id)}" value="${esc(p.role)}" placeholder="Ex. : référent E31"></label>
-  <fieldset class="eqniv"><legend>Niveaux sur lesquels il intervient</legend>${NIV.map(n=>`<label><input type="checkbox" data-eqniv="${esc(id)}" value="${n.id}" ${nv.includes(n.id)?"checked":""}><i class="dot" style="background:${n.c}"></i>${esc(n.long)}</label>`).join("")}</fieldset><span class="k">${l.length} séquence${l.length>1?"s":""}</span><ul>${par.map(([n,c])=>`<li>${esc(n.nom)} : ${c}</li>`).join("")}</ul><button class="btn ghost" data-del="${esc(id)}" style="align-self:start">Retirer</button></div>`}).join("")||`<p class="vide">Aucun membre pour l'instant.</p>`;
+  <fieldset class="eqniv"><legend>Niveaux sur lesquels il intervient</legend>${NIV.map(n=>`<label><input type="checkbox" data-eqniv="${esc(id)}" value="${n.id}" ${nv.includes(n.id)?"checked":""}><i class="dot" style="background:${n.c}"></i>${esc(n.long)}</label>`).join("")}</fieldset><span class="k">${l.length} séquence${l.length>1?"s":""}</span><ul>${par.map(([n,c])=>`<li>${esc(n.nom)} : ${c}</li>`).join("")}</ul><span class="dl" style="align-self:start"><button class="btn" data-eqsave="${esc(id)}">Enregistrer</button><button class="btn ghost" data-del="${esc(id)}">Retirer</button></span></div>`}).join("")||`<p class="vide">Aucun membre pour l'instant.</p>`;
+ const orph=[...SEQ.values()].filter(s=>!s.pfmp&&(!s.enseignant||!EQ.has(s.enseignant))),oe=$("eqOrph");
+ const sd=window["SEED_"+DIP],vide=![...SEQ.values()].some(s=>!s.pfmp);
+ if(oe&&vide&&sd&&estAdmin()){oe.innerHTML=`<div class="bloc" style="border:2px solid var(--bleu);margin-bottom:16px"><b>Aucune séquence dans la base</b><p class="k" style="margin:4px 0 10px">Importez les ${Object.keys(sd.sequences||{}).length} séquences préparées (séances, PFMP, compétences). Votre équipe n'est pas modifiée : vous attribuerez ensuite les séquences à chacun.</p><button class="btn" id="eqImport">Importer les séquences préparées</button></div>`}
+ else if(oe)oe.innerHTML=orph.length?`<div class="bloc" style="border:2px solid #fbba1a;margin-bottom:16px"><b>${orph.length} séquence${orph.length>1?"s":""} sans enseignant</b><p class="k" style="margin:4px 0 10px">Elles étaient attribuées à un membre retiré ou à « Enseignant 1 à 4 ». Choisissez qui les reprend, classe par classe.</p>
+  ${NIV.map(n=>[n,orph.filter(s=>s.niveau===n.id)]).filter(x=>x[1].length).map(([n,l])=>`<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0"><span style="min-width:220px"><i class="dot" style="background:${n.c}"></i> ${esc(n.long)} : ${l.length} séquence${l.length>1?"s":""}</span><select id="orph-${n.id}" style="padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--panel);color:inherit">${m.map(([id,p])=>`<option value="${esc(id)}">${esc(p.nom)}</option>`).join("")}</select><button class="btn" data-orph="${n.id}">Attribuer</button></div>`).join("")}</div>`:"";
 }
 function chips(l,cl){return l?.length?`<div class="chips">${l.map(k=>`<span class="chip ${cl}"><b>${esc(k)}</b> ${esc(LAB[k]||"")}</span>`).join("")}</div>`:`<span class="k">Aucun</span>`}
 function lien(u){return /^https:\/\//.test(u||"")?`<a class="lien" href="${esc(u)}" target="_blank" rel="noopener">Ouvrir le dossier de la séquence</a>`:(u?esc(u):`<span class="k">Aucun lien pour l'instant</span>`)}
@@ -1049,6 +1055,10 @@ document.addEventListener("click",async e=>{
  if(t.dataset.id){ouvrir(t.dataset.id);return}
  if(t.id==="nvSeq"&&db){const nv=$("nvClasse").value,l=seqs(nv),o=(l.at(-1)?.ordre||0)+1,id=`${nv}-${String(o).padStart(2,"0")}-${Date.now().toString(36)}`;
   try{await db.doc("sequences/"+id).set({niveau:nv,ordre:o,periode:"",m0:0,m1:0,titre:"Nouvelle séquence",objectif:"",cours:"",support:"",machines:"",competences:[],savoirs:[],taches:[],seances:[],niveauAttendu:null,enseignant:moi,evaluation:"",ressources:"",dateFin:"",remarques:"",statut:"A venir",pfmp:null,majLe:new Date().toISOString()});ouvert=id;brouillon=[];edition=true;$("panneau").classList.add("on");setTimeout(()=>{rPanneau();$("e-titre")?.select()},300)}catch{msg("Création impossible : accès en lecture seule ?")}return}
+ if(t.id==="eqImport"&&db){const sd=window["SEED_"+DIP];if(!sd)return;t.disabled=true;t.textContent="Import en cours…";try{await db.importer(JSON.stringify({...sd,equipe:{}}));msg("Séquences importées : attribuez-les maintenant à l'équipe")}catch{msg("Import impossible");t.disabled=false}tout();return}
+ if(t.dataset.eqsave&&db){const id=t.dataset.eqsave;await ecrire("equipe/"+id,{nom:$("eqn-"+id).value.trim()||"Sans nom",role:$("eqr-"+id).value.trim()},"Membre enregistré");document.activeElement?.blur();tout();return}
+ if(t.dataset.orph&&db){const nv=t.dataset.orph,ens=$("orph-"+nv)?.value;if(!ens)return;const l=[...SEQ.values()].filter(s=>!s.pfmp&&s.niveau===nv&&(!s.enseignant||!EQ.has(s.enseignant)));t.disabled=true;for(const s of l){try{await db.doc("sequences/"+s.id).update({enseignant:ens,majLe:new Date().toISOString()})}catch{}}
+  const p=EQ.get(ens);if(p&&!(p.niveaux||[]).includes(nv))await ecrire("equipe/"+ens,{niveaux:[...(p.niveaux||[]),nv]});msg(`${l.length} séquence(s) attribuée(s) à ${p?.nom||""}`);tout();return}
  if(t.dataset.del){if(t.dataset.ok!=="1"){t.dataset.ok="1";t.textContent="Confirmer le retrait";return}try{await db.doc("equipe/"+t.dataset.del).delete();msg("Membre retiré")}catch{msg("Impossible")}return}
  if(t.id==="eqAjout"&&db){const o=Math.max(0,...[...EQ.values()].map(p=>p.ordre||0))+1;try{await db.doc("equipe/m"+Date.now().toString(36)).set({nom:"Nouveau membre",role:"",ordre:o})}catch{msg("Ajout impossible : accès en lecture seule ?")}return}
  if(t.id==="fx"||t.id==="annul"&&!edition){fermer();return}
