@@ -31,8 +31,8 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--brick);outline-offs
 <script src="data/seed-trpm.js"></script>
 <script src="js/store.js"></script>
 <script src="js/maj.js"></script>
-<meta name="prog-version" content="2026-12-29T15:19:37Z">
-<meta name="prog-note" content="Vue administration et vue enseignant, onglet CCF avec préparation du sujet">
+<meta name="prog-version" content="2026-12-29T15:21:01Z">
+<meta name="prog-note" content="Équipe : nom des enseignants et niveaux sur lesquels ils interviennent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#dc1373">
 </head>
 <body>
@@ -79,6 +79,9 @@ main{padding:28px 0 60px}
 @media print{body.imprime-ccf *{visibility:hidden}body.imprime-ccf #ccfFiche,body.imprime-ccf #ccfFiche *{visibility:visible}body.imprime-ccf #ccfFiche{position:absolute;left:0;top:0;width:100%}body.imprime-ccf .noprint{display:none!important}#ccfFiche .bloc,#ccfFiche .ess div{break-inside:avoid}}
 .vue-btn{border:2px solid var(--brick);background:transparent;color:var(--brick);font:inherit;font-weight:700;font-size:14px;border-radius:999px;padding:6px 14px;cursor:pointer;margin-left:10px}
 body.vue-ens #nav a[href="#couverture"],body.vue-ens #nav a[href="#evaluations"],body.vue-ens #nav a[href="#equipe"],body.vue-ens #nav a[href="#inspection"],body.vue-ens [data-quiadm]{display:none}
+.eqlab{display:grid;gap:4px;font-weight:700;font-size:13px;color:var(--mute)}.eqlab input{color:var(--ink)}
+.eqniv{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:4px 0;display:grid;gap:6px}.eqniv legend{font-weight:700;font-size:13px;color:var(--mute);padding:0 4px}
+.eqniv label{display:flex;gap:8px;align-items:center;justify-content:flex-start;font-size:15px;cursor:pointer;text-align:left}.eqniv input[type=checkbox]{width:18px!important;min-width:18px;height:18px;flex:none;padding:0!important;margin:0;border:0}.eqniv .dot{flex:none}
 .qui .card{cursor:pointer;gap:8px}.qui .card:hover{border-color:var(--ink)}
 .qui .ini{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;flex:none}
 .qui .hd{display:flex;gap:12px;align-items:center}.qui .hd b{font-size:20px;line-height:1.2}
@@ -300,7 +303,7 @@ details.plus summary{cursor:pointer;font-weight:700;min-height:32px;display:flex
 
 <section class="view" id="v-equipe">
 <h2 class="big">L'équipe</h2>
-<p class="lead">Cliquez sur un nom pour le corriger. Chaque séquence est rattachée à un enseignant : un remplaçant sait qui contacter.</p>
+<p class="lead">Saisissez le nom de chaque enseignant et cochez les niveaux sur lesquels il intervient : tout s'enregistre aussitôt et apparaît sur l'accueil. Chaque séquence est rattachée à un enseignant : un remplaçant sait qui contacter.</p>
 <div class="eq" id="eqListe"></div>
 <button class="ajout" id="eqAjout">+ Ajouter un membre</button>
 <h3 style="font-size:22px;margin:32px 0 6px">Sauvegarde des données</h3>
@@ -641,7 +644,7 @@ function rSaisie(){
  if(!moi||!EQ.has(moi)){$("mesSeq").innerHTML=`<p class="vide">Choisissez votre nom ci-dessus pour voir vos séquences.</p>`;return}
  const l=[...SEQ.values()].filter(s=>s.enseignant===moi&&!s.pfmp);
  const mesR=retards().filter(x=>x.ens===moi||l.some(s=>s.niveau===x.n.id));
- $("mesSeq").innerHTML=(mesR.length?`<div class="alerte">Pensez à mettre à jour ${mesR.map(x=>esc(x.n.long)+(x.j===null?" (jamais mise à jour)":` (il y a ${x.j} jours)`)).join(", ")} : cochez les séances faites et passez la séquence « En cours ». Un remplaçant s'appuie sur ces informations.</div>`:`<p class="k" style="color:var(--done);margin-bottom:8px">Vos classes sont à jour. Merci !</p>`)+`<div class="nouv"><select id="nvClasse" aria-label="Classe de la nouvelle séquence">${NIV.map(n=>`<option value="${n.id}">${esc(n.long)}</option>`).join("")}</select><button class="btn" id="nvSeq">+ Créer une séquence</button></div>`+NIV.map(n=>{const x=l.filter(s=>s.niveau===n.id).sort((a,b)=>a.ordre-b.ordre);return x.length?`<h3 style="font-size:20px;margin:18px 0 8px;display:flex;gap:8px;align-items:center"><i class="dot" style="background:${n.c}"></i>${esc(n.long)}</h3><div class="mes">${x.map(s=>{const mq=manque(s);return `<button class="card" data-id="${esc(s.id)}" data-ed="1"><span><span class="t" style="font-weight:700;font-size:17px">${esc(s.titre)}</span><br><span class="k">${esc(periode(s))}${seaTxt(s)?" · "+esc(seaTxt(s)):""}</span></span><span class="pill" style="${mq.length?"background:color-mix(in srgb,var(--brick) 14%,transparent);color:var(--brick)":"background:color-mix(in srgb,var(--done) 18%,transparent);color:var(--done)"}">${mq.length?"À compléter : "+esc(mq.join(", ")):"Fiche complète"}</span></button>`}).join("")}</div>`:""}).join("")+(l.length?"":`<p class="vide">Aucune séquence à votre nom pour l'instant : créez-en une ci-dessus.</p>`);
+ $("mesSeq").innerHTML=(mesR.length?`<div class="alerte">Pensez à mettre à jour ${mesR.map(x=>esc(x.n.long)+(x.j===null?" (jamais mise à jour)":` (il y a ${x.j} jours)`)).join(", ")} : cochez les séances faites et passez la séquence « En cours ». Un remplaçant s'appuie sur ces informations.</div>`:`<p class="k" style="color:var(--done);margin-bottom:8px">Vos classes sont à jour. Merci !</p>`)+`<div class="nouv"><select id="nvClasse" aria-label="Classe de la nouvelle séquence">${NIV.map(n=>`<option value="${n.id}" ${(EQ.get(moi)?.niveaux||[])[0]===n.id?"selected":""}>${esc(n.long)}</option>`).join("")}</select><button class="btn" id="nvSeq">+ Créer une séquence</button></div>`+NIV.map(n=>{const x=l.filter(s=>s.niveau===n.id).sort((a,b)=>a.ordre-b.ordre);return x.length?`<h3 style="font-size:20px;margin:18px 0 8px;display:flex;gap:8px;align-items:center"><i class="dot" style="background:${n.c}"></i>${esc(n.long)}</h3><div class="mes">${x.map(s=>{const mq=manque(s);return `<button class="card" data-id="${esc(s.id)}" data-ed="1"><span><span class="t" style="font-weight:700;font-size:17px">${esc(s.titre)}</span><br><span class="k">${esc(periode(s))}${seaTxt(s)?" · "+esc(seaTxt(s)):""}</span></span><span class="pill" style="${mq.length?"background:color-mix(in srgb,var(--brick) 14%,transparent);color:var(--brick)":"background:color-mix(in srgb,var(--done) 18%,transparent);color:var(--done)"}">${mq.length?"À compléter : "+esc(mq.join(", ")):"Fiche complète"}</span></button>`}).join("")}</div>`:""}).join("")+(l.length?"":`<p class="vide">Aucune séquence à votre nom pour l'instant : créez-en une ci-dessus.</p>`);
 }
 function seEd(){return `${brouillon.map((x,i)=>`<div class="se-ed"><b>${i+1}</b><input id="se-${i}-t" aria-label="Titre de la séance ${i+1}" value="${esc(x.titre)}" placeholder="Titre de la séance"><input id="se-${i}-d" aria-label="Durée en heures" type="number" min="0" step="0.5" value="${esc(x.duree)}" placeholder="h"><button type="button" class="x" data-serm="${i}" aria-label="Retirer la séance ${i+1}">×</button><span></span><textarea id="se-${i}-r" aria-label="Déroulé de la séance ${i+1}" placeholder="Déroulé : ce qui se fait pendant la séance">${esc(x.deroule)}</textarea></div>`).join("")}<button type="button" class="ajout" id="seAdd" style="margin-top:4px">+ Ajouter une séance</button>`}
 function seLire(){brouillon=brouillon.map((x,i)=>({...x,titre:$(`se-${i}-t`)?.value.trim()??x.titre,duree:+($(`se-${i}-d`)?.value||0),deroule:$(`se-${i}-r`)?.value.trim()??x.deroule}))}
@@ -662,6 +665,7 @@ function rQui(){const el=$("accQui");if(!el)return;
  const cartes=m.map(([id,p],i)=>{const l=[...SEQ.values()].filter(s=>s.enseignant===id&&!s.pfmp),f=l.filter(s=>s.statut==="Faite").length,c=l.filter(s=>evals(s).some(e=>e.startsWith("CCF"))).length,
   ini=(p.nom||"?").split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase(),r=R.some(x=>x.ens===id);
   return `<button class="card" data-qui="${esc(id)}"><span class="hd"><span class="ini" style="background:${cols[i%cols.length]}">${esc(ini)}</span><span><b>${esc(p.nom)}</b><br><span class="k">${esc(p.role||"Enseignant")}</span></span></span>
+  ${(p.niveaux||[]).length?`<span class="k">${(p.niveaux||[]).map(v=>esc(NIV.find(n=>n.id===v)?.nom||v)).join(" · ")}</span>`:""}
   <span class="k">${l.length} séquence${l.length>1?"s":""} · ${f} faite${f>1?"s":""} · ${c} avec CCF</span>
   ${r?`<span class="k" style="color:var(--brick);font-weight:700">Mise à jour attendue</span>`:`<span class="k" style="color:var(--done);font-weight:700">À jour</span>`}</button>`}).join("");
  const adm=`<button class="card admin" data-quiadm="1"><span class="hd"><span class="ini" style="background:var(--brick)">DD</span><span><b>Administration</b><br><span class="k">DDFPT · pilotage de l'outil</span></span></span>
@@ -716,7 +720,9 @@ function rEquipe(){
  const a=document.activeElement;if(a&&a.closest&&a.closest("#eqListe"))return;
  const m=[...EQ.entries()].sort((x,y)=>(x[1].ordre||0)-(y[1].ordre||0));
  $("eqListe").innerHTML=m.map(([id,p])=>{const l=[...SEQ.values()].filter(s=>s.enseignant===id),par=NIV.map(n=>[n,l.filter(s=>s.niveau===n.id).length]).filter(x=>x[1]);
-  return `<div class="card"><input aria-label="Nom" id="eqn-${esc(id)}" value="${esc(p.nom)}"><input class="role" aria-label="Rôle" id="eqr-${esc(id)}" value="${esc(p.role)}" placeholder="Rôle (ex. référent E31)"><span class="k">${l.length} séquence${l.length>1?"s":""}</span><ul>${par.map(([n,c])=>`<li>${esc(n.nom)} : ${c}</li>`).join("")}</ul><button class="btn ghost" data-del="${esc(id)}" style="align-self:start">Retirer</button></div>`}).join("")||`<p class="vide">Aucun membre pour l'instant.</p>`;
+  const nv=Array.isArray(p.niveaux)?p.niveaux:[];
+  return `<div class="card"><label class="eqlab">Nom et prénom<input id="eqn-${esc(id)}" value="${esc(p.nom)}" placeholder="Ex. : Jean Dupont"></label><label class="eqlab">Rôle<input class="role" id="eqr-${esc(id)}" value="${esc(p.role)}" placeholder="Ex. : référent E31"></label>
+  <fieldset class="eqniv"><legend>Niveaux sur lesquels il intervient</legend>${NIV.map(n=>`<label><input type="checkbox" data-eqniv="${esc(id)}" value="${n.id}" ${nv.includes(n.id)?"checked":""}><i class="dot" style="background:${n.c}"></i>${esc(n.long)}</label>`).join("")}</fieldset><span class="k">${l.length} séquence${l.length>1?"s":""}</span><ul>${par.map(([n,c])=>`<li>${esc(n.nom)} : ${c}</li>`).join("")}</ul><button class="btn ghost" data-del="${esc(id)}" style="align-self:start">Retirer</button></div>`}).join("")||`<p class="vide">Aucun membre pour l'instant.</p>`;
 }
 function chips(l,cl){return l?.length?`<div class="chips">${l.map(k=>`<span class="chip ${cl}"><b>${esc(k)}</b> ${esc(LAB[k]||"")}</span>`).join("")}</div>`:`<span class="k">Aucun</span>`}
 function lien(u){return /^https:\/\//.test(u||"")?`<a class="lien" href="${esc(u)}" target="_blank" rel="noopener">Ouvrir le dossier de la séquence</a>`:(u?esc(u):`<span class="k">Aucun lien pour l'instant</span>`)}
@@ -852,6 +858,7 @@ document.addEventListener("click",async e=>{
 document.addEventListener("input",e=>{if(e.target.type==="search"&&e.target.closest(".ms")){const q=e.target.value.toLowerCase();e.target.closest(".ms").querySelectorAll(".choix label").forEach(l=>l.style.display=l.textContent.toLowerCase().includes(q)?"":"none")}});
 document.addEventListener("change",async e=>{
  const m=e.target.closest(".ms");if(m&&e.target.type==="checkbox"){const c=[...m.querySelectorAll("input[type=checkbox]:checked")].map(i=>i.value);m.querySelector(":scope>button").innerHTML=c.length?c.map(k=>`<span class="chip"><b>${esc(k)}</b></span>`).join(""):`<span class="k">Aucun choix</span>`;return}
+ if(e.target.dataset.eqniv&&db){const id=e.target.dataset.eqniv,v=[...document.querySelectorAll(`[data-eqniv="${CSS.escape(id)}"]:checked`)].map(i=>i.value);await ecrire("equipe/"+id,{niveaux:v},"Niveaux enregistrés");tout();return}
  const q=e.target.id.match(/^eq([nr])-(.+)$/);if(q&&db){await ecrire("equipe/"+q[2],{[q[1]==="n"?"nom":"role"]:e.target.value.trim()},"Enregistré");e.target.blur();tout()}
 });
 $("panneau").addEventListener("click",e=>{if(e.target.id==="panneau")fermer()});
