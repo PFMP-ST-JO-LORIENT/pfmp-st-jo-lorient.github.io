@@ -31,8 +31,8 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--brick);outline-offs
 <script src="data/seed-cap.js"></script>
 <script src="js/store.js"></script>
 <script src="js/maj.js"></script>
-<meta name="prog-version" content="2026-12-29T19:33:37Z">
-<meta name="prog-note" content="Équipe : bouton Enregistrer, import des séquences et attribution des séquences sans enseignant">
+<meta name="prog-version" content="2026-12-29T19:45:30Z">
+<meta name="prog-note" content="Saisie en 4 étapes et accueil allégé">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#dc1373">
 </head>
 <body>
@@ -124,6 +124,11 @@ body.vue-ens .adm-only,body.vue-ens #nav a[href="#couverture"],body.vue-ens #nav
 .tdbg{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:10px;display:grid;gap:8px}
 .tdbg .t{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700}.tdbg .cs{display:flex;flex-wrap:wrap;gap:6px}
 .tdbg .cs span{min-width:54px;padding:6px 8px;border-radius:8px;font-size:12px;font-weight:700;text-align:center;cursor:help}
+.pasnav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 16px;position:sticky;top:0;z-index:2;background:var(--bg);padding:6px 0}
+.pasnav button{display:grid;justify-items:center;gap:2px;border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 4px;font:inherit;font-size:13px;cursor:pointer;color:var(--mute)}
+.pasnav b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--ink)}
+.pasnav button[aria-current=step]{border-color:var(--brick);color:var(--ink);font-weight:700}.pasnav button[aria-current=step] b{background:var(--brick);color:#fff}
+.pasbt{display:inline-flex;gap:8px;margin-right:auto}.actions{flex-wrap:wrap}
 .qui .card{cursor:pointer;gap:8px}.qui .card:hover{border-color:var(--ink)}
 .qui .ini{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;flex:none}
 .qui .hd{display:flex;gap:12px;align-items:center}.qui .hd b{font-size:20px;line-height:1.2}
@@ -149,13 +154,8 @@ button.card:hover{border-color:var(--ink)}
 <main class="wrap">
 <section class="view" id="v-accueil">
 <h2 class="big">Qui êtes-vous ?</h2>
-<p class="lead">Cliquez sur votre nom pour voir où vous en êtes.<a href="#equipe" class="adm-only" style="margin-left:12px;font-weight:700;color:var(--brick)">Modifier l'équipe →</a></p>
+<p class="lead">Cliquez sur votre nom pour faire votre saisie.<a href="#equipe" class="adm-only" style="margin-left:12px;font-weight:700;color:var(--brick)">Modifier l'équipe →</a></p>
 <div class="cards qui" id="accQui"></div>
-<div id="monTravail"></div>
-<h2 style="font-size:30px;margin:40px 0 6px">Le travail de l'équipe</h2>
-<p class="lead" style="margin-bottom:16px">Se met à jour en direct à chaque fois qu'un collègue change un statut ou complète une fiche.</p>
-<div class="cards" id="eqVisuel"></div>
-<div class="suivi" style="margin-top:16px"><div class="card" id="suiviEq"></div><div class="card" id="suiviMaj"></div></div>
 <h2 style="font-size:30px;margin:40px 0 6px">Les classes</h2>
 <div id="accRetard"></div>
 <div class="cards" id="accCards"></div>
@@ -214,8 +214,9 @@ details.plus summary{cursor:pointer;font-weight:700;min-height:32px;display:flex
 
 <section class="view" id="v-saisie">
 <h2 class="big">Ma saisie</h2>
-<p class="lead">Chaque semaine, un seul geste : cliquez sur « ✓ J'ai fait la séance » sous la séquence. Pour une nouvelle séquence : « Ajouter une séquence en 1 minute ». Le détail se complète plus tard, en ouvrant la séquence.</p>
+<p class="lead">Choisissez votre nom. Chaque semaine : cliquez sur « ✓ J'ai fait la séance ». Pour une nouvelle séquence : « + Créer une séquence », puis 4 étapes : la séquence, l'objectif, les compétences, les séances.</p>
 <div class="moi" id="moi"></div>
+<div id="monTravail"></div>
 <div id="mesSeq"></div>
 </section>
 
@@ -312,6 +313,8 @@ details.plus summary{cursor:pointer;font-weight:700;min-height:32px;display:flex
 <h3 class="tdbh">Les compétences du référentiel</h3><p class="k" style="margin:-4px 0 10px">Chaque case est une compétence. Survolez-la pour lire son intitulé.</p>
 <div class="tdbleg"><span><i style="background:var(--soft);border:1px dashed var(--line)"></i>Non prévue</span><span><i style="background:#cfe3f3"></i>Prévue</span><span><i style="background:#8fc2e8"></i>Travaillée</span><span><i style="background:#7cc242"></i>Évaluée</span><span><i style="background:#2e8b32"></i>Évaluée en CCF</span></div>
 <div id="tdbComp"></div>
+<h3 class="tdbh">Les dernières mises à jour</h3>
+<div class="suivi"><div class="card" id="suiviEq"></div><div class="card" id="suiviMaj"></div></div>
 </section>
 <section class="view" id="v-notes">
 <h2 class="big">Noter mes élèves en CCF</h2>
@@ -773,7 +776,7 @@ function rSaisie(){if(document.activeElement?.closest?.("#express"))return;
  if(!moi||!EQ.has(moi)){$("mesSeq").innerHTML=`<p class="vide">Choisissez votre nom ci-dessus pour voir vos séquences.</p>`;return}
  const l=[...SEQ.values()].filter(s=>s.enseignant===moi&&!s.pfmp);
  const mesR=retards().filter(x=>x.ens===moi||l.some(s=>s.niveau===x.n.id));
- $("mesSeq").innerHTML=(mesR.length?`<div class="alerte">Pensez à mettre à jour ${mesR.map(x=>esc(x.n.long)+(x.j===null?" (jamais mise à jour)":` (il y a ${x.j} jours)`)).join(", ")} : cochez les séances faites et passez la séquence « En cours ». Un remplaçant s'appuie sur ces informations.</div>`:`<p class="k" style="color:var(--done);margin-bottom:8px">Vos classes sont à jour. Merci !</p>`)+`${express()}<div class="nouv"><select id="nvClasse" aria-label="Classe de la nouvelle séquence">${NIV.map(n=>`<option value="${n.id}" ${(EQ.get(moi)?.niveaux||[])[0]===n.id?"selected":""}>${esc(n.long)}</option>`).join("")}</select><button class="btn" id="nvSeq">+ Créer une séquence</button></div>`+NIV.map(n=>{const x=l.filter(s=>s.niveau===n.id).sort((a,b)=>a.ordre-b.ordre);return x.length?`<h3 style="font-size:20px;margin:18px 0 8px;display:flex;gap:8px;align-items:center"><i class="dot" style="background:${n.c}"></i>${esc(n.long)}</h3><div class="mes">${x.map(s=>{const mq=manque(s),nx=seaNext(s);return `<div class="mesl"><button class="card" data-id="${esc(s.id)}" data-ed="1"><span><span class="t" style="font-weight:700;font-size:17px">${esc(s.titre)}</span><br><span class="k">${esc(periode(s))}${seaTxt(s)?" · "+esc(seaTxt(s)):""}</span></span><span class="pill" style="${mq.length?"background:color-mix(in srgb,var(--brick) 14%,transparent);color:var(--brick)":"background:color-mix(in srgb,var(--done) 18%,transparent);color:var(--done)"}">${mq.length?"À compléter : "+esc(mq.join(", ")):"Fiche complète"}</span></button>${nx?`<button class="qf" data-qf="${esc(s.id)}">✓ J'ai fait la séance : ${esc(nx.titre)}</button>`:""}</div>`}).join("")}</div>`:""}).join("")+(l.length?"":`<p class="vide">Aucune séquence à votre nom pour l'instant : créez-en une ci-dessus.</p>`);
+ $("mesSeq").innerHTML=(mesR.length?`<div class="alerte">Pensez à mettre à jour ${mesR.map(x=>esc(x.n.long)+(x.j===null?" (jamais mise à jour)":` (il y a ${x.j} jours)`)).join(", ")} : cochez les séances faites et passez la séquence « En cours ». Un remplaçant s'appuie sur ces informations.</div>`:`<p class="k" style="color:var(--done);margin-bottom:8px">Vos classes sont à jour. Merci !</p>`)+`<div class="nouv"><select id="nvClasse" aria-label="Classe de la nouvelle séquence">${NIV.map(n=>`<option value="${n.id}" ${(EQ.get(moi)?.niveaux||[])[0]===n.id?"selected":""}>${esc(n.long)}</option>`).join("")}</select><button class="btn" id="nvSeq">+ Créer une séquence</button></div>`+NIV.map(n=>{const x=l.filter(s=>s.niveau===n.id).sort((a,b)=>a.ordre-b.ordre);return x.length?`<h3 style="font-size:20px;margin:18px 0 8px;display:flex;gap:8px;align-items:center"><i class="dot" style="background:${n.c}"></i>${esc(n.long)}</h3><div class="mes">${x.map(s=>{const mq=manque(s),nx=seaNext(s);return `<div class="mesl"><button class="card" data-id="${esc(s.id)}" data-ed="1"><span><span class="t" style="font-weight:700;font-size:17px">${esc(s.titre)}</span><br><span class="k">${esc(periode(s))}${seaTxt(s)?" · "+esc(seaTxt(s)):""}</span></span><span class="pill" style="${mq.length?"background:color-mix(in srgb,var(--brick) 14%,transparent);color:var(--brick)":"background:color-mix(in srgb,var(--done) 18%,transparent);color:var(--done)"}">${mq.length?"À compléter : "+esc(mq.join(", ")):"Fiche complète"}</span></button>${nx?`<button class="qf" data-qf="${esc(s.id)}">✓ J'ai fait la séance : ${esc(nx.titre)}</button>`:""}</div>`}).join("")}</div>`:""}).join("")+(l.length?"":`<p class="vide">Aucune séquence à votre nom pour l'instant : créez-en une ci-dessus.</p>`);
 }
 function seEd(){return `${brouillon.map((x,i)=>`<div class="se-ed"><b>${i+1}</b><input id="se-${i}-t" aria-label="Titre de la séance ${i+1}" value="${esc(x.titre)}" placeholder="Titre de la séance"><input id="se-${i}-d" aria-label="Durée en heures" type="number" min="0" step="0.5" value="${esc(x.duree)}" placeholder="h"><button type="button" class="x" data-serm="${i}" aria-label="Retirer la séance ${i+1}">×</button><span></span><input id="se-${i}-o" class="se-o" aria-label="Objectif de la séance ${i+1}" value="${esc(x.obj||"")}" placeholder="Objectif : à la fin de la séance, l'élève sait…"><span></span><textarea id="se-${i}-r" aria-label="Déroulé de la séance ${i+1}" placeholder="Déroulé : ce qui se fait pendant la séance">${esc(x.deroule)}</textarea><span></span><input id="se-${i}-l" class="se-o" type="url" aria-label="Lien vers le cours de la séance ${i+1}" value="${esc(x.lien||"")}" placeholder="Lien vers le cours (Teams, OneDrive…) : https://…"></div>`).join("")}<button type="button" class="ajout" id="seAdd" style="margin-top:4px">+ Ajouter une séance</button>`}
 function seLire(){brouillon=brouillon.map((x,i)=>({...x,titre:$(`se-${i}-t`)?.value.trim()??x.titre,duree:+($(`se-${i}-d`)?.value||0),deroule:$(`se-${i}-r`)?.value.trim()??x.deroule,obj:$(`se-${i}-o`)?.value.trim()??x.obj??"",lien:$(`se-${i}-l`)?.value.trim()??x.lien??""}))}
@@ -805,14 +808,14 @@ function stats(l){const S=l.flatMap(s=>sea(s)),f=l.filter(s=>s.statut==="Faite")
  return {n:l.length,f,c,sa:S.length,sf:S.filter(x=>x.fait).length,comp:l.length?Math.round(l.reduce((x,s)=>x+complet(s),0)/l.length*100):0,ccf:l.filter(s=>evals(s).some(e=>e.startsWith("CCF"))).length,pf:l.length?Math.round(f/l.length*100):0}}
 const anneau=(v,c)=>`<span class="anneau" style="background:conic-gradient(${c} ${v*3.6}deg,var(--soft) 0)"><span>${v} %</span></span>`;
 function rMonTravail(){const el=$("monTravail");if(!el)return;
- if(!moi||!EQ.has(moi)){el.innerHTML=EQ.size?`<p class="vide">Cliquez sur votre nom ci-dessus : votre travail s'affiche ici.</p>`:`<p class="vide">Aucun enseignant enregistré pour l'instant. L'administration les ajoute dans l'onglet Équipe.</p>`;return}
+ if(!moi||!EQ.has(moi)){el.innerHTML=EQ.size?"":`<p class="vide">Aucun enseignant enregistré pour l'instant. L'administration les ajoute dans l'onglet Équipe.</p>`;return}
  const p=EQ.get(moi),L=[...SEQ.values()].filter(s=>s.enseignant===moi&&!s.pfmp),st=stats(L),cl=classesDe(moi),R=retards().filter(x=>x.ens===moi);
  const enc=L.filter(s=>s.statut==="En cours"),inc=L.filter(s=>manque(s).length).slice(0,5);
  el.innerHTML=`<div class="mt"><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${anneau(st.pf,"var(--done)")}<div><h3 style="margin:0;font-size:24px">Mon travail · ${esc(p.nom)}</h3><span class="k">${cl.map(n=>esc(n.long)).join(" · ")||"Aucune classe renseignée"}</span></div></div>
  <div class="kpi"><div><b>${st.f}/${st.n}</b><span>séquences faites</span></div><div><b>${st.c}</b><span>séquence${st.c>1?"s":""} en cours</span></div><div><b>${st.sf}/${st.sa}</b><span>séances faites</span></div><div><b>${st.comp} %</b><span>fiches complètes</span></div><div><b>${st.ccf}</b><span>séquence${st.ccf>1?"s":""} avec CCF</span></div></div>
  <div class="mcl">${cl.map(n=>{const l=L.filter(s=>s.niveau===n.id),e=l.find(s=>s.statut==="En cours");return `<div><b><i class="dot" style="background:${n.c}"></i> ${esc(n.long)}</b>${barre(l)}<span class="k">${l.filter(s=>s.statut==="Faite").length} faite(s) sur ${l.length}${e?` · en cours : ${esc(e.titre)}`:""}</span></div>`}).join("")}</div>
  <div><b>À faire maintenant</b><ul class="afaire">${R.length?`<li style="color:var(--brick);font-weight:700">Mettre à jour ${R.map(x=>esc(x.n.long)).join(", ")} (cocher les séances faites)</li>`:""}${enc.map(s=>`<li>Poursuivre « ${esc(s.titre)} » : ${sea(s).filter(x=>!x.fait).length} séance(s) restante(s)</li>`).join("")}${inc.map(s=>`<li>Compléter la fiche « ${esc(s.titre)} » : ${esc(manque(s).join(", "))}</li>`).join("")}${!R.length&&!enc.length&&!inc.length?`<li style="color:var(--done)">Tout est à jour.</li>`:""}</ul></div>
- <div class="dl"><a class="btn" href="#saisie" style="text-decoration:none">Ouvrir ma saisie</a><a class="btn ghost" href="#ccf" style="text-decoration:none">Préparer un CCF</a><a class="btn ghost" href="#notes" style="text-decoration:none">Noter mes élèves</a></div></div>`}
+ <div class="dl"><a class="btn ghost" href="#ccf" style="text-decoration:none">Préparer un CCF</a><a class="btn ghost" href="#notes" style="text-decoration:none">Noter mes élèves</a></div></div>`}
 function rEqVisuel(){const el=$("eqVisuel");if(!el)return;const m=[...EQ.entries()].sort((x,y)=>(x[1].ordre||0)-(y[1].ordre||0));
  const all=[...SEQ.values()].filter(s=>!s.pfmp),tot=stats(all);
  el.innerHTML=`<div class="card" style="border:2px solid var(--bleu)"><span class="hd" style="display:flex;gap:12px;align-items:center">${anneau(tot.pf,"var(--bleu)")}<span><b style="font-size:20px">Toute l'équipe</b><br><span class="k">${tot.f}/${tot.n} séquences faites · ${tot.sf}/${tot.sa} séances</span></span></span><span class="k">Fiches complètes : ${tot.comp} % · ${tot.ccf} séquences avec CCF</span></div>`+
@@ -857,7 +860,7 @@ function rTdb(){const el=$("tdbKpi");if(!el)return;const sn=$("tdbNiv");if(sn&&s
  const G=DIP==="CAP"?C_CAP:C_TRPM,col=v=>["var(--soft)","#cfe3f3","#8fc2e8","#7cc242","#2e8b32"][v||0],tx=v=>v>=3?"#fff":"var(--ink)";
  $("tdbComp").innerHTML=G.map(([g,l])=>{const e=l.filter(([k])=>(E.get(k)||0)>=3).length,pv=l.filter(([k])=>(E.get(k)||0)>=1).length;return `<div class="tdbg"><span class="t"><span>${esc(g)}</span><span class="k">${e}/${l.length} évaluées · ${pv}/${l.length} prévues</span></span>${jg([[pc(e,l.length),"#2e8b32"],[pc(pv-e,l.length),"#8fc2e8"]])}
   <span class="cs">${l.map(([k,v])=>{const s=E.get(k)||0;return `<span style="background:${col(s)};color:${tx(s)};${s?"":"border:1px dashed var(--line)"}" title="${esc(k)} · ${esc(v)} · ${["non prévue","prévue","travaillée","évaluée","évaluée en CCF"][s]}">${esc(k)}</span>`}).join("")}</span></div>`}).join("")}
-function rAccueil(){rSuivi();rRetards();rQui();rMonTravail();rEqVisuel();
+function rAccueil(){rSuivi();rRetards();rQui();rMonTravail();
  $("accCards").innerHTML=NIV.map(n=>{const l=seqs(n.id),s=enCours(n.id),p=prochainePF(n.id),f=l.filter(x=>x.statut==="Faite").length;
  return `<button class="card" data-n="${n.id}" style="border-top:6px solid ${n.c}"><span class="nom"><i class="dot" style="background:${n.c}"></i>${esc(n.long)}</span>${barre(l)}<span class="k">${f} séquence${f>1?"s":""} faite${f>1?"s":""} sur ${l.length}</span>
  ${(a=>`<span class="pct"><b style="color:var(--done)">${a.pFa} %</b><span class="k">des compétences évaluées cette année · ${a.pPr} % prévues</span></span>`)(pctAn(n.id))}
@@ -918,7 +921,20 @@ function rEquipe(){
 function chips(l,cl){return l?.length?`<div class="chips">${l.map(k=>`<span class="chip ${cl}"><b>${esc(k)}</b> ${esc(LAB[k]||"")}</span>`).join("")}</div>`:`<span class="k">Aucun</span>`}
 function lien(u){return /^https:\/\//.test(u||"")?`<a class="lien" href="${esc(u)}" target="_blank" rel="noopener">Ouvrir le dossier de la séquence</a>`:(u?esc(u):`<span class="k">Aucun lien pour l'instant</span>`)}
 function ms(nm,g,sel,ph){const c=(sel||[]);return `<div class="ms" data-ms="${nm}"><button type="button" aria-haspopup="listbox">${c.length?c.map(k=>`<span class="chip"><b>${k}</b></span>`).join(""):`<span class="k">${ph}</span>`}</button><div class="liste"><input type="search" placeholder="Rechercher (code ou mot)" aria-label="Rechercher"><div class="choix">${g.map(([t,items])=>`<h4>${esc(t)}</h4>${items.map(([k,v])=>`<label><input type="checkbox" name="${nm}" value="${k}" ${c.includes(k)?"checked":""}><span><b>${k}</b> ${esc(v)}</span></label>`).join("")}`).join("")}</div></div></div>`}
-function rPanneau(){
+let pasCur=1;
+function pas(){const fe=$("feuille");if(!fe||!fe.querySelector(".etape-t")||fe.querySelector(".pasnav"))return;
+ const act=fe.querySelector(".actions"),kids=[...fe.children];let cur=null;const groupes=[];
+ kids.forEach(n=>{if(n===act)return;if(n.classList?.contains("etape-t")){cur=document.createElement("div");cur.className="pas";cur.dataset.pas=groupes.length+1;n.before(cur);groupes.push(cur)}if(cur&&n!==cur)cur.appendChild(n)});
+ if(groupes.length<2)return;const noms=["La séquence","L'objectif","Les compétences","Les séances"];
+ const nav=document.createElement("div");nav.className="pasnav";nav.innerHTML=groupes.map((g,i)=>`<button type="button" data-pasgo="${i+1}"><b>${i+1}</b><span>${esc(g.querySelector(".etape-t")?.textContent.replace(/^\d+/,"").trim()||noms[i]||"")}</span></button>`).join("");
+ fe.querySelector("h2")?.after(nav);
+ const bt=document.createElement("span");bt.className="pasbt";bt.innerHTML=`<button type="button" class="btn ghost" id="pasPrec">← Précédent</button><button type="button" class="btn" id="pasSuiv">Suivant →</button>`;act?.prepend(bt);
+ montrerPas()}
+function montrerPas(){const fe=$("feuille"),g=[...fe.querySelectorAll(".pas")];if(!g.length)return;pasCur=Math.min(Math.max(1,pasCur),g.length);
+ g.forEach((x,i)=>x.hidden=i+1!==pasCur);fe.querySelectorAll("[data-pasgo]").forEach(b=>b.setAttribute("aria-current",+b.dataset.pasgo===pasCur?"step":"false"));
+ const p=$("pasPrec"),s=$("pasSuiv");if(p)p.hidden=pasCur===1;if(s)s.hidden=pasCur===g.length;const sv=$("save");if(sv)sv.textContent=pasCur===g.length?"Enregistrer la séquence":"Enregistrer";fe.scrollTop=0}
+function rPanneau(){_rPanneau();if(edition)pas()}
+function _rPanneau(){
  const s=SEQ.get(ouvert);if(!s){fermer();return}
  const a=document.activeElement;if(a&&$("feuille").contains(a)&&a.matches("input,textarea,select")&&(edition||a.id==="qsT"||a.id==="qsD"))return;
  const n=NIV.find(x=>x.id===s.niveau),r=refs(s.niveau);
@@ -1011,7 +1027,7 @@ document.addEventListener("click",async e=>{
  if(t.dataset.cdt){cdtNiv=t.dataset.cdt;rInspection();return}
  if(t.id==="qsAdd"&&ouvert){const ti=$("qsT").value.trim();if(!ti){$("qsT").focus();return}const l=sea(SEQ.get(ouvert)).map(x=>({...x}));l.push({id:"s"+Date.now().toString(36),titre:ti,duree:+$("qsD").value||0,deroule:"",fait:false});await ecrire("sequences/"+ouvert,{seances:l},"Séance ajoutée");return}
  if(t.id==="dup"&&ouvert&&db){const s=SEQ.get(ouvert),l=seqs(s.niveau),o=(l.at(-1)?.ordre||0)+1,id=`${s.niveau}-${String(o).padStart(2,"0")}-${Date.now().toString(36)}`,c={...s};delete c.id;c.titre=s.titre+" (copie)";c.ordre=o;c.statut="A venir";c.dateFin="";c.pfmp=null;c.seances=sea(s).map(x=>({...x,fait:false,date:undefined}));c.seances.forEach(x=>delete x.date);c.majLe=new Date().toISOString();
-  try{await db.doc("sequences/"+id).set(c);ouvert=id;brouillon=c.seances.map(x=>({...x}));edition=true;setTimeout(()=>{rPanneau();$("e-titre")?.select()},300);msg("Séquence dupliquée")}catch{msg("Duplication impossible")}return}
+  try{await db.doc("sequences/"+id).set(c);ouvert=id;brouillon=c.seances.map(x=>({...x}));edition=true;pasCur=1;setTimeout(()=>{rPanneau();$("e-titre")?.select()},300);msg("Séquence dupliquée")}catch{msg("Duplication impossible")}return}
  if(t.id==="dossier"){const dl=window.Store.downloads;if(!dl){$("dlEtat").textContent="Le téléchargement n'est pas disponible ici : ouvrez l'outil dans un navigateur.";return}
   try{await dl.save({filename:`Dossier pedagogique ${DIP==="CAP"?"CAP CIP":"bac pro TRPM"}.html`,data:dossier()});$("dlEtat").textContent="Dossier téléchargé : ouvrez-le dans un navigateur ou dans Word, puis imprimez-le ou enregistrez-le en PDF."}catch(err){$("dlEtat").textContent=err?.code==="declined"?"Téléchargement annulé.":"Téléchargement impossible ici : "+(err?.code||"erreur")}return}
  if(t.id==="xOk"&&db){const ti=$("xTitre").value.trim();if(!ti){$("xMsg").textContent="Indiquez au moins le titre.";$("xTitre").focus();return}
@@ -1027,6 +1043,9 @@ document.addEventListener("click",async e=>{
  if(t.dataset.rqdel&&db){if(t.dataset.ok!=="1"){t.dataset.ok="1";t.textContent="Confirmer";return}try{await db.doc("remarques/"+t.dataset.rqdel).delete();msg("Remarque supprimée")}catch{msg("Suppression impossible")}return}
  if(t.id==="pgPrint"){document.body.classList.add("imprime-pg");const fin=()=>{document.body.classList.remove("imprime-pg");removeEventListener("afterprint",fin)};addEventListener("afterprint",fin);print();return}
  if(t.id==="pgCsv"){const dl=window.Store.downloads;if(!dl)return;try{await dl.save({filename:`Progression ${DIP==="CAP"?"CAP CIP":"bac pro TRPM"}.csv`,data:pgCsv()});msg("Fichier téléchargé : ouvrez-le avec Excel")}catch{msg("Téléchargement impossible")}return}
+ if(t.dataset.pasgo){pasCur=+t.dataset.pasgo;montrerPas();return}
+ if(t.id==="pasSuiv"){pasCur++;montrerPas();return}
+ if(t.id==="pasPrec"){pasCur--;montrerPas();return}
  if(t.id==="espBtn"){window.changerEspace?.();return}
  if(t.id==="vueBtn"){vueEns=!vueEns;try{localStorage.setItem("vue",vueEns?"ens":"adm")}catch{}profil();route();return}
  if(t.dataset.sjsave&&db){const ep=EPR[DIP].find(e=>e.id===t.dataset.sjsave),S=lireSujet(ep);if(!S.Q.length&&!S.cs.length){$("sjEtat").textContent="Ajoutez au moins une question.";return}
@@ -1048,13 +1067,13 @@ document.addEventListener("click",async e=>{
  if(t.id==="sjQAdd"){const box=$("sjQ"),ep=EPR[DIP].find(e=>e.id===ccfEp);box.insertAdjacentHTML("beforeend",qRow(box.children.length,eprComps(DIP,ep)));box.lastElementChild.querySelector("textarea").focus();return}
  if(t.dataset.ccfep){ccfEp=t.dataset.ccfep;ccfRecharge=true;rCcf();return}
  if(t.dataset.ccfprint){document.body.classList.add("imprime-ccf");const fin=()=>{document.body.classList.remove("imprime-ccf");removeEventListener("afterprint",fin)};addEventListener("afterprint",fin);print();return}
- if(t.closest?.("[data-qui]")){moi=t.closest("[data-qui]").dataset.qui;try{localStorage.setItem("moi",moi)}catch{}rAccueil();rSaisie();$("monTravail")?.scrollIntoView({behavior:"smooth",block:"start"});return}
+ if(t.closest?.("[data-qui]")){moi=t.closest("[data-qui]").dataset.qui;try{localStorage.setItem("moi",moi)}catch{}location.hash="#saisie";return}
  if(t.closest?.("[data-quiadm]")){location.hash="#inspection";return}
  if(t.dataset.moi){moi=t.dataset.moi;try{localStorage.setItem("moi",moi)}catch{}rSaisie();return}
- if(t.dataset.id&&t.dataset.ed){ouvert=t.dataset.id;brouillon=sea(SEQ.get(ouvert)).map(x=>({...x}));edition=true;rPanneau();$("panneau").classList.add("on");$("e-titre")?.focus();return}
+ if(t.dataset.id&&t.dataset.ed){ouvert=t.dataset.id;brouillon=sea(SEQ.get(ouvert)).map(x=>({...x}));edition=true;pasCur=1;rPanneau();$("panneau").classList.add("on");$("e-titre")?.focus();return}
  if(t.dataset.id){ouvrir(t.dataset.id);return}
  if(t.id==="nvSeq"&&db){const nv=$("nvClasse").value,l=seqs(nv),o=(l.at(-1)?.ordre||0)+1,id=`${nv}-${String(o).padStart(2,"0")}-${Date.now().toString(36)}`;
-  try{await db.doc("sequences/"+id).set({niveau:nv,ordre:o,periode:"",m0:0,m1:0,titre:"Nouvelle séquence",objectif:"",cours:"",support:"",machines:"",competences:[],savoirs:[],taches:[],seances:[],niveauAttendu:null,enseignant:moi,evaluation:"",ressources:"",dateFin:"",remarques:"",statut:"A venir",pfmp:null,majLe:new Date().toISOString()});ouvert=id;brouillon=[];edition=true;$("panneau").classList.add("on");setTimeout(()=>{rPanneau();$("e-titre")?.select()},300)}catch{msg("Création impossible : accès en lecture seule ?")}return}
+  try{await db.doc("sequences/"+id).set({niveau:nv,ordre:o,periode:"",m0:0,m1:0,titre:"Nouvelle séquence",objectif:"",cours:"",support:"",machines:"",competences:[],savoirs:[],taches:[],seances:[],niveauAttendu:null,enseignant:moi,evaluation:"",ressources:"",dateFin:"",remarques:"",statut:"A venir",pfmp:null,majLe:new Date().toISOString()});ouvert=id;brouillon=[];edition=true;pasCur=1;$("panneau").classList.add("on");setTimeout(()=>{rPanneau();$("e-titre")?.select()},300)}catch{msg("Création impossible : accès en lecture seule ?")}return}
  if(t.id==="eqImport"&&db){const sd=window["SEED_"+DIP];if(!sd)return;t.disabled=true;t.textContent="Import en cours…";try{await db.importer(JSON.stringify({...sd,equipe:{}}));msg("Séquences importées : attribuez-les maintenant à l'équipe")}catch{msg("Import impossible");t.disabled=false}tout();return}
  if(t.dataset.eqsave&&db){const id=t.dataset.eqsave;await ecrire("equipe/"+id,{nom:$("eqn-"+id).value.trim()||"Sans nom",role:$("eqr-"+id).value.trim()},"Membre enregistré");document.activeElement?.blur();tout();return}
  if(t.dataset.orph&&db){const nv=t.dataset.orph,ens=$("orph-"+nv)?.value;if(!ens)return;const l=[...SEQ.values()].filter(s=>!s.pfmp&&s.niveau===nv&&(!s.enseignant||!EQ.has(s.enseignant)));t.disabled=true;for(const s of l){try{await db.doc("sequences/"+s.id).update({enseignant:ens,majLe:new Date().toISOString()})}catch{}}
@@ -1063,7 +1082,7 @@ document.addEventListener("click",async e=>{
  if(t.id==="eqAjout"&&db){const o=Math.max(0,...[...EQ.values()].map(p=>p.ordre||0))+1;try{await db.doc("equipe/m"+Date.now().toString(36)).set({nom:"Nouveau membre",role:"",ordre:o})}catch{msg("Ajout impossible : accès en lecture seule ?")}return}
  if(t.id==="fx"||t.id==="annul"&&!edition){fermer();return}
  if(t.id==="annul"){edition=false;rPanneau();return}
- if(t.id==="edit"){brouillon=sea(SEQ.get(ouvert)).map(x=>({...x}));edition=true;rPanneau();$("e-titre")?.focus();return}
+ if(t.id==="edit"){brouillon=sea(SEQ.get(ouvert)).map(x=>({...x}));edition=true;pasCur=1;rPanneau();$("e-titre")?.focus();return}
  if(t.dataset.sea!==undefined&&ouvert&&!edition){const s=SEQ.get(ouvert),l=sea(s).map(x=>({...x})),i=+t.dataset.sea;l[i].fait=!l[i].fait;if(l[i].fait){const x=new Date();l[i].date=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`}else delete l[i].date;const d={seances:l};if(l[i].fait&&s.statut==="A venir")d.statut="En cours";await ecrire("sequences/"+ouvert,d,l[i].fait?"Séance cochée":"Séance décochée");return}
  if(t.id==="seAdd"){seLire();brouillon.push({id:"s"+Date.now().toString(36),titre:"",duree:2,deroule:"",fait:false});$("seEd").innerHTML=seEd();$(`se-${brouillon.length-1}-t`)?.focus();return}
  if(t.dataset.serm!==undefined){seLire();brouillon.splice(+t.dataset.serm,1);$("seEd").innerHTML=seEd();return}
@@ -1078,7 +1097,7 @@ document.addEventListener("click",async e=>{
  if(t.id==="suppr"&&ouvert){if(t.dataset.ok!=="1"){t.dataset.ok="1";t.textContent="Confirmer la suppression";return}
   try{await db.doc("sequences/"+ouvert).delete();fermer();msg("Séquence supprimée")}catch{msg("Suppression impossible")}return}
  if(t.id==="ajout"&&db){const l=seqs(niv),o=(l.at(-1)?.ordre||0)+1,id=`${niv}-${String(o).padStart(2,"0")}-${Date.now().toString(36)}`;
-  try{await db.doc("sequences/"+id).set({niveau:niv,ordre:o,periode:"",m0:l.at(-1)?.m1??0,m1:l.at(-1)?.m1??0,titre:"Nouvelle séquence",objectif:"",cours:"",support:"",machines:"",competences:[],savoirs:[],taches:[],seances:[],niveauAttendu:null,enseignant:moi||l.at(-1)?.enseignant||"",evaluation:"",ressources:"",dateFin:"",remarques:"",statut:"A venir",pfmp:null});ouvert=id;brouillon=[];edition=true;$("panneau").classList.add("on");setTimeout(()=>{rPanneau();$("e-titre")?.select()},300)}catch{msg("Ajout impossible : accès en lecture seule ?")}}
+  try{await db.doc("sequences/"+id).set({niveau:niv,ordre:o,periode:"",m0:l.at(-1)?.m1??0,m1:l.at(-1)?.m1??0,titre:"Nouvelle séquence",objectif:"",cours:"",support:"",machines:"",competences:[],savoirs:[],taches:[],seances:[],niveauAttendu:null,enseignant:moi||l.at(-1)?.enseignant||"",evaluation:"",ressources:"",dateFin:"",remarques:"",statut:"A venir",pfmp:null});ouvert=id;brouillon=[];edition=true;pasCur=1;$("panneau").classList.add("on");setTimeout(()=>{rPanneau();$("e-titre")?.select()},300)}catch{msg("Ajout impossible : accès en lecture seule ?")}}
 });
 document.addEventListener("input",e=>{if(e.target.type==="search"&&e.target.closest(".ms")){const q=e.target.value.toLowerCase();e.target.closest(".ms").querySelectorAll(".choix label").forEach(l=>l.style.display=l.textContent.toLowerCase().includes(q)?"":"none")}});
 document.addEventListener("change",async e=>{
