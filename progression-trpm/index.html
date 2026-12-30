@@ -31,8 +31,8 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--brick);outline-offs
 <script src="data/seed-trpm.js"></script>
 <script src="js/store.js"></script>
 <script src="js/maj.js"></script>
-<meta name="prog-version" content="2026-12-30T02:57:19Z">
-<meta name="prog-note" content="Calendrier de l&#x27;année (zone B) : vacances, PFMP et jalons des CCF">
+<meta name="prog-version" content="2026-12-30T03:01:34Z">
+<meta name="prog-note" content="Accueil : l&#x27;année en un coup d&#x27;œil, toutes les classes superposées">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#dc1373">
 </head>
 <body>
@@ -137,6 +137,7 @@ body.vue-ens .adm-only,body.vue-ens #nav a[href="#couverture"],body.vue-ens #nav
 .calg .sq{height:22px;border-radius:6px;font-size:11px;font-weight:700;color:#fff;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;margin:0 1px}
 .calg .jal{height:22px;position:relative}.calg .jal i{position:absolute;top:3px;width:14px;height:14px;transform:rotate(45deg);border-radius:2px;background:var(--brick);left:calc(50% - 7px);cursor:help;box-shadow:0 0 0 2px var(--panel)}.calg .jal i.pr{background:var(--panel);border:2px solid var(--brick)}
 .calleg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin:0 0 10px}.calleg span{display:flex;gap:6px;align-items:center}.calleg i{width:16px;height:14px;border-radius:3px;display:inline-block}
+.calg.cp{gap:4px 0}.calg.cp .jal{height:30px;z-index:2;pointer-events:auto}.calg.cp .jal i{top:7px}.calg.cp .mo{grid-row:1}
 .calsum{font-size:13px;color:var(--mute);margin:2px 0 10px}
 .cale{display:grid;gap:8px}.cale .r{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 1fr auto;gap:8px;align-items:center}.cale input{padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;background:transparent;color:inherit;width:100%}
 .qui .card{cursor:pointer;gap:8px}.qui .card:hover{border-color:var(--ink)}
@@ -166,6 +167,9 @@ button.card:hover{border-color:var(--ink)}
 <h2 class="big">Qui êtes-vous ?</h2>
 <p class="lead">Cliquez sur votre nom pour faire votre saisie.<a href="#equipe" class="adm-only" style="margin-left:12px;font-weight:700;color:var(--brick)">Modifier l'équipe →</a></p>
 <div class="cards qui" id="accQui"></div>
+<h2 style="font-size:30px;margin:36px 0 6px">L'année en un coup d'œil</h2>
+<p class="lead" style="margin-bottom:12px">Toutes les classes sur le même calendrier : semaines de cours, vacances, PFMP et jalons des CCF.</p>
+<div id="calAcc"></div>
 <h2 style="font-size:30px;margin:40px 0 6px">Les classes</h2>
 <div id="accRetard"></div>
 <div class="cards" id="accCards"></div>
@@ -895,7 +899,8 @@ function semCours(niv,m0,m1){return semainesAn().filter(w=>w.mo>=m0&&w.mo<=m1&&e
 function jalons(niv){const J=[];[...FI.values()].filter(x=>(!x.dip||x.dip===DIP)&&(x.niv||NIV.at(-1).id)===niv&&x.date).forEach(x=>J.push({d:x.date,t:`CCF ${x.ep} · situation ${x.n}${x.sup?" · "+x.sup:""}`,ok:1}));
  seqs(niv).filter(s=>!s.pfmp&&evals(s).some(e=>e.startsWith("CCF"))).forEach(s=>{const dd=sea(s).filter(x=>/^situation/i.test(x.titre)&&x.date);
   if(dd.length)dd.forEach(x=>J.push({d:x.date,t:`${evals(s).filter(e=>e.startsWith("CCF")).join(", ")} · ${x.titre}`,ok:1}));else J.push({m:s.m0??0,t:`${evals(s).filter(e=>e.startsWith("CCF")).join(", ")} prévu : ${s.titre} (date à fixer)`,ok:0})});return J}
-function rCal(){const el=$("calBox");if(!el)return;const W=semainesAn(),n=W.length,fn=$("pgNiv")?.value||"",auj=iso(new Date()),C=calA();
+function rCal(){rCal1("calBox",$("pgNiv")?.value||"");rCal1("calAcc","",1)}
+function rCal1(cible,fn,cp){const el=$(cible);if(!el)return;const W=semainesAn(),n=W.length,auj=iso(new Date()),C=calA();
  const cols=`grid-template-columns:150px repeat(${n},minmax(16px,1fr))`,fr=s=>jour(s).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
  let mo="",head=`<span class="lab"></span>`;W.forEach((w,i)=>{if(MOIS[w.mo]!==mo){mo=MOIS[w.mo];const k=W.slice(i).findIndex(x=>MOIS[x.mo]!==mo);head+=`<span class="mo" style="grid-column:${i+2} / span ${k<0?n-i:k}">${esc(mo)}</span>`}});
  const rows=NIV.filter(x=>!fn||x.id===fn).map(nv=>{const E=W.map(w=>etatSem(w,nv.id)),nc=E.filter(e=>e.t==="c").length,nf=E.filter(e=>e.t==="f").length,nvac=E.filter(e=>e.t==="v").length;
@@ -904,12 +909,14 @@ function rCal(){const el=$("calBox");if(!el)return;const W=semainesAn(),n=W.leng
    return {a,b,s}}).filter(Boolean);const lanes=[];sq.forEach(o=>{let l=lanes.findIndex(e=>e<o.a);if(l<0){l=lanes.length;lanes.push(-1)}lanes[l]=o.b;o.l=l});
   const sqh=sq.map(o=>`<span class="sq" data-cal="${esc(o.s.id)}" style="grid-column:${o.a+2} / ${o.b+3};grid-row:${o.l+1};background:${ST[o.s.statut]?.c||nv.c};${o.s.statut==="A venir"?"color:var(--ink);background:var(--soft)":""}" title="${esc(o.s.titre)} · ${esc(prof(o.s.enseignant)||"")} · ${semCours(nv.id,o.s.m0??0,o.s.m1??o.s.m0??0)} sem. de cours">${esc(o.s.titre)}</span>`).join("");
   const J=jalons(nv.id).map(j=>{let i=j.d?W.findIndex(w=>j.d>=w.lun&&j.d<=w.j[4]+"~"):W.findIndex(w=>w.mo>=j.m);if(i<0)return"";return `<span class="jal" style="grid-column:${i+2}"><i class="${j.ok?"":"pr"}" title="${esc(j.t)}${j.d?" · "+esc(fr(j.d)):""}"></i></span>`}).join("");
+  if(cp){const Jc=jalons(nv.id).map(j=>{let i=j.d?W.findIndex(w=>j.d>=w.lun&&j.d<=w.j[4]+"~"):W.findIndex(w=>w.mo>=j.m);if(i<0)return"";return `<span class="jal" style="grid-column:${i+2};grid-row:${NIV.indexOf(nv)+2}"><i class="${j.ok?"":"pr"}" title="${esc(j.t)}${j.d?" · "+esc(fr(j.d)):""}"></i></span>`}).join("");
+   return `<span class="lab" style="color:${nv.c};grid-row:${NIV.indexOf(nv)+2}" title="${nc} semaines de cours · ${nf} de PFMP · ${nvac} de vacances">${esc(nv.long)} <span class="k" style="font-weight:600">${nc} sem.</span></span>${wk.replace(/style="grid-column:(\d+)"/g,`style="grid-column:$1;grid-row:${NIV.indexOf(nv)+2};height:30px"`)}${Jc}`}
   return `<span class="lab" style="color:${nv.c}">${esc(nv.long)}</span>${wk}<span class="lab k" style="font-weight:600">Jalons CCF</span>${J}
   <span class="lab k" style="font-weight:600;align-self:start;padding-top:4px">Séquences</span><span style="grid-column:2 / ${n+2};display:grid;grid-template-columns:repeat(${n},minmax(16px,1fr));gap:3px 0">${sqh||`<span class="k" style="grid-column:1/-1">Aucune séquence</span>`}</span>
   <span></span><span class="calsum" style="grid-column:2 / ${n+2}">${nc} semaines de cours · ${nf} semaines de PFMP · ${nvac} semaines de vacances</span>`}).join("");
  el.innerHTML=`<div class="calw"><b style="font-size:18px">Calendrier de l'année ${esc(C.annee||"")} · zone ${esc(C.zone||"B")}</b>
  <div class="calleg" style="margin-top:8px"><span><i style="background:color-mix(in srgb,var(--done) 22%,var(--panel))"></i>Cours</span><span><i style="background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 3px,var(--panel) 3px,var(--panel) 6px)"></i>Vacances</span><span><i style="background:#fbba1a"></i>PFMP</span><span><i style="outline:2px solid var(--brick)"></i>Cette semaine</span><span><i style="background:var(--brick);transform:rotate(45deg);width:12px;height:12px"></i>CCF daté</span><span><i style="border:2px solid var(--brick);transform:rotate(45deg);width:10px;height:10px"></i>CCF à dater</span></div>
- <div class="calg" style="${cols}">${head}${rows}</div></div>`}
+ <div class="calg${cp?" cp":""}" style="${cols}">${head}${rows}</div>${cp?`<p class="k" style="margin:8px 0 0">Le détail des séquences de chaque classe est dans l'onglet <a href="#progression">Progression</a>.</p>`:""}</div>`}
 function rCalEdit(){const el=$("calEdit");if(!el||document.activeElement?.closest?.("#calEdit"))return;const C=calA(),ro=!estAdmin();
  const r=(a,b,c,i,k)=>`<div class="r"><input data-cv="${k}:${i}:0" value="${esc(a)}" ${ro?"disabled":""} aria-label="Nom"><input type="date" data-cv="${k}:${i}:1" value="${esc(b)}" ${ro?"disabled":""} aria-label="Début"><input type="date" data-cv="${k}:${i}:2" value="${esc(c||"")}" ${ro?"disabled":""} aria-label="Reprise"><span></span></div>`;
  el.innerHTML=`<div class="bloc cale"><div class="r" style="font-weight:700;font-size:13px"><span>Année</span><span>Rentrée</span><span>Fin des cours</span><span></span></div>
@@ -1175,7 +1182,7 @@ document.addEventListener("change",async e=>{
 $("panneau").addEventListener("click",e=>{if(e.target.id==="panneau")fermer()});
 addEventListener("keydown",e=>{if(e.key!=="Escape")return;const m=document.querySelector(".ms.ouv");if(m){m.classList.remove("ouv");return}if(ouvert)fermer()});
 $("pgTab").addEventListener("click",e=>{const r=e.target.closest("tr[data-id]");if(r)ouvrir(r.dataset.id)});
-$("calBox").addEventListener("click",e=>{const s=e.target.closest("[data-cal]");if(s)ouvrir(s.dataset.cal)});
+["calBox","calAcc"].forEach(k=>$(k).addEventListener("click",e=>{const s=e.target.closest("[data-cal]");if(s)ouvrir(s.dataset.cal)}));
 $("tdbNiv").addEventListener("change",()=>{document.activeElement?.blur();rTdb()});
 $("pgNiv").addEventListener("change",()=>{document.activeElement?.blur();rProg();rCal()});$("pgEns").addEventListener("change",()=>{document.activeElement?.blur();rProg()});
 $("pfGrille").addEventListener("change",async e=>{const m=e.target.id.match(/^pf-(.+)-(\d)-([df])$/);if(!m||!db)return;
