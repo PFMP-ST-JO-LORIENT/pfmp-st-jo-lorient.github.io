@@ -31,8 +31,8 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--brick);outline-offs
 <script src="data/seed-trpm.js"></script>
 <script src="js/store.js"></script>
 <script src="js/maj.js"></script>
-<meta name="prog-version" content="2026-12-29T19:54:46Z">
-<meta name="prog-note" content="Notes CCF : liste d&#x27;élèves gardée par classe">
+<meta name="prog-version" content="2026-12-30T02:57:19Z">
+<meta name="prog-note" content="Calendrier de l&#x27;année (zone B) : vacances, PFMP et jalons des CCF">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#dc1373">
 </head>
 <body>
@@ -129,6 +129,16 @@ body.vue-ens .adm-only,body.vue-ens #nav a[href="#couverture"],body.vue-ens #nav
 .pasnav b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--ink)}
 .pasnav button[aria-current=step]{border-color:var(--brick);color:var(--ink);font-weight:700}.pasnav button[aria-current=step] b{background:var(--brick);color:#fff}
 .pasbt{display:inline-flex;gap:8px;margin-right:auto}.actions{flex-wrap:wrap}
+.calw{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 18px;overflow-x:auto}
+.calg{display:grid;gap:2px 0;min-width:900px;align-items:center}.calg .lab{font-weight:700;font-size:13px;padding-right:10px;white-space:nowrap;position:sticky;left:0;background:var(--panel);z-index:1}
+.calg .mo{font-size:12px;font-weight:700;color:var(--mute);border-left:1px solid var(--line);padding-left:3px;white-space:nowrap;overflow:hidden}
+.calg .wk{height:22px;border-right:1px solid var(--panel);position:relative}.wk.c{background:color-mix(in srgb,var(--done) 22%,var(--panel))}.wk.c.p{background:color-mix(in srgb,var(--done) 12%,var(--panel))}
+.wk.v{background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 3px,var(--panel) 3px,var(--panel) 6px)}.wk.f{background:#fbba1a}.wk.now{outline:2px solid var(--brick);outline-offset:-2px;z-index:1}
+.calg .sq{height:22px;border-radius:6px;font-size:11px;font-weight:700;color:#fff;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;margin:0 1px}
+.calg .jal{height:22px;position:relative}.calg .jal i{position:absolute;top:3px;width:14px;height:14px;transform:rotate(45deg);border-radius:2px;background:var(--brick);left:calc(50% - 7px);cursor:help;box-shadow:0 0 0 2px var(--panel)}.calg .jal i.pr{background:var(--panel);border:2px solid var(--brick)}
+.calleg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin:0 0 10px}.calleg span{display:flex;gap:6px;align-items:center}.calleg i{width:16px;height:14px;border-radius:3px;display:inline-block}
+.calsum{font-size:13px;color:var(--mute);margin:2px 0 10px}
+.cale{display:grid;gap:8px}.cale .r{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 1fr auto;gap:8px;align-items:center}.cale input{padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;background:transparent;color:inherit;width:100%}
 .qui .card{cursor:pointer;gap:8px}.qui .card:hover{border-color:var(--ink)}
 .qui .ini{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;flex:none}
 .qui .hd{display:flex;gap:12px;align-items:center}.qui .hd b{font-size:20px;line-height:1.2}
@@ -241,6 +251,9 @@ details.plus summary{cursor:pointer;font-weight:700;min-height:32px;display:flex
 <p class="lead">Saisissez les dates de l'année : les semaines, la frise de chaque classe et l'accueil se mettent à jour seuls. Laissez vide une PFMP qui n'a pas lieu.</p>
 <div class="pf-grille" id="pfGrille"></div>
 <div class="total" id="pfTotal"></div>
+<h3 style="font-size:24px;margin:30px 0 6px">Calendrier scolaire de l'année</h3>
+<p class="k" style="margin:0 0 10px">Zone B (académie de Rennes). Il sert à calculer les semaines de cours de chaque classe, une fois retirées les vacances et les PFMP. À mettre à jour chaque année.</p>
+<div id="calEdit"></div>
 </section>
 
 <style>
@@ -337,6 +350,7 @@ details.plus summary{cursor:pointer;font-weight:700;min-height:32px;display:flex
 <p class="lead">Qui fait quoi, quand, sur quels systèmes, avec quels objectifs, et ce qui est travaillé et évalué : compétences, savoirs, tâches. Filtrez par classe ou par enseignant, puis imprimez ou exportez pour Excel.</p>
 <div class="pgf noprint"><label>Classe<select id="pgNiv"><option value="">Toutes les années</option></select></label><label>Enseignant<select id="pgEns"><option value="">Toute l'équipe</option></select></label>
 <button class="btn ghost" id="pgCsv">Exporter pour Excel</button><button class="btn ghost" id="pgPrint">Imprimer</button></div>
+<div id="calBox"></div>
 <div id="pgTab"></div>
 </section>
 <section class="view" id="v-ccf">
@@ -833,7 +847,7 @@ function rProg(){const el=$("pgTab");if(!el)return;if(document.activeElement?.cl
  if(se){const v=se.value;se.innerHTML=`<option value="">Toute l'équipe</option>`+[...EQ.entries()].sort((x,y)=>(x[1].ordre||0)-(y[1].ordre||0)).map(([id,p])=>`<option value="${esc(id)}">${esc(p.nom)}</option>`).join("");se.value=v}
  const cd=l=>(l||[]).length?(l||[]).map(k=>`<span class="cd" title="${esc(LAB[k]||"")}">${esc(k)}</span>`).join(""):`<span class="vide2">à renseigner</span>`;
  const rows=pgLignes().map(([n,l])=>`<tr class="pg-an"><td colspan="10"><i class="dot" style="background:${n.c}"></i> ${esc(n.long)} · ${l.filter(s=>!s.pfmp).length} séquences</td></tr>`+l.map(s=>s.pfmp?`<tr class="pg-pf"><td>${esc(periode(s))}</td><td colspan="9"><b>${esc(s.titre)}</b> · période en entreprise</td></tr>`:
-  `<tr data-id="${esc(s.id)}"><td>${esc(periode(s))}</td><td><b>${esc(s.titre)}</b><br><span class="k">${esc(ST[s.statut]?.l||"")} · ${sea(s).filter(x=>x.fait).length}/${sea(s).length} séances</span></td><td>${esc(prof(s.enseignant))||`<span class="vide2">à désigner</span>`}</td><td>${esc([s.machines,s.support].filter(Boolean).join(" · "))||`<span class="vide2">à renseigner</span>`}</td><td>${esc(s.objectif)||`<span class="vide2">à renseigner</span>`}</td><td>${cd(s.competences)}</td><td>${cd(s.savoirs)}</td><td>${cd(s.taches)}</td><td>${esc(evals(s).join(", "))||"—"}</td><td>${s.niveauAttendu?esc(NA[s.niveauAttendu].l):"—"}</td></tr>`).join("")).join("");
+  `<tr data-id="${esc(s.id)}"><td>${esc(periode(s))}<br><span class="k">${semCours(n.id,s.m0??0,s.m1??s.m0??0)} sem. de cours</span></td><td><b>${esc(s.titre)}</b><br><span class="k">${esc(ST[s.statut]?.l||"")} · ${sea(s).filter(x=>x.fait).length}/${sea(s).length} séances</span></td><td>${esc(prof(s.enseignant))||`<span class="vide2">à désigner</span>`}</td><td>${esc([s.machines,s.support].filter(Boolean).join(" · "))||`<span class="vide2">à renseigner</span>`}</td><td>${esc(s.objectif)||`<span class="vide2">à renseigner</span>`}</td><td>${cd(s.competences)}</td><td>${cd(s.savoirs)}</td><td>${cd(s.taches)}</td><td>${esc(evals(s).join(", "))||"—"}</td><td>${s.niveauAttendu?esc(NA[s.niveauAttendu].l):"—"}</td></tr>`).join("")).join("");
  el.innerHTML=`<table><thead><tr><th>Quand</th><th>Séquence</th><th>Qui</th><th>Systèmes, machines, supports</th><th>Objectif</th><th>Compétences</th><th>Savoirs</th><th>Tâches</th><th>Évaluation</th><th>Niveau attendu</th></tr></thead><tbody>${rows||`<tr><td colspan="10" class="vide">Aucune séquence pour ce filtre.</td></tr>`}</tbody></table>`}
 function pgCsv(){const q=v=>`"${String(v??"").replace(/"/g,'""')}"`,L=[["Classe","Quand","Séquence","Statut","Enseignant","Systèmes, machines, supports","Objectif","Compétences","Savoirs","Tâches","Évaluation","Niveau attendu","Séances"]];
  pgLignes().forEach(([n,l])=>l.forEach(s=>L.push(s.pfmp?[n.long,periode(s),s.titre,"PFMP","","","","","","","","",""]:[n.long,periode(s),s.titre,ST[s.statut]?.l||"",prof(s.enseignant),[s.machines,s.support].filter(Boolean).join(" · "),s.objectif||"",(s.competences||[]).map(k=>k+" "+(LAB[k]||"")).join(" | "),(s.savoirs||[]).map(k=>k+" "+(LAB[k]||"")).join(" | "),(s.taches||[]).map(k=>k+" "+(LAB[k]||"")).join(" | "),evals(s).join(", "),s.niveauAttendu?NA[s.niveauAttendu].l:"",sea(s).map(x=>x.titre+(x.obj?" : "+x.obj:"")).join(" | ")])));
@@ -864,6 +878,45 @@ function rTdb(){const el=$("tdbKpi");if(!el)return;const sn=$("tdbNiv");if(sn&&s
  const G=DIP==="CAP"?C_CAP:C_TRPM,col=v=>["var(--soft)","#cfe3f3","#8fc2e8","#7cc242","#2e8b32"][v||0],tx=v=>v>=3?"#fff":"var(--ink)";
  $("tdbComp").innerHTML=G.map(([g,l])=>{const e=l.filter(([k])=>(E.get(k)||0)>=3).length,pv=l.filter(([k])=>(E.get(k)||0)>=1).length;return `<div class="tdbg"><span class="t"><span>${esc(g)}</span><span class="k">${e}/${l.length} évaluées · ${pv}/${l.length} prévues</span></span>${jg([[pc(e,l.length),"#2e8b32"],[pc(pv-e,l.length),"#8fc2e8"]])}
   <span class="cs">${l.map(([k,v])=>{const s=E.get(k)||0;return `<span style="background:${col(s)};color:${tx(s)};${s?"":"border:1px dashed var(--line)"}" title="${esc(k)} · ${esc(v)} · ${["non prévue","prévue","travaillée","évaluée","évaluée en CCF"][s]}">${esc(k)}</span>`}).join("")}</span></div>`}).join("")}
+const CAL0={annee:"2026-2027",zone:"B",debut:"2026-09-01",fin:"2027-07-03",
+ vac:[["Toussaint","2026-10-17","2026-11-02"],["Noël","2026-12-19","2027-01-04"],["Hiver","2027-02-20","2027-03-08"],["Printemps","2027-04-17","2027-05-03"]],
+ feries:[["2026-11-11","Armistice"],["2027-03-29","Lundi de Pâques"],["2027-05-06","Ascension"],["2027-05-07","Pont de l'Ascension (pas de cours)"],["2027-05-17","Lundi de Pentecôte (à vérifier : journée de solidarité)"]]};
+const calA=()=>{const c=CL.get("calendrier");return c&&c.debut&&Array.isArray(c.vac)?c:CAL0};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const jour=s=>new Date(s+"T12:00");
+function semainesAn(){const C=calA(),d0=jour(C.debut),f=jour(C.fin),lun=new Date(d0);lun.setDate(lun.getDate()-((lun.getDay()+6)%7));const W=[];
+ for(let w=new Date(lun);w<f;w.setDate(w.getDate()+7)){const j=[0,1,2,3,4].map(i=>{const x=new Date(w);x.setDate(x.getDate()+i);return iso(x)});
+  const mid=jour(j[2]),mo=Math.min(9,(mid.getMonth()+4)%12);W.push({lun:j[0],j,mo})}return W}
+function etatSem(w,niv){const C=calA(),pf=[1,2,3].map(k=>PF.get(niv+"-"+k)).filter(x=>x?.debut&&x?.fin);let ec=0,ep=0,ev=0,ef=0;
+ w.j.forEach(d=>{if(d<C.debut||d>=C.fin){return}const v=C.vac.some(([,a,b])=>d>=a&&d<b),fe=(C.feries||[]).some(([x])=>x===d);
+  if(v){ev++;return}if(fe){ef++;return}if(pf.some(p=>d>=p.debut&&d<=p.fin)){ep++;return}ec++});
+ return {t:ec+ep+ef===0&&ev?"v":ep>=3?"f":ec?"c":"v",ec,ep,ev,ef}}
+function semCours(niv,m0,m1){return semainesAn().filter(w=>w.mo>=m0&&w.mo<=m1&&etatSem(w,niv).t==="c").length}
+function jalons(niv){const J=[];[...FI.values()].filter(x=>(!x.dip||x.dip===DIP)&&(x.niv||NIV.at(-1).id)===niv&&x.date).forEach(x=>J.push({d:x.date,t:`CCF ${x.ep} · situation ${x.n}${x.sup?" · "+x.sup:""}`,ok:1}));
+ seqs(niv).filter(s=>!s.pfmp&&evals(s).some(e=>e.startsWith("CCF"))).forEach(s=>{const dd=sea(s).filter(x=>/^situation/i.test(x.titre)&&x.date);
+  if(dd.length)dd.forEach(x=>J.push({d:x.date,t:`${evals(s).filter(e=>e.startsWith("CCF")).join(", ")} · ${x.titre}`,ok:1}));else J.push({m:s.m0??0,t:`${evals(s).filter(e=>e.startsWith("CCF")).join(", ")} prévu : ${s.titre} (date à fixer)`,ok:0})});return J}
+function rCal(){const el=$("calBox");if(!el)return;const W=semainesAn(),n=W.length,fn=$("pgNiv")?.value||"",auj=iso(new Date()),C=calA();
+ const cols=`grid-template-columns:150px repeat(${n},minmax(16px,1fr))`,fr=s=>jour(s).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+ let mo="",head=`<span class="lab"></span>`;W.forEach((w,i)=>{if(MOIS[w.mo]!==mo){mo=MOIS[w.mo];const k=W.slice(i).findIndex(x=>MOIS[x.mo]!==mo);head+=`<span class="mo" style="grid-column:${i+2} / span ${k<0?n-i:k}">${esc(mo)}</span>`}});
+ const rows=NIV.filter(x=>!fn||x.id===fn).map(nv=>{const E=W.map(w=>etatSem(w,nv.id)),nc=E.filter(e=>e.t==="c").length,nf=E.filter(e=>e.t==="f").length,nvac=E.filter(e=>e.t==="v").length;
+  const wk=W.map((w,i)=>{const e=E[i],cur=auj>=w.lun&&auj<=w.j[4];return `<span class="wk ${e.t}${e.t==="c"&&e.ec<5?" p":""}${cur?" now":""}" style="grid-column:${i+2}" title="Semaine du ${esc(fr(w.lun))} : ${e.t==="v"?"vacances":e.t==="f"?"PFMP":`cours (${e.ec} j${e.ef?`, ${e.ef} férié`:""})`}"></span>`}).join("");
+  const sq=seqs(nv.id).filter(s=>!s.pfmp).sort((a,b)=>a.ordre-b.ordre).map(s=>{const a=W.findIndex(w=>w.mo>=(s.m0??0)),b=W.map(w=>w.mo<=(s.m1??s.m0??0)).lastIndexOf(true);if(a<0||b<a)return"";
+   return {a,b,s}}).filter(Boolean);const lanes=[];sq.forEach(o=>{let l=lanes.findIndex(e=>e<o.a);if(l<0){l=lanes.length;lanes.push(-1)}lanes[l]=o.b;o.l=l});
+  const sqh=sq.map(o=>`<span class="sq" data-cal="${esc(o.s.id)}" style="grid-column:${o.a+2} / ${o.b+3};grid-row:${o.l+1};background:${ST[o.s.statut]?.c||nv.c};${o.s.statut==="A venir"?"color:var(--ink);background:var(--soft)":""}" title="${esc(o.s.titre)} · ${esc(prof(o.s.enseignant)||"")} · ${semCours(nv.id,o.s.m0??0,o.s.m1??o.s.m0??0)} sem. de cours">${esc(o.s.titre)}</span>`).join("");
+  const J=jalons(nv.id).map(j=>{let i=j.d?W.findIndex(w=>j.d>=w.lun&&j.d<=w.j[4]+"~"):W.findIndex(w=>w.mo>=j.m);if(i<0)return"";return `<span class="jal" style="grid-column:${i+2}"><i class="${j.ok?"":"pr"}" title="${esc(j.t)}${j.d?" · "+esc(fr(j.d)):""}"></i></span>`}).join("");
+  return `<span class="lab" style="color:${nv.c}">${esc(nv.long)}</span>${wk}<span class="lab k" style="font-weight:600">Jalons CCF</span>${J}
+  <span class="lab k" style="font-weight:600;align-self:start;padding-top:4px">Séquences</span><span style="grid-column:2 / ${n+2};display:grid;grid-template-columns:repeat(${n},minmax(16px,1fr));gap:3px 0">${sqh||`<span class="k" style="grid-column:1/-1">Aucune séquence</span>`}</span>
+  <span></span><span class="calsum" style="grid-column:2 / ${n+2}">${nc} semaines de cours · ${nf} semaines de PFMP · ${nvac} semaines de vacances</span>`}).join("");
+ el.innerHTML=`<div class="calw"><b style="font-size:18px">Calendrier de l'année ${esc(C.annee||"")} · zone ${esc(C.zone||"B")}</b>
+ <div class="calleg" style="margin-top:8px"><span><i style="background:color-mix(in srgb,var(--done) 22%,var(--panel))"></i>Cours</span><span><i style="background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 3px,var(--panel) 3px,var(--panel) 6px)"></i>Vacances</span><span><i style="background:#fbba1a"></i>PFMP</span><span><i style="outline:2px solid var(--brick)"></i>Cette semaine</span><span><i style="background:var(--brick);transform:rotate(45deg);width:12px;height:12px"></i>CCF daté</span><span><i style="border:2px solid var(--brick);transform:rotate(45deg);width:10px;height:10px"></i>CCF à dater</span></div>
+ <div class="calg" style="${cols}">${head}${rows}</div></div>`}
+function rCalEdit(){const el=$("calEdit");if(!el||document.activeElement?.closest?.("#calEdit"))return;const C=calA(),ro=!estAdmin();
+ const r=(a,b,c,i,k)=>`<div class="r"><input data-cv="${k}:${i}:0" value="${esc(a)}" ${ro?"disabled":""} aria-label="Nom"><input type="date" data-cv="${k}:${i}:1" value="${esc(b)}" ${ro?"disabled":""} aria-label="Début"><input type="date" data-cv="${k}:${i}:2" value="${esc(c||"")}" ${ro?"disabled":""} aria-label="Reprise"><span></span></div>`;
+ el.innerHTML=`<div class="bloc cale"><div class="r" style="font-weight:700;font-size:13px"><span>Année</span><span>Rentrée</span><span>Fin des cours</span><span></span></div>
+ <div class="r"><input id="calAn" value="${esc(C.annee)}" ${ro?"disabled":""}><input type="date" id="calDeb" value="${esc(C.debut)}" ${ro?"disabled":""}><input type="date" id="calFin" value="${esc(C.fin)}" ${ro?"disabled":""}><span></span></div>
+ <div class="r" style="font-weight:700;font-size:13px;margin-top:6px"><span>Vacances</span><span>Début (fin des cours)</span><span>Reprise</span><span></span></div>${C.vac.map(([a,b,c],i)=>r(a,b,c,i,"v")).join("")}
+ <div class="r" style="font-weight:700;font-size:13px;margin-top:6px"><span>Jours sans cours</span><span>Date</span><span></span><span></span></div>${(C.feries||[]).map(([d,a],i)=>`<div class="r"><input data-cv="f:${i}:1" value="${esc(a)}" ${ro?"disabled":""}><input type="date" data-cv="f:${i}:0" value="${esc(d)}" ${ro?"disabled":""}><span></span><span></span></div>`).join("")}
+ ${ro?`<p class="k">Seule l'administration modifie le calendrier.</p>`:`<div class="dl"><button class="btn" id="calSave">Enregistrer le calendrier</button><button class="btn ghost" id="calFerie">+ Jour sans cours</button><span class="k">Source : calendrier officiel du ministère, zone B.</span></div>`}</div>`}
 function rAccueil(){rSuivi();rRetards();rQui();rMonTravail();
  $("accCards").innerHTML=NIV.map(n=>{const l=seqs(n.id),s=enCours(n.id),p=prochainePF(n.id),f=l.filter(x=>x.statut==="Faite").length;
  return `<button class="card" data-n="${n.id}" style="border-top:6px solid ${n.c}"><span class="nom"><i class="dot" style="background:${n.c}"></i>${esc(n.long)}</span>${barre(l)}<span class="k">${f} séquence${f>1?"s":""} faite${f>1?"s":""} sur ${l.length}</span>
@@ -996,7 +1049,7 @@ function ouvrir(id){ouvert=id;edition=false;rPanneau();$("panneau").classList.ad
 function fermer(){$("panneau").classList.remove("on");ouvert=null;edition=false}
 async function ecrire(path,data,ok){if(!db){msg("Connexion aux données impossible pour le moment");return}
  try{if(path.startsWith("sequences/"))data={...data,majLe:new Date().toISOString()};await db.doc(path).update(data);if(ok)msg(ok)}catch(e){msg(e?.code==="invalid_argument"?"Vous avez un accès en lecture seule":"Enregistrement impossible, réessayez")}}
-function tout(){rTdb();rRq();rProg();rRemplacement();rInspection();rEval();rCcf();rSaisie();rAccueil();rClasses();rPfmp();rCouv();rEquipe();if(ouvert&&!edition)rPanneau()}
+function tout(){rCal();rCalEdit();rTdb();rRq();rProg();rRemplacement();rInspection();rEval();rCcf();rSaisie();rAccueil();rClasses();rPfmp();rCouv();rEquipe();if(ouvert&&!edition)rPanneau()}
 const VUES=["accueil","tdb","remplacement","saisie","progression","classes","pfmp","couverture","ccf","notes","evaluations","equipe","inspection","remarques"];
 let vueEns=(()=>{try{return localStorage.getItem("vue")==="ens"}catch{return false}})();
 const ADMV=["couverture","evaluations","equipe","inspection"];
@@ -1045,6 +1098,10 @@ document.addEventListener("click",async e=>{
   try{await db.doc("remarques/r"+Date.now().toString(36)).set({type:$("rqType").value,ecran:$("rqEcran").value,texte:tx,auteur:$("rqNom").value.trim(),compte:db.email||"",date:new Date().toISOString(),statut:"Nouvelle",reponse:""});$("rqTexte").value="";$("rqMsg").textContent="Merci ! Votre remarque a été envoyée à l'administration."}catch(err){$("rqMsg").textContent="Envoi impossible : "+(String(err?.message||"").includes("check")?"la base doit être mise à jour par l'administration (script remarques).":"accès en lecture seule ?")}return}
  if(t.dataset.rqsave&&db){const id=t.dataset.rqsave;await ecrire("remarques/"+id,{statut:document.querySelector(`[data-rqst="${CSS.escape(id)}"]`).value,reponse:document.querySelector(`[data-rqrep="${CSS.escape(id)}"]`).value.trim()},"Réponse enregistrée");document.activeElement?.blur();rRq();return}
  if(t.dataset.rqdel&&db){if(t.dataset.ok!=="1"){t.dataset.ok="1";t.textContent="Confirmer";return}try{await db.doc("remarques/"+t.dataset.rqdel).delete();msg("Remarque supprimée")}catch{msg("Suppression impossible")}return}
+ if((t.id==="calSave"||t.id==="calFerie")&&db){const C=JSON.parse(JSON.stringify(calA())),v=k=>$(k)?.value||"";C.annee=v("calAn");C.debut=v("calDeb");C.fin=v("calFin");
+  document.querySelectorAll("[data-cv]").forEach(i=>{const [k,n,c]=i.dataset.cv.split(":");if(k==="v")C.vac[+n][+c]=i.value;else C.feries[+n][+c]=i.value});
+  if(t.id==="calFerie")C.feries.push([C.debut,"Jour sans cours"]);C.feries=C.feries.filter(([d])=>d);
+  try{const ref=db.doc("classes/calendrier"),s=await ref.get();if(s.exists)await ref.update(C);else await ref.set(C);msg("Calendrier enregistré")}catch{msg("Enregistrement impossible")}document.activeElement?.blur();CL.set("calendrier",C);rCalEdit();rCal();return}
  if(t.id==="pgPrint"){document.body.classList.add("imprime-pg");const fin=()=>{document.body.classList.remove("imprime-pg");removeEventListener("afterprint",fin)};addEventListener("afterprint",fin);print();return}
  if(t.id==="pgCsv"){const dl=window.Store.downloads;if(!dl)return;try{await dl.save({filename:`Progression ${DIP==="CAP"?"CAP CIP":"bac pro TRPM"}.csv`,data:pgCsv()});msg("Fichier téléchargé : ouvrez-le avec Excel")}catch{msg("Téléchargement impossible")}return}
  if(t.dataset.pasgo){pasCur=+t.dataset.pasgo;montrerPas();return}
@@ -1118,8 +1175,9 @@ document.addEventListener("change",async e=>{
 $("panneau").addEventListener("click",e=>{if(e.target.id==="panneau")fermer()});
 addEventListener("keydown",e=>{if(e.key!=="Escape")return;const m=document.querySelector(".ms.ouv");if(m){m.classList.remove("ouv");return}if(ouvert)fermer()});
 $("pgTab").addEventListener("click",e=>{const r=e.target.closest("tr[data-id]");if(r)ouvrir(r.dataset.id)});
+$("calBox").addEventListener("click",e=>{const s=e.target.closest("[data-cal]");if(s)ouvrir(s.dataset.cal)});
 $("tdbNiv").addEventListener("change",()=>{document.activeElement?.blur();rTdb()});
-$("pgNiv").addEventListener("change",()=>{document.activeElement?.blur();rProg()});$("pgEns").addEventListener("change",()=>{document.activeElement?.blur();rProg()});
+$("pgNiv").addEventListener("change",()=>{document.activeElement?.blur();rProg();rCal()});$("pgEns").addEventListener("change",()=>{document.activeElement?.blur();rProg()});
 $("pfGrille").addEventListener("change",async e=>{const m=e.target.id.match(/^pf-(.+)-(\d)-([df])$/);if(!m||!db)return;
  const path=`pfmp/${m[1]}-${m[2]}`,d={[m[3]==="d"?"debut":"fin"]:e.target.value};
  try{const ref=db.doc(path),g=await ref.get();if(g.exists)await ref.update(d);else await ref.set({niveau:m[1],n:+m[2],debut:"",fin:"",...d});msg("Date enregistrée")}catch{msg("Enregistrement impossible")}
@@ -1138,8 +1196,8 @@ route();tout();
  let a=false,b=false;const fin=()=>{if(a&&b){clearTimeout(tm);$("etat").innerHTML=db.mode==="local"?"<b style='color:var(--brick)'>Mode local</b> : données sur cet ordinateur uniquement":db.mode==="claude"?"À jour · partagé avec l'équipe":`À jour · partagé avec l'équipe · ${esc(db.email)}${db.role==="lecteur"?" (lecture seule)":""} <button id="deco" style="border:0;background:none;color:var(--bleu);font-weight:700;cursor:pointer">Se déconnecter</button>`}};
  db.collection("sequences").onSnapshot(sn=>{SEQ.clear();sn.docs.forEach(d=>{const x=d.data();if(NIV.some(n=>n.id===x.niveau))SEQ.set(d.id,{id:d.id,...x})});if(!sn.metadata.fromCache)a=true;fin();tout()},()=>{clearTimeout(tm);$("etat").textContent="Données indisponibles pour le moment"});
  db.collection("pfmp").onSnapshot(sn=>{PF.clear();sn.docs.forEach(d=>{const x=d.data();if(NIV.some(n=>n.id===x.niveau))PF.set(d.id,x)});if(!sn.metadata.fromCache)b=true;fin();tout()},()=>{});
- db.collection("classes").onSnapshot(sn=>{CL.clear();sn.docs.forEach(d=>CL.set(d.id,d.data()));rRemplacement();rEvalCcf()},()=>{});
- db.collection("fiches").onSnapshot(sn=>{FI.clear();sn.docs.forEach(d=>FI.set(d.id,d.data()));rCcf();rTdb()},()=>{});
+ db.collection("classes").onSnapshot(sn=>{CL.clear();sn.docs.forEach(d=>CL.set(d.id,d.data()));rRemplacement();rEvalCcf();rCal();rCalEdit()},()=>{});
+ db.collection("fiches").onSnapshot(sn=>{FI.clear();sn.docs.forEach(d=>FI.set(d.id,d.data()));rCcf();rTdb();rCal()},()=>{});
  db.collection("remarques").onSnapshot(sn=>{RQ.clear();sn.docs.forEach(d=>RQ.set(d.id,d.data()));rRq();rQui()},()=>{});
  db.collection("criteres").onSnapshot(sn=>{CR.clear();sn.docs.forEach(d=>CR.set(d.id,d.data()));if(!document.activeElement?.closest?.("#evListe"))rEval();if(ouvert&&!edition)rPanneau()},()=>{});
  db.collection("equipe").onSnapshot(sn=>{EQ.clear();sn.docs.forEach(d=>EQ.set(d.id,d.data()));tout()},()=>{});
